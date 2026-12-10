@@ -6,6 +6,7 @@ import styles from "./Header.module.css";
 const NAV = [
   { href: "/#bench", label: "Agents" },
   { href: "/#proof", label: "Proof" },
+  { href: "/#match", label: "Match" },
   { href: "/#how", label: "How" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },

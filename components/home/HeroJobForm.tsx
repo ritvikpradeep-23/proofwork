@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type FormEvent } from "react";
+import { goToClaim } from "@/lib/go-to-claim";
 import { proofActions } from "@/lib/proof-store";
 import styles from "./HeroJobForm.module.css";
 
@@ -11,11 +12,7 @@ export function HeroJobForm() {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (job.trim()) proofActions.setJob(job.trim());
-    const claim = document.getElementById("claim");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    claim?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    document.getElementById("lead-email")?.focus({ preventScroll: true });
-    history.replaceState(history.state, "", "#claim");
+    goToClaim();
   }
 
   return (

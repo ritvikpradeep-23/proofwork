@@ -89,6 +89,12 @@ export const proofActions = {
     set({ picked });
     savePicks(picked);
   },
+  addPick(id: string) {
+    if (state.picked.includes(id)) return;
+    const picked = [...state.picked, id].slice(0, MAX_PICKS);
+    set({ picked });
+    savePicks(picked);
+  },
   removePick(id: string) {
     const picked = state.picked.filter((x) => x !== id);
     set({ picked });

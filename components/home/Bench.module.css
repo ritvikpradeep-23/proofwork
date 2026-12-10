@@ -109,3 +109,9 @@
     padding-top: 72px;
   }
 }
+
+.headLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

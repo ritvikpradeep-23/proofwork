@@ -8,7 +8,7 @@ The agents themselves and the customer dashboard are not part of this repo yet. 
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: hero and seal, the bench, the proof race, catalogue, proof list bar, how it works, pricing, FAQ, lead form |
+| `/` | Home: hero and seal, the bench, the proof race, the agent matcher, catalogue, proof list bar, how it works, pricing, FAQ, lead form |
 | `/agents/[id]` | One static page per agent (60), each with its own share image |
 | `/privacy`, `/terms` | Draft placeholders, marked as drafts on the page |
 | `/api/leads` | `POST` only. Validates, rate-limits, saves the lead, emails the founders |
@@ -50,7 +50,7 @@ npm run db:migrate
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint (Next.js rules) |
 | `npm run typecheck` | TypeScript, no output files |
-| `npm test` | Unit tests (Vitest): formatting, pricing, data, lead validation, rate limit |
+| `npm test` | Unit tests (Vitest): formatting, pricing, data, lead validation, rate limit, agent matching |
 | `npm run db:generate` | Write a new SQL migration to `drizzle/` after editing `lib/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 | `npm run db:studio` | Browse the database in Drizzle Studio |
@@ -79,6 +79,7 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | Prices | `lib/pricing.ts`. Every price on the site reads from it. The proof list counts each full five as the ₹9,999 bundle and the rest at ₹2,499. Yearly is 10 months, shown per month |
 | Sample jobs in the proof race | `JOBS` in `components/home/ProofRace.tsx`. These are example numbers, and the page says so |
 | FAQ | `FAQS` in `components/home/Faq.tsx`. The same list feeds the FAQ structured data on the home page |
+| The agent matcher | `lib/match.ts`. `GROUPS` lists words that mean the same thing (add the words your customers use), `PHRASES` catches multi-word ones like "cash on delivery", and `SUGGESTIONS` holds the three tappable examples per team type. `tests/match.test.ts` checks that typical phrasings find the right agent, so add a case when you add words |
 | Colours | Tokens at the top of `app/globals.css`: the first block is dark (the default), the `.light` block is light. Add `class="theme-dark"` or `theme-light` to lock anything to one theme; the seal, coins and floating pills use `theme-dark` |
 
 ## Placeholders to replace before launch
@@ -107,6 +108,12 @@ Some copy goes live exactly as written unless you change it:
 
 "Proofwork" is still a working name.
 
+## How the agent matcher works
+
+The "Find your agent" section asks two questions: what kind of team the visitor is, and what takes their team the most time, in their own words. It then shows up to three agents, strongest first, each with the words that matched.
+
+Matching runs in the browser in `lib/match.ts`, with no AI model and no network call. It folds plurals and synonyms together ("bills" and "invoices", "CVs" and "resumes"), ignores filler words, and weights rare words above common ones. Agents built for the chosen team type get a boost, but agents from other types can still show up. If nothing matches, it offers a custom agent and copies the visitor's words into the lead form.
+
 ## How the lead form works
 
 1. The form checks the email and job in the browser first (`lib/lead-rules.ts`).
@@ -123,11 +130,11 @@ Picks on the proof list live in the visitor's browser (`localStorage` key `pw:pi
 
 All of these were run against a production build (`next build` and `next start`):
 
-- Lighthouse, mobile preset: home 96 Performance, 100 Accessibility, 96 Best Practices, 100 SEO; agent page 97 / 100 / 96 / 100. The 96 was a missing favicon, since added.
-- axe-core on home, an agent page, privacy, terms and the 404, in both themes at 1440px and 390px: 0 violations.
+- Lighthouse, mobile preset: home 99 Performance, 100 Accessibility, 100 Best Practices, 100 SEO; agent page 98 / 100 / 100 / 100. Privacy and terms score 66 on SEO only because they're deliberately `noindex` while they're drafts.
+- axe-core on home (with the proof race finished and the matcher showing results), an agent page, privacy, terms and the 404, in both themes at 1440px and 390px: 0 violations.
 - Text contrast measured against the rendered background (axe can't read text on gradients): everything at 4.5:1 or above (3:1 for large text) in both themes.
 - No horizontal scrolling at 360px on any page, in either theme.
-- An end-to-end browser script clicked through every interactive part. It covered the bench, proof race, filters with URL sync, show all, the proof list and its persistence, and the pricing toggle. It also covered the FAQ, the hero-to-form handoff, form validation, success and error states, and the mobile bottom sheet.
+- An end-to-end browser script clicked through every interactive part. It covered the bench, proof race, filters with URL sync, show all, the proof list and its persistence, and the pricing toggle. It also covered the FAQ, the hero-to-form handoff, form validation, success and error states, and the mobile bottom sheet. A second script walks the agent matcher: team pick, typed and suggested answers, no match, add to proof, details, start over, and the handoff to the lead form.
 - The lead API against a real Postgres 16: valid, invalid, honeypot, bad JSON, wrong content type, cross-origin, `GET`, and the rate limit.
 - With `prefers-reduced-motion`, every animation is off (sweep, ring text, float, gloss, rise, tilt) and the proof race shows its result at once.
 

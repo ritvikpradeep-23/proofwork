@@ -17,7 +17,10 @@ export function Bench({ agents, niches, total }: { agents: readonly Agent[]; nic
             Ready to start <em>this week.</em>
           </h2>
         </div>
-        <Button2 href="#agents">All {total} agents →</Button2>
+        <div className={styles.headLinks}>
+          <Button2 href="#match">Help me choose</Button2>
+          <Button2 href="#agents">All {total} agents →</Button2>
+        </div>
       </div>
       <div className={styles.rail}>
         <ul className={styles.grid}>
