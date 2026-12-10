@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { fontVariables } from "@/lib/fonts";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -8,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Proofwork · Hire the agent after it proves itself",
+    default: "Proofwork · Stop doing busywork by hand",
     template: "%s · Proofwork",
   },
   description: SITE_DESCRIPTION,
@@ -24,21 +23,19 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#08090C" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F5F8" },
-  ],
+  // The masthead's red, so the browser bar runs into it on phones.
+  themeColor: "#d0250c",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning: next-themes sets the theme class on <html> before React hydrates.
-    <html lang="en-IN" className={fontVariables} suppressHydrationWarning>
+    <html lang="en-IN" className={fontVariables}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
       </body>
     </html>
   );

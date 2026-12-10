@@ -186,3 +186,36 @@ Things I can't reproduce 1:1: nothing blocking. The engraved "Proven" on the sea
 **Q6. Domain.** Is there a domain yet? It only changes `NEXT_PUBLIC_SITE_URL`; until then canonical and OG URLs use the `*.vercel.app` URL.
 
 Reply "OK" (with any answers) and I'll start step 2. If you just say OK, I'll take: Q1 keep label as described, Q2 as written, Q3 no badge, Q4 option (b), Q5 none, Q6 vercel.app for now.
+
+## 11. Tabloid restyle (after launch prep)
+
+The owner asked to switch the whole site to the Tabloid board ("E · PROOF. (Sunday tabloid)", `project/Tabloid.dc.html` in the design canvas). The Signature build is at commit `7fca259`.
+
+### Section map
+
+| Tabloid board | Component |
+| --- | --- |
+| Red masthead and black ticker | `components/site/Header.tsx` (CSS marquee, read once by screen readers) |
+| Hero: "Exclusive!", rolling words, "Caught on camera" card | `components/home/Hero.tsx` (server) + `RaceCard.tsx` (client; bars, ring and stamp are CSS transitions) |
+| Help wanted | `components/home/Catalogue.tsx` (search, chips, taped clippings, "Turn over") |
+| Sticky picked bar | `components/home/ProofBar.tsx` |
+| Price check, both switches, packs | `components/home/Pricing.tsx` (radios + `:has()`, no JS) |
+| You asked | `components/home/Faq.tsx` (`<details name>`) |
+| Claim block | `components/home/Claim.tsx` + `LeadForm.tsx` |
+| Footer | `components/site/Footer.tsx` |
+
+Not on the board but kept, restyled to match: the agent matcher ("Find yours", between the hero and Help wanted), `/agents/[id]`, the legal pages, the 404, the share images and `/dev/ui`.
+
+### Departures from the Tabloid board
+
+| # | Board does | Site does | Why |
+| --- | --- | --- | --- |
+| T1 | Masthead "Proof." | "Proofwork." (`MASTHEAD` in `lib/site.ts`) | The brand name isn't settled; one line to change |
+| T2 | Red `#FF3B1F` behind small white text and for small red text | `#D0250C` there; bright red kept for big type, fills, outlines | 4.5:1 contrast rule |
+| T3 | Chips 38 px, job buttons 36 px, card buttons 40 px, toggles 42 px | All at least 44 px | Target-size rule |
+| T4 | No dark theme | No dark theme; next-themes and the toggle removed | The board has none, and a made-up dark tabloid would be a new design |
+| T5 | Bench, seal, How it works, hero job box, catalogue detail panel | Removed | Not on the board. Agent names in Help wanted and the matcher's Details now open the agent page |
+| T6 | "Partners get 20%" footer link | Left out | No partner page or programme exists |
+| T7 | Price card text in the design's red on a red card | Same layout on `#D0250C` | T2 |
+| T8 | Rolling words read aloud as a list | Visual words `aria-hidden`; a plain sentence for screen readers | Accessibility |
+| T9 | Root `overflow: hidden` | `overflow-x: clip` | `hidden` would break the sticky picked bar |

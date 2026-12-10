@@ -1,216 +1,105 @@
 .section {
-  padding-top: 130px;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  flex-wrap: wrap;
+  padding-top: 30px;
+  padding-bottom: 40px;
 }
 
 .search {
   flex: 0 1 340px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 28px;
+  margin-top: 18px;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 24px;
-  margin-top: 26px;
-  align-items: start;
-}
-
-.results {
-  min-width: 0;
+.result {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
 }
 
 .grid {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
-}
-
-.card {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  cursor: default;
-}
-
-.card.sel {
-  border-color: var(--ice);
-}
-
-.cardTop {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.cardName {
-  font-weight: 800;
-  font-size: 17px;
-}
-
-.cardName a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cardMeta {
-  font-size: 11px;
-  color: var(--mu);
-  text-transform: uppercase;
-}
-
-.cardJob {
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--ink2);
-}
-
-.cardActions {
-  display: flex;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.cardActions > * {
-  flex: 1;
-  min-height: 44px;
-  font-size: 14px;
-  padding: 0 12px;
-}
-
-.empty {
-  padding: 28px;
-  text-align: center;
-  color: var(--ink2);
-}
-
-.more {
-  display: flex;
-  justify-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px 20px;
   margin-top: 24px;
 }
 
-.aside {
-  position: sticky;
-  top: 96px;
-}
-
-.panel {
-  padding: 28px;
-}
-
-/* Bottom sheet: only used below 1024px. */
-.sheet {
-  width: 100%;
-  max-width: 560px;
-  max-height: none;
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  overflow: visible;
-}
-
-.sheet::backdrop {
-  background: rgba(5, 6, 9, 0.6);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-
-.sheet[open] {
-  animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes sheet-up {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
-}
-
-.sheetHalo {
-  border-radius: 24px 24px 0 0;
-  padding-bottom: 0;
-}
-
-.sheetBody {
-  border-radius: 23px 23px 0 0 !important;
-  border-bottom: 0;
-  padding: 14px 22px calc(24px + env(safe-area-inset-bottom));
-  max-height: 86vh;
-  max-height: 86dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.grabber {
-  width: 44px;
-  height: 5px;
-  margin: 0 auto 4px;
-  border-radius: 999px;
-  background: rgba(var(--lc), 0.25);
-}
-
-.closeRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: -40px;
+.card {
   position: relative;
-  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  padding: 20px;
 }
 
-@media (max-width: 1023px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .aside {
-    display: none;
-  }
+.card:focus-within {
+  transform: rotate(0deg);
 }
 
-@media (max-width: 900px) {
-  .section {
-    padding-top: 96px;
-  }
+.on {
+  outline: 4px solid var(--red);
+}
 
-  .search {
-    flex: 1 1 100%;
-  }
+.name {
+  font-size: 38px;
+  /* Leave room for the "Hired!" stamp. */
+  padding-right: 8px;
+}
 
-  /* One row of chips that scrolls sideways, instead of four rows of them. */
-  .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 20px -20px 0;
-    padding: 2px 20px 6px;
-  }
+.name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
 
-  .chips::-webkit-scrollbar {
-    display: none;
-  }
+.job {
+  font-size: 16px;
+}
 
-  .chips > * {
-    flex: none;
-  }
+.proof {
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 2px dashed var(--ink);
+}
+
+.hrs {
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.hired {
+  position: absolute;
+  right: 14px;
+  top: 22px;
+  transform: rotate(8deg);
+}
+
+.empty {
+  margin-top: 16px;
+  padding: 26px;
+  border: 3px dashed var(--ink);
+  text-align: center;
+  font-weight: 700;
+}
+
+.more {
+  text-align: center;
+  margin-top: 34px;
 }

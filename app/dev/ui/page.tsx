@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Button, Button2 } from "@/components/ui/Button";
-import { Coin } from "@/components/ui/Coin";
-import { Glass } from "@/components/ui/Glass";
-import { Halo } from "@/components/ui/Halo";
-import { Pill } from "@/components/ui/Pill";
-import { Seal } from "@/components/ui/Seal";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { NICHE_COLOURS } from "@/lib/niche-colours";
+import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { DevInteractive } from "./DevInteractive";
 import styles from "./dev.module.css";
 
@@ -16,101 +9,97 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Component gallery. 404 in production builds unless SHOW_DEV_UI=1 was set at build time. */
+/** Component sheet for the Tabloid look. 404 in production builds unless SHOW_DEV_UI=1 was set at build time. */
 export default function DevUiPage() {
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DEV_UI !== "1") notFound();
 
   return (
-    <main id="main" className={styles.page}>
-      <header className={styles.head}>
-        <h1 className="serif h-section">
-          Proofwork <em>components</em>
-        </h1>
-        <p className="sm">Each column forces one theme. The toggle switches the page around them.</p>
-        <ThemeToggle />
-      </header>
-      <div className={styles.cols}>
-        {(["dark", "light"] as const).map((t) => (
-          <section key={t} className={`theme-${t} ${styles.col}`} aria-label={`${t} theme`}>
-            <p className="eyebrow">{t} theme</p>
+    <main id="main" className={`wrap ${styles.page}`}>
+      <h1 className="tb-x h-sec">Components</h1>
 
-            <h2 className={styles.h2}>Type</h2>
-            <p className="serif" style={{ fontSize: 48, lineHeight: 1 }}>
-              Ready to start <em>this week.</em>
+      <section className={styles.block} aria-labelledby="dev-type">
+        <h2 id="dev-type" className={styles.h2}>
+          Type
+        </h2>
+        <p className="tb-x" style={{ fontSize: 96 }}>
+          Help <span style={{ color: "var(--red)" }}>wanted</span>
+        </p>
+        <p className="tb-mk" style={{ fontSize: 28, color: "var(--red)" }}>
+          Exclusive!
+        </p>
+        <p style={{ fontSize: 21, fontWeight: 500, maxWidth: 560 }}>
+          Lead text in Archivo at normal width. <mark>If it doesn&apos;t win, you walk.</mark>
+        </p>
+        <p className="kicker">Wanted by CA firms</p>
+        <p className="label">Label · uppercase 800</p>
+        <p className="small muted">Small grey note text.</p>
+      </section>
+
+      <section className={styles.block} aria-labelledby="dev-buttons">
+        <h2 id="dev-buttons" className={styles.h2}>
+          Buttons
+        </h2>
+        <div className={styles.row}>
+          <button type="button" className="btn tb-btn">
+            Get my free proof
+          </button>
+          <button type="button" className="btn btn-line tb-btn">
+            See all 60 agents
+          </button>
+          <button type="button" className="btn btn-red tb-btn">
+            Book my proof
+          </button>
+          <button type="button" className="btn btn-yellow tb-btn">
+            Turn over
+          </button>
+          <button type="button" className="btn btn-sm tb-btn">
+            Small
+          </button>
+          <button type="button" className="btn" disabled>
+            Sending…
+          </button>
+          <AddToProofButton id="report-runner" name="Report Runner" />
+        </div>
+        <div className={`on-dark ${styles.dark}`}>
+          <button type="button" className="btn btn-sm btn-ghost-light">
+            Clear
+          </button>
+          <button type="button" className="btn btn-sm btn-yellow tb-btn">
+            Prove them!
+          </button>
+        </div>
+      </section>
+
+      <section className={styles.block} aria-labelledby="dev-inputs">
+        <h2 id="dev-inputs" className={styles.h2}>
+          Chips and fields
+        </h2>
+        <DevInteractive />
+      </section>
+
+      <section className={styles.block} aria-labelledby="dev-clips">
+        <h2 id="dev-clips" className={styles.h2}>
+          Clippings, tape, stamp, dots
+        </h2>
+        <div className={styles.row} style={{ alignItems: "stretch" }}>
+          <div className={`tb-clip ${styles.clip}`} style={{ "--rot": "-1.2deg" } as React.CSSProperties}>
+            <span className="tape" aria-hidden="true" />
+            <p className="kicker">Wanted by Agencies</p>
+            <p className="tb-x" style={{ fontSize: 38 }}>
+              Report Runner
             </p>
-            <p className="lead">Lead text in Manrope, the body face.</p>
-            <p className="sm">Small muted text for notes and labels.</p>
-            <p className="mono" style={{ fontSize: 12, textTransform: "uppercase", color: "var(--mu)" }}>
-              Space Mono label · ~4h/wk
+            <span className={`stamp ${styles.stamp}`}>Hired!</span>
+          </div>
+          <div className={`tb-dots ${styles.clip}`} style={{ background: "var(--yellow)" }}>
+            <p className="label">Dot screen on yellow</p>
+          </div>
+          <div className={`tb-dots ${styles.clip}`} style={{ border: "3px solid var(--ink)" }}>
+            <p className="tb-x" style={{ fontSize: 30 }}>
+              Agency pack
             </p>
-
-            <h2 className={styles.h2}>Button · Button2</h2>
-            <div className={styles.row}>
-              <Button>Run the proof</Button>
-              <Button2>Show all 60 agents</Button2>
-              <Button size="sm" href="#top">
-                Book a proof
-              </Button>
-              <Button disabled>Sending…</Button>
-            </div>
-
-            <h2 className={styles.h2}>Seg · Chip · Field</h2>
-            <DevInteractive theme={t} />
-
-            <h2 className={styles.h2}>Glass · Halo</h2>
-            <div className={styles.row} style={{ alignItems: "stretch" }}>
-              <Glass className={styles.box}>
-                <p className="sm">Glass, still sheen</p>
-              </Glass>
-              <Halo>
-                <Glass gloss className={styles.box}>
-                  <p className="sm">Halo + gloss sweep</p>
-                </Glass>
-              </Halo>
-              <Glass className={`lift ${styles.box}`}>
-                <p className="sm">Glass + lift (hover me)</p>
-              </Glass>
-            </div>
-
-            <h2 className={styles.h2}>Coin</h2>
-            <div className={styles.row}>
-              {Object.entries(NICHE_COLOURS).map(([id, gc]) => (
-                <Coin key={id} gc={gc} size={52}>
-                  {id.slice(0, 2).toUpperCase()}
-                </Coin>
-              ))}
-            </div>
-            <div className={styles.row}>
-              <Coin size={104} gc="#E9A6C8">
-                RR
-              </Coin>
-              <Coin size={76} gc="#9BE8C4">
-                IR
-              </Coin>
-              <Coin size={56} fontSize={24}>
-                1
-              </Coin>
-            </div>
-
-            <h2 className={styles.h2}>Pill</h2>
-            <div className={styles.pills}>
-              <Pill style={{ left: 0, top: 0 }}>38 COD orders confirmed</Pill>
-              <Pill dot="#A9C1FF" style={{ left: 0, top: 56, animationDelay: "-2s" }}>
-                Weekly report drafted · <b>awaiting you</b>
-              </Pill>
-              <Pill dot="#F6C98B" style={{ left: 0, top: 112, animationDelay: "-4s" }}>
-                3 approvals chased
-              </Pill>
-            </div>
-
-            <h2 className={styles.h2}>Seal</h2>
-            <div className={styles.seals}>
-              <Seal ringId={`ring-${t}-l`} size={340} />
-              <Seal ringId={`ring-${t}-s`} size={260} />
-            </div>
-          </section>
-        ))}
-      </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

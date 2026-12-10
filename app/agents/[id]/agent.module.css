@@ -1,5 +1,5 @@
 .crumbs {
-  padding-top: 24px;
+  padding-top: 22px;
 }
 
 .crumbs ol {
@@ -7,116 +7,110 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  font-family: var(--font-mono), monospace;
-  font-size: 12px;
-  color: var(--mu);
+  gap: 0 8px;
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
 }
 
 .crumbs a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--ink2);
   text-decoration: underline;
-  text-decoration-color: rgba(var(--lc), 0.3);
   text-underline-offset: 3px;
 }
 
 .hero {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 56px;
-  align-items: start;
-  padding-top: 24px;
-}
-
-.coinStage {
-  position: sticky;
-  top: 120px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 48px 40px;
   align-items: center;
-  justify-content: center;
-  min-height: 420px;
-}
-
-.coinGlow {
-  position: absolute;
-  inset: 0;
+  padding: 20px 0 60px;
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  flex: 1 1 480px;
   min-width: 0;
 }
 
+.wanted {
+  display: inline-block;
+  color: var(--red);
+  font-size: 26px;
+  transform: rotate(-3deg);
+}
+
 .title {
-  font-size: clamp(52px, 7vw, 88px);
-  line-height: 0.96;
+  margin-top: 8px;
+  font-size: clamp(64px, 12vw, 150px);
+  overflow-wrap: anywhere;
 }
 
-.card {
-  padding: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.lead {
+  margin-top: 22px;
+  font-size: 22px;
+  font-weight: 500;
+  max-width: 560px;
 }
 
-.facts {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  font-size: 15px;
-}
-
-.facts dt {
-  font-weight: 700;
-}
-
-.facts dd {
-  margin: 0;
-  color: var(--mu);
-}
-
-.proof {
-  border: 1px solid rgba(155, 232, 196, 0.35);
-  background: rgba(155, 232, 196, 0.06);
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.proof dt {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--mint);
+.niche {
+  margin-top: 12px;
+  font-weight: 800;
+  font-size: 14px;
   text-transform: uppercase;
 }
 
-.proof dd {
-  margin-top: 4px;
-  color: var(--ink);
+.cardCol {
+  flex: 1 1 440px;
+  min-width: 0;
+  position: relative;
+  padding: 0 6px;
 }
 
-.row {
+.backdrop {
+  position: absolute;
+  inset: -20px -10px 30px 30px;
+  background-color: var(--yellow);
+  transform: rotate(3deg);
+}
+
+.card {
+  position: relative;
+  background: var(--card);
+  padding: 28px 26px 24px;
+  box-shadow: var(--shadow-card);
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 16px;
-  border-top: 1px solid rgba(var(--lc), 0.1);
-  padding-top: 12px;
 }
 
-.row dt {
-  font-weight: 400;
-  color: var(--mu);
+.cardTitle {
+  font-size: 40px;
 }
 
-.row dd {
-  font-weight: 700;
-  color: var(--ink);
-  text-align: right;
+.facts {
+  display: flex;
+  flex-direction: column;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 2px dashed var(--ink);
+}
+
+.facts dt {
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.facts dd {
+  font-weight: 500;
 }
 
 .actions {
@@ -127,98 +121,70 @@
 
 .note {
   font-size: 13px;
+  color: var(--grey);
 }
 
 .more {
-  padding: 110px 0 100px;
+  padding: 20px 0 50px;
 }
 
-.moreHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 20px;
+.moreTitle {
+  font-size: clamp(52px, 9vw, 90px);
 }
 
 .grid {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 32px;
-}
-
-.grid li {
-  display: flex;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 28px 20px;
+  margin-top: 28px;
 }
 
 .other {
-  flex: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px;
+  gap: 8px;
+  background: var(--card);
+  padding: 20px;
 }
 
 .otherName {
-  font-weight: 800;
-  font-size: 17px;
+  font-size: 32px;
+}
+
+/* The whole clipping is the link's target. */
+.otherLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.otherLink:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
 }
 
 .otherJob {
-  flex: 1;
+  font-size: 15px;
+}
+
+.otherHrs {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 2px dashed var(--ink);
+  font-weight: 900;
   font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink2);
+  text-transform: uppercase;
 }
 
-@media (max-width: 1000px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
-  .hero {
+@media (max-width: 640px) {
+  .facts > div {
     grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .coinStage {
-    position: relative;
-    top: 0;
-    min-height: 240px;
-  }
-
-  .coinStage :global(.coin) {
-    --size: 150px !important;
-  }
-
-  .more {
-    padding: 80px 0 72px;
-  }
-}
-
-@media (max-width: 560px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card {
-    padding: 22px;
-  }
-
-  .row {
-    flex-direction: column;
     gap: 2px;
   }
 
-  .row dd {
-    text-align: left;
-  }
-
-  .actions > * {
-    flex: 1 1 100%;
+  .backdrop {
+    inset: -14px -4px 24px 18px;
   }
 }

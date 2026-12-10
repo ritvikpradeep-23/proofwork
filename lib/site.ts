@@ -7,6 +7,12 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Proofwork";
 
+/**
+ * The masthead word. The Tabloid design prints "Proof."; the site keeps the working name
+ * until the brand is settled. Change it here and the header, footer and OG images follow.
+ */
+export const MASTHEAD = "Proofwork";
+
 export const SITE_DESCRIPTION =
   "Small AI agents for Indian startups and agencies. Each one does one job, and proves itself on your own finished work before you pay.";
 

@@ -1,62 +1,102 @@
 import { ImageResponse } from "next/og";
-import { OG_SIZE, ogFonts } from "@/lib/og";
+import { OG, OG_SIZE, OgMasthead, ogFonts } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Proofwork: hire the agent after it proves itself";
+export const alt =
+  "Proofwork: stop doing busywork by hand. AI agents that prove themselves on your own finished work first.";
 
 export default async function Image() {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 80px",
-          backgroundColor: "#08090C",
-          backgroundImage: "radial-gradient(60% 80% at 78% 0%, rgba(140,165,255,.24), rgba(8,9,12,0) 70%)",
-          color: "#EEF0F4",
-          fontFamily: "Manrope",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 24, width: 640 }}>
-          <div style={{ display: "flex", fontFamily: "Instrument Serif", fontSize: 40 }}>
-            Proofwork<span style={{ color: "#A9C1FF", marginLeft: -6 }}>.</span>
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        background: OG.paper,
+        color: OG.ink,
+      }}
+    >
+      <OgMasthead right="60 AI agents · free proof inside" />
+      <div style={{ display: "flex", flex: 1, alignItems: "center", padding: "0 56px", gap: 40 }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 600 }}>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "Permanent Marker",
+              fontSize: 34,
+              color: OG.red,
+              transform: "rotate(-3deg)",
+            }}
+          >
+            Exclusive!
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", fontFamily: "Instrument Serif", fontSize: 88, lineHeight: 1 }}>
-            Hire the agent after it proves itself.
-          </div>
-          <div style={{ fontSize: 28, color: "#C9CDD6", fontWeight: 500, lineHeight: 1.4 }}>
-            Small AI agents for Indian teams. Each one proves itself on your own finished work before you pay.
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              fontFamily: "Archivo Condensed",
+              fontSize: 118,
+              lineHeight: 0.86,
+              textTransform: "uppercase",
+              marginTop: 10,
+            }}
+          >
+            <span>Stop doing</span>
+            <span style={{ color: OG.red }}>busywork</span>
+            <span>by hand.</span>
           </div>
         </div>
-        <div
-          style={{
-            width: 400,
-            height: 400,
-            borderRadius: 400,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundImage: "radial-gradient(circle at 32% 26%, #6E7486 0%, #2A2E39 22%, #0E1016 54%, #050608 78%)",
-            boxShadow: "inset -40px -50px 80px rgba(140,165,255,.24), 0 0 0 2px rgba(220,228,255,.06), 0 60px 120px -30px #000",
-          }}
-        >
-          <svg width="130" height="104" viewBox="0 0 120 96">
-            <path d="M14 52l30 30L106 14" fill="none" stroke="#141720" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M14 50l30 30L106 12" fill="none" stroke="rgba(220,230,255,.3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div style={{ fontFamily: "Instrument Serif", fontSize: 68, color: "#2C313D" }}>
-            Proven
+        <div style={{ display: "flex", position: "relative", width: 448, height: 300 }}>
+          <div
+            style={{
+              position: "absolute",
+              top: -10,
+              left: 30,
+              width: 428,
+              height: 290,
+              background: OG.yellow,
+              transform: "rotate(3deg)",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: 448,
+              height: 300,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              gap: 18,
+              background: "#fff",
+              padding: "30px 34px",
+              transform: "rotate(-2deg)",
+              boxShadow: "0 14px 30px -18px rgba(0,0,0,.45)",
+            }}
+          >
+            <div style={{ display: "flex", fontFamily: "Archivo", fontWeight: 500, fontSize: 28, lineHeight: 1.3 }}>
+              Before you pay a rupee, an agent redoes a job your team already finished.
+            </div>
+            <div style={{ display: "flex" }}>
+              <span
+                style={{
+                  background: OG.yellow,
+                  padding: "2px 8px",
+                  fontFamily: "Archivo",
+                  fontWeight: 800,
+                  fontSize: 26,
+                }}
+              >
+                If it doesn&apos;t win, you walk.
+              </span>
+            </div>
           </div>
-          <div style={{ fontFamily: "Space Mono", fontSize: 16, color: "#B9C0D0", marginTop: 8 }}>On your own work · before you pay</div>
         </div>
       </div>
-    ),
+    </div>,
     { ...size, fonts: await ogFonts() },
   );
 }

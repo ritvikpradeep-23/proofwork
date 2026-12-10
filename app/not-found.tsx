@@ -1,21 +1,40 @@
+import Link from "next/link";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { Button, Button2 } from "@/components/ui/Button";
 
 export default function NotFound() {
   return (
     <div className="page">
-      <div className="sky" aria-hidden="true" />
       <Header />
-      <main id="main" className="wrap" style={{ padding: "80px 0 120px", display: "flex", flexDirection: "column", gap: 22, alignItems: "flex-start" }}>
-        <p className="eyebrow">404</p>
-        <h1 className="serif h-section">
-          Nothing here. <em>Yet.</em>
+      <main
+        id="main"
+        className="wrap"
+        style={{
+          padding: "60px var(--gutter) 100px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 22,
+          alignItems: "flex-start",
+        }}
+      >
+        <p className="stamp" style={{ transform: "rotate(-3deg)" }}>
+          Page 404
+        </p>
+        <h1 className="tb-x" style={{ fontSize: "clamp(72px, 14vw, 160px)" }}>
+          Stop the
+          <br />
+          <span style={{ color: "var(--red)" }}>presses.</span>
         </h1>
-        <p className="lead">That page doesn&apos;t exist. The agent you&apos;re after may be in the catalogue.</p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Button href="/#agents">Browse the agents</Button>
-          <Button2 href="/">Home</Button2>
+        <p style={{ fontSize: 21, fontWeight: 500, maxWidth: 540 }}>
+          That page doesn&apos;t exist. The agent you&apos;re after may be in Help wanted.
+        </p>
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+          <Link href="/#wanted" className="btn tb-btn">
+            Browse the agents
+          </Link>
+          <Link href="/" className="btn btn-line tb-btn">
+            Front page
+          </Link>
         </div>
       </main>
       <Footer />

@@ -1,23 +1,30 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { MASTHEAD } from "@/lib/site";
 
-/** Brand fonts for next/og images (TTF, from assets/fonts, OFL-licensed). Read once per build worker. */
-let cache: Promise<{ name: string; data: Buffer; weight: 400 | 500 | 700; style: "normal" }[]> | null = null;
+type OgFont = { name: string; data: Buffer; weight: 400 | 500 | 800 | 900; style: "normal" };
+
+/**
+ * Fonts for next/og images, read once per build worker. Static cuts in assets/fonts, made
+ * from the Archivo variable font (OFL) and Permanent Marker (Apache 2.0): satori can't
+ * use a variable font's width axis.
+ */
+let cache: Promise<OgFont[]> | null = null;
 
 export function ogFonts() {
   cache ??= (async () => {
     const dir = join(process.cwd(), "assets/fonts");
-    const [serif, medium, bold, mono] = await Promise.all([
-      readFile(join(dir, "InstrumentSerif-Regular.ttf")),
-      readFile(join(dir, "Manrope-Medium.ttf")),
-      readFile(join(dir, "Manrope-Bold.ttf")),
-      readFile(join(dir, "SpaceMono-Regular.ttf")),
+    const [black, medium, bold, marker] = await Promise.all([
+      readFile(join(dir, "Archivo-CondensedBlack.ttf")),
+      readFile(join(dir, "Archivo-Medium.ttf")),
+      readFile(join(dir, "Archivo-Bold.ttf")),
+      readFile(join(dir, "PermanentMarker-Regular.ttf")),
     ]);
     return [
-      { name: "Instrument Serif", data: serif, weight: 400 as const, style: "normal" as const },
-      { name: "Manrope", data: medium, weight: 500 as const, style: "normal" as const },
-      { name: "Manrope", data: bold, weight: 700 as const, style: "normal" as const },
-      { name: "Space Mono", data: mono, weight: 400 as const, style: "normal" as const },
+      { name: "Archivo Condensed", data: black, weight: 900 as const, style: "normal" as const },
+      { name: "Archivo", data: medium, weight: 500 as const, style: "normal" as const },
+      { name: "Archivo", data: bold, weight: 800 as const, style: "normal" as const },
+      { name: "Permanent Marker", data: marker, weight: 400 as const, style: "normal" as const },
     ];
   })();
   return cache;
@@ -25,25 +32,68 @@ export function ogFonts() {
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-/** Graphite coin, as in .coin in globals.css, drawn with the subset of CSS that next/og supports. */
-export function OgCoin({ size, gc, children }: { size: number; gc: string; children: React.ReactNode }) {
+export const OG = {
+  paper: "#F3EFE6",
+  ink: "#111111",
+  red: "#FF3B1F",
+  redInk: "#D0250C",
+  yellow: "#FFE14D",
+  grey: "#555555",
+};
+
+/** Red masthead strip with the black ticker under it, as on the site. */
+export function OgMasthead({ right }: { right: string }) {
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundImage: "radial-gradient(circle at 34% 28%, #5E6474 0%, #22262F 24%, #0D0F14 55%, #050608 80%)",
-        boxShadow: `inset -${size * 0.06}px -${size * 0.08}px ${size * 0.18}px ${gc}88, 0 0 0 2px rgba(220,228,255,.08), 0 30px 60px -20px #000`,
-        fontFamily: "Instrument Serif",
-        fontSize: size * 0.42,
-        color: gc,
-      }}
-    >
-      {children}
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          background: OG.redInk,
+          color: "#fff",
+          padding: "18px 56px 12px",
+        }}
+      >
+        <div style={{ fontFamily: "Archivo Condensed", fontSize: 84, lineHeight: 0.9, textTransform: "uppercase" }}>
+          {`${MASTHEAD}.`}
+        </div>
+        <div
+          style={{ fontFamily: "Archivo", fontWeight: 800, fontSize: 22, textTransform: "uppercase", letterSpacing: 1 }}
+        >
+          {right}
+        </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          background: OG.ink,
+          color: OG.yellow,
+          padding: "10px 56px",
+          fontFamily: "Archivo",
+          fontWeight: 800,
+          fontSize: 18,
+          textTransform: "uppercase",
+          letterSpacing: 1.2,
+          gap: 28,
+        }}
+      >
+        {["Free proof inside", "No proof, no pay", "Approval on every action", "Made in Kerala"].map((t) => (
+          <span key={t} style={{ display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", flexShrink: 0 }}>
+            <OgStar />
+            {t}
+          </span>
+        ))}
+      </div>
     </div>
+  );
+}
+
+/** ★ drawn as a shape: Archivo has no star glyph and satori has no fallback font. */
+function OgStar() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24">
+      <path fill={OG.yellow} d="M12 1.5l3.1 6.9 7.4.7-5.6 5 1.7 7.4L12 17.6l-6.6 3.9 1.7-7.4-5.6-5 7.4-.7z" />
+    </svg>
   );
 }

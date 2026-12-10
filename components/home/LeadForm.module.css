@@ -1,8 +1,31 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
+  margin-top: 26px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.email {
+  flex: 1 1 260px;
+}
+
+.job {
+  flex: 2 1 320px;
+}
+
+/* Lines up with the inputs: label height (13px × 1.55) + the 6px gap. */
+.submit {
+  margin-top: 26px;
+  min-height: 50px;
+  border: 0;
 }
 
 .hp {
@@ -31,13 +54,12 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding-left: 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(155, 232, 196, 0.5);
-  background: rgba(155, 232, 196, 0.1);
-  color: var(--ink);
+  padding-left: 12px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .chip button {
@@ -47,30 +69,30 @@
   width: 44px;
   height: 40px;
   border: 0;
-  border-radius: 999px;
   background: transparent;
-  color: var(--ink2);
+  color: #ffffff;
   cursor: pointer;
 }
 
 .chip button:hover {
-  color: var(--ink);
+  color: var(--yellow);
 }
 
 .error {
   padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--err);
-  color: var(--err);
+  border: 3px solid var(--yellow);
+  color: var(--yellow);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .note {
   font-size: 13px;
+  color: var(--on-dark-muted);
 }
 
 .spinner {
+  margin-right: 8px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -90,18 +112,29 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
+  margin-top: 26px;
 }
 
 .success h3 {
-  font-size: 40px;
-  line-height: 1;
+  font-size: 56px;
 }
 
 .success h3:focus {
   outline: none;
 }
 
-.success :global(.sm) {
-  font-size: 16px;
-  color: var(--ink2);
+.yellow {
+  color: var(--yellow);
+}
+
+.successText {
+  font-size: 17px;
+  max-width: 620px;
+}
+
+@media (max-width: 640px) {
+  .submit {
+    margin-top: 0;
+    width: 100%;
+  }
 }

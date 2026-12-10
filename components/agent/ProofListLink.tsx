@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useProofStore } from "@/lib/proof-store";
 
-/** "3 agents on your proof list · Send them for a proof →", once something is on the list. */
+/** "3 agents picked · Prove them!", once something is on the proof list. */
 export function ProofListLink() {
   const count = useProofStore((s) => s.picked.length);
   return (
-    <p className="sm" role="status" style={{ minHeight: 21 }}>
+    <p role="status" style={{ minHeight: 24, fontWeight: 800, fontSize: 14, textTransform: "uppercase" }}>
       {count > 0 && (
         <>
-          {count} {count === 1 ? "agent" : "agents"} on your proof list ·{" "}
-          <Link href="/#claim" className="go" style={{ fontSize: 14 }}>
-            Send them for a proof →
+          {count} {count === 1 ? "agent" : "agents"} picked ·{" "}
+          <Link href="/#claim" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
+            Prove them!
           </Link>
         </>
       )}

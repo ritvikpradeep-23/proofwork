@@ -1,43 +1,27 @@
 .footer {
-  border-top: 1px solid rgba(var(--lc), 0.08);
-}
-
-.inner {
-  padding-top: 36px;
-  padding-bottom: 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 4px 16px;
+  padding-top: 10px;
+  padding-bottom: 40px;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
 }
 
-.mark {
-  font-size: 24px;
-}
-
-.dot {
-  color: var(--ice);
-}
-
-.meta {
+.links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 8px;
-  font-size: 12px;
-  color: var(--mu);
 }
 
-.meta a {
+.links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(var(--lc), 0.3);
-}
-
-.meta a:hover {
-  color: var(--ink);
 }

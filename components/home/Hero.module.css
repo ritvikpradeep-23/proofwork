@@ -1,125 +1,78 @@
 .hero {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 40px;
   align-items: center;
-  padding-top: 40px;
+  padding-top: 50px;
+  padding-bottom: 60px;
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
+  flex: 1 1 520px;
   min-width: 0;
+}
+
+.exclusive {
+  display: inline-block;
+  color: var(--red);
+  font-size: 26px;
+  transform: rotate(-3deg);
+}
+
+.title {
+  margin-top: 8px;
+  font-size: clamp(64px, 11vw, 160px);
+}
+
+.words {
+  color: var(--red);
+}
+
+.word {
+  display: block;
+  height: 1em;
 }
 
 .lead {
-  max-width: 520px;
+  margin-top: 22px;
+  font-size: 21px;
+  font-weight: 500;
+  max-width: 540px;
 }
 
-/* --seal is read by the seal and by everything around it. */
-.stage {
-  --seal: 440px;
-  --d: 0.2s;
-  position: relative;
-  height: calc(var(--seal) + 200px);
+.ctas {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1000px;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.cardCol {
+  flex: 1 1 420px;
   min-width: 0;
+  position: relative;
+  /* Room for the tilted backdrop on narrow screens. */
+  padding: 0 6px;
 }
 
-.shadow {
+.backdrop {
   position: absolute;
-  bottom: calc(var(--seal) * 0.105);
-  left: 50%;
-  width: calc(var(--seal) * 0.91);
-  height: 60px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(140, 165, 255, 0.25), transparent);
+  inset: -20px -10px 30px 30px;
+  background-color: var(--yellow);
+  transform: rotate(3deg);
 }
 
-.p1 {
-  left: 0;
-  top: 14%;
-}
-
-.p2 {
-  right: 0;
-  top: 32%;
-  animation-delay: -2s;
-}
-
-.p3 {
-  left: 6%;
-  bottom: 13%;
-  animation-delay: -4s;
-}
-
-/* Sits on the page background, so it uses the page's muted colour, not the forced-dark one. */
-.sample {
-  position: absolute;
-  right: 2%;
-  bottom: 1%;
-  font-size: 13px;
-  color: var(--mu);
-}
-
-:global(.light) .sample {
-  color: #3a404d;
-}
-
-@media (max-width: 1100px) {
-  .stage {
-    --seal: 380px;
-  }
-}
-
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .hero {
-    grid-template-columns: 1fr;
-    padding-top: 24px;
-    gap: 8px;
+    padding-top: 34px;
+    padding-bottom: 48px;
   }
 
-  .stage {
-    --seal: 340px;
-    height: calc(var(--seal) + 150px);
-  }
-}
-
-@media (max-width: 480px) {
-  .stage {
-    --seal: 260px;
-    height: calc(var(--seal) + 150px);
-    margin: 0 -8px;
+  .lead {
+    font-size: 19px;
   }
 
-  .stage :global(.pill) {
-    font-size: 12.5px;
-    padding: 8px 11px;
-    gap: 8px;
-  }
-
-  .p1 {
-    top: 4%;
-  }
-
-  .p2 {
-    top: auto;
-    bottom: 22%;
-  }
-
-  .p3 {
-    left: 0;
-    bottom: 6%;
-  }
-
-  .sample {
-    right: 0;
-    bottom: 0;
-    font-size: 12px;
+  .backdrop {
+    inset: -14px -4px 24px 18px;
   }
 }

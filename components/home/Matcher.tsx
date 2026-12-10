@@ -1,18 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddToProofButton } from "@/components/agent/AddToProofButton";
-import { Coin } from "@/components/ui/Coin";
-import { initials } from "@/lib/format";
 import { goToClaim } from "@/lib/go-to-claim";
 import { SUGGESTIONS, matchAgents, type MatchAgent } from "@/lib/match";
-import { nicheColour } from "@/lib/niche-colours";
 import { proofActions } from "@/lib/proof-store";
 import styles from "./Matcher.module.css";
 
 type Niche = { id: string; name: string; short: string };
 type Found = { agent: MatchAgent; reason?: string; matched?: string[] };
-type ApiAnswer = { source: "claude" | "words"; understood: string; matches: { id: string; reason?: string; matched?: string[] }[] };
+type ApiAnswer = {
+  source: "claude" | "words";
+  understood: string;
+  matches: { id: string; reason?: string; matched?: string[] }[];
+};
 type Step = "team" | "task" | "result";
 
 const OTHER: Niche = { id: "other", name: "Something else", short: "Other" };
@@ -200,31 +202,32 @@ export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: 
 
   return (
     <section id="match" className={`wrap ${styles.section}`} aria-labelledby="match-title">
+      <div className="sec-head">
+        <h2 id="match-title" className="tb-x h-sec">
+          Find yours
+        </h2>
+      </div>
       <div className={styles.grid}>
         <div className={styles.copy}>
-          <p className="eyebrow">Find your agent</p>
-          <h2 id="match-title" className="serif h-section">
-            Not sure which one? <em>Just tell us.</em>
-          </h2>
-          <p className="lead">
-            Two questions. Say what eats your week in your own words and we&apos;ll point you to the agents that do
-            that job.
+          <p className={`tb-mk ${styles.aside}`}>Not sure which one?</p>
+          <p className={styles.lead}>
+            Two questions. Say what eats your week in your own words and we&apos;ll point you to the agents that do that
+            job.
           </p>
-          <p className="sm">
+          <p className={styles.privacy}>
             {ai
               ? "Your answer goes to Claude, Anthropic's AI model, to find the match. We don't keep what you type here."
               : "The matching happens on this page. Nothing is sent to us unless you book a proof."}
           </p>
         </div>
 
-        <div className={`halo ${styles.halo}`}>
-          <div className={`glass ${styles.panel}`}>
+        <div className={styles.panelCol}>
+          <div className={styles.panel}>
+            <span className="tape" aria-hidden="true" />
             <div className={styles.head}>
-              <span className={`mono ${styles.headLabel}`}>
-                <span className={styles.live} aria-hidden="true" /> Matcher
-              </span>
+              <span className={styles.headLabel}>The matcher desk</span>
               {step !== "team" && (
-                <button type="button" className={`btn2 btn-sm ${styles.restart}`} onClick={restart}>
+                <button type="button" className="btn btn-sm btn-line tb-btn" onClick={restart}>
                   Start over
                 </button>
               )}
@@ -241,7 +244,7 @@ export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: 
                 <li className={styles.choices}>
                   <div role="group" aria-label="Team type" className={styles.chips}>
                     {[...niches, OTHER].map((n) => (
-                      <button key={n.id} type="button" className="chip" onClick={() => pickTeam(n)}>
+                      <button key={n.id} type="button" className="chip chip-white tb-btn" onClick={() => pickTeam(n)}>
                         {n.name}
                       </button>
                     ))}
@@ -284,17 +287,17 @@ export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: 
                       maxLength={300}
                       className={styles.input}
                     />
-                    <button type="submit" className="btn btn-sm">
+                    <button type="submit" className="btn btn-sm tb-btn">
                       Match me
                     </button>
                   </form>
                   <div className={styles.suggest}>
-                    <span className="sm">Or try:</span>
+                    <span className="label">Or try:</span>
                     {suggestions.map((s) => (
                       <button
                         key={s}
                         type="button"
-                        className={`chip ${styles.suggestChip}`}
+                        className={`chip chip-white tb-btn ${styles.suggestChip}`}
                         onClick={() => {
                           setText(s);
                           ask(s);
@@ -336,14 +339,11 @@ export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: 
                   <ul className={styles.results}>
                     {results.map(({ agent: a, matched, reason }) => (
                       <li key={a.id} className={styles.card}>
-                        <Coin gc={nicheColour(a.niche)} size={48}>
-                          {initials(a.name)}
-                        </Coin>
                         <div className={styles.cardBody}>
-                          <h3 className={styles.cardName}>{a.name}</h3>
-                          <p className={`mono ${styles.cardMeta}`}>
-                            {short.get(a.niche)} · ~{a.hrs} h back / week
+                          <p className="kicker">
+                            Wanted by {short.get(a.niche)} · ~{a.hrs}h a week back
                           </p>
+                          <h3 className={`tb-x ${styles.cardName}`}>{a.name}</h3>
                           <p className={styles.cardJob}>{a.job}</p>
                           {reason ? (
                             <p className={styles.why}>
@@ -351,13 +351,19 @@ export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: 
                               {reason}
                             </p>
                           ) : matched?.length ? (
-                            <p className={styles.why}>Matched on: {matched.slice(0, 4).map((w) => `“${w}”`).join(", ")}</p>
+                            <p className={styles.why}>
+                              Matched on:{" "}
+                              {matched
+                                .slice(0, 4)
+                                .map((w) => `“${w}”`)
+                                .join(", ")}
+                            </p>
                           ) : null}
                           <div className={styles.cardActions}>
                             <AddToProofButton id={a.id} name={a.name} />
-                            <a href="#agents" className="btn2 btn-sm" onClick={() => proofActions.select(a.id, true)}>
+                            <Link href={`/agents/${a.id}`} prefetch={false} className="btn btn-sm btn-line tb-btn">
                               Details<span className="sr-only"> for {a.name}</span>
-                            </a>
+                            </Link>
                           </div>
                         </div>
                       </li>
@@ -369,10 +375,14 @@ export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: 
               {showResult && (
                 <li className={styles.choices}>
                   <div className={styles.next}>
-                    <button type="button" className="btn btn-sm" onClick={() => proveOnMyWork(results[0]?.agent)}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-red tb-btn"
+                      onClick={() => proveOnMyWork(results[0]?.agent)}
+                    >
                       {results[0] ? `Prove ${results[0].agent.name} on my work` : "Ask about a custom agent"}
                     </button>
-                    <button type="button" className="btn2 btn-sm" onClick={retry}>
+                    <button type="button" className="btn btn-sm btn-line tb-btn" onClick={retry}>
                       Try other words
                     </button>
                   </div>

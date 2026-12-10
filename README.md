@@ -1,6 +1,8 @@
 # Proofwork website
 
-The marketing site and agent catalogue for Proofwork, built from the Signature design in `design/`. It has a light and a dark theme, 60 static agent pages, and a lead form that saves to Neon Postgres.
+The marketing site and agent catalogue for Proofwork, styled after the Tabloid design (the "E · PROOF. (Sunday tabloid)" board in the design canvas): a red masthead, a news ticker, giant condensed headlines and agents pinned up as help-wanted clippings. It has 60 static agent pages and a lead form that saves to Neon Postgres. There is one paper-coloured theme; the Tabloid design has no dark version.
+
+The first build followed the Signature design in `design/` (light and dark, glass panels, the seal). That version is in the git history at commit `7fca259`.
 
 The agents themselves and the customer dashboard are not part of this repo yet. They come next, from `docs/proofwork-v1-plan.md`.
 
@@ -8,14 +10,14 @@ The agents themselves and the customer dashboard are not part of this repo yet. 
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: hero and seal, the bench, the proof race, the agent matcher, catalogue, proof list bar, how it works, pricing, FAQ, lead form |
+| `/` | Home: masthead and ticker, hero with the "Caught on camera" race, Find yours (the agent matcher), Help wanted (the catalogue), the picked bar, Price check, You asked (FAQ), the claim form |
 | `/agents/[id]` | One static page per agent (60), each with its own share image |
 | `/privacy`, `/terms` | Draft placeholders, marked as drafts on the page |
 | `/api/leads` | `POST` only. Validates, rate-limits, saves the lead, emails the founders |
 | `/sitemap.xml`, `/robots.txt` | Generated from the agent list |
-| `/dev/ui` | Component gallery in both themes. Returns 404 in production unless `SHOW_DEV_UI=1` at build time |
+| `/dev/ui` | Component sheet for the Tabloid look. Returns 404 in production unless `SHOW_DEV_UI=1` at build time |
 
-Stack: Next.js 16 (App Router), TypeScript, React 19, next-themes, zod, Drizzle ORM with Neon. Styling is plain CSS: `app/globals.css` holds the colour tokens and the classes ported from `design/pw.css`, and each section has a CSS Module.
+Stack: Next.js 16 (App Router), TypeScript, React 19, zod, Drizzle ORM with Neon. Styling is plain CSS: `app/globals.css` holds the Tabloid colour tokens and shared classes (`.tb-x` headlines, `.tb-clip` clippings, buttons, chips, fields), and each section has a CSS Module. Fonts are Archivo (one variable file; headlines squeeze it to 62% width) and Permanent Marker for the hand-lettered bits.
 
 ## Run it locally
 
@@ -75,14 +77,28 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 
 | To change | Edit |
 | --- | --- |
-| Agents | `data/agents.json`. The build checks it with zod (unique ids, every niche exists and has a coin colour) and fails with a readable message if something's off |
-| Coin colour per niche | `lib/niche-colours.ts` |
-| The five bench agents | `BENCH_IDS` in `lib/agents.ts` |
-| Prices | `lib/pricing.ts`. Every price on the site reads from it. The proof list counts each full five as the ₹9,999 bundle and the rest at ₹2,499. Yearly is 10 months, shown per month |
-| Sample jobs in the proof race | `JOBS` in `components/home/ProofRace.tsx`. These are example numbers, and the page says so |
+| Agents | `data/agents.json`. The build checks it with zod (unique ids, every niche exists, every pack agent exists) and fails with a readable message if something's off |
+| The three packs under Price check | `PACK_IDS` in `lib/agents.ts` |
+| The masthead word | `MASTHEAD` in `lib/site.ts`. The design prints "Proof."; the site prints "Proofwork." until the name is settled. Header, footer and share images follow it |
+| Ticker lines | `TICKER` in `components/site/Header.tsx` |
+| Prices | `lib/pricing.ts`. Every price on the site reads from it. The proof list counts each full five as the ₹9,999 bundle and the rest at ₹2,499. Yearly is 10 months, shown per month. The ₹ / $ switch uses the fixed rate `FX_INR_PER_USD` (83) in `lib/format.ts`, and the page prints that rate. The ticker's "From ₹2,499" and "Five for ₹9,999" are typed out in `Header.tsx`, so change those by hand |
+| Sample jobs in the hero race | `JOBS` in `components/home/RaceCard.tsx`. These are example numbers, and the card says so |
 | FAQ | `FAQS` in `components/home/Faq.tsx`. The same list feeds the FAQ structured data on the home page |
 | The agent matcher | `lib/match.ts`. `GROUPS` lists words that mean the same thing (add the words your customers use), `PHRASES` catches multi-word ones like "cash on delivery", and `SUGGESTIONS` holds the three tappable examples per team type. `tests/match.test.ts` checks that typical phrasings find the right agent, so add a case when you add words |
-| Colours | Tokens at the top of `app/globals.css`: the first block is dark (the default), the `.light` block is light. Add `class="theme-dark"` or `theme-light` to lock anything to one theme; the seal, coins and floating pills use `theme-dark` |
+| Colours | Tokens at the top of `app/globals.css`. The design's red `#FF3B1F` is only 3.1:1 on paper and 3.6:1 under white text, so it's kept for big headlines, fills and outlines. Small red text and red surfaces with white text use `--red-ink` (`#D0250C`, 4.6:1 on paper, 5.3:1 with white), which is why the masthead is a shade deeper than the design |
+
+## Promises the Tabloid copy makes
+
+The Tabloid design brought new lines and offers, and they're live as written. Check each one is true before launch:
+
+- Prices in US dollars at a fixed ₹83 = $1 (the ₹ / $ switch under Price check).
+- "Refer a business: you both get a month free."
+- "Any 5 agents, swap monthly" and the Agency, D2C and CA firm packs at ₹9,999 each.
+- "First 10 teams free!" on the claim form.
+- Ticker: "No proof, no pay", "Approval on every action", "Made in Kerala", "Cancel any month".
+- Masthead: "60 AI agents · free proof inside · Thrissur" and the footer's "Printed in Thrissur, Kerala".
+
+The design's footer also links "Partners get 20%". There's no partner page or programme yet, so the site leaves that link out.
 
 ## Placeholders to replace before launch
 
@@ -136,13 +152,13 @@ Picks on the proof list live in the visitor's browser (`localStorage` key `pw:pi
 
 All of these were run against a production build (`next build` and `next start`):
 
-- Lighthouse, mobile preset: home 99 Performance, 100 Accessibility, 100 Best Practices, 100 SEO; agent page 98 / 100 / 100 / 100. Privacy and terms score 66 on SEO only because they're deliberately `noindex` while they're drafts.
-- axe-core on home (with the proof race finished and the matcher showing results), an agent page, privacy, terms and the 404, in both themes at 1440px and 390px: 0 violations.
-- Text contrast measured against the rendered background (axe can't read text on gradients): everything at 4.5:1 or above (3:1 for large text) in both themes.
-- No horizontal scrolling at 360px on any page, in either theme.
-- An end-to-end browser script clicked through every interactive part. It covered the bench, proof race, filters with URL sync, show all, the proof list and its persistence, and the pricing toggle. It also covered the FAQ, the hero-to-form handoff, form validation, success and error states, and the mobile bottom sheet. A second script walks the agent matcher: team pick, typed and suggested answers, no match, add to proof, details, start over, and the handoff to the lead form.
+- Lighthouse, mobile preset: home 97 Performance, 100 Accessibility, 100 Best Practices, 100 SEO, with no layout shift while the fonts load; agent page 98 / 100 / 100 / 100. Privacy and terms score 66 on SEO only because they're deliberately `noindex` while they're drafts.
+- axe-core on home (with the race run, an agent hired, dollars switched on and the matcher showing results), an agent page, privacy, terms and the 404, at 1440px and 360px: 0 violations.
+- Text contrast measured against the rendered background: everything at 4.5:1 or above (3:1 for large text).
+- No horizontal scrolling at 360px on any page.
+- An end-to-end browser script clicked through every interactive part. It covered the race card, filters with URL sync, "Turn over" to all 60, hiring agents and the picked bar (price, persistence, staying stuck to the bottom), and both Price check switches, mouse and keyboard. It also covered the FAQ, form validation, the agent pages and the 404. A second script walks the agent matcher (team pick, typed and suggested answers, no match, hire, details, start over, the handoff to the lead form), and a third checks its Claude path against a stand-in API. The lead form's success and error states were checked against a real Postgres 16.
 - The lead API against a real Postgres 16: valid, invalid, honeypot, bad JSON, wrong content type, cross-origin, `GET`, and the rate limit.
-- With `prefers-reduced-motion`, every animation is off (sweep, ring text, float, gloss, rise, tilt) and the proof race shows its result at once.
+- With `prefers-reduced-motion`, every animation is off (rolling words, ticker, card lifts, button wobble, the race bars and ring) and the race shows its result at once.
 
 `npm audit` reports nothing for production dependencies. It flags a moderate issue in esbuild through `drizzle-kit`, which only affects the dev tool's local server.
 
@@ -220,4 +236,4 @@ Optional but worth it: in the Vercel project, go to **Settings → Functions** a
 
 ## Font licences
 
-Instrument Serif, Manrope and Space Mono are under the SIL Open Font License 1.1. The site loads them through `next/font`. The TTF copies in `assets/fonts/` are only used to draw the share images, and their licence files sit next to them.
+Archivo is under the SIL Open Font License 1.1 and Permanent Marker under the Apache License 2.0. The site loads both through `next/font`. The TTF files in `assets/fonts/` only draw the share images. The Archivo ones are static cuts of the variable font (condensed black, medium and bold), trimmed to Latin plus ₹. Permanent Marker is the published file. Their licence files sit next to them.

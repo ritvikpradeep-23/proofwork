@@ -5,11 +5,8 @@ import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { ProofListLink } from "@/components/agent/ProofListLink";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { Button2 } from "@/components/ui/Button";
-import { Coin } from "@/components/ui/Coin";
 import { AGENTS, agentsInNiche, getAgent, getNiche } from "@/lib/agents";
-import { inr, initials } from "@/lib/format";
-import { nicheColour } from "@/lib/niche-colours";
+import { inr } from "@/lib/format";
 import { PRICE_SINGLE } from "@/lib/pricing";
 import styles from "./agent.module.css";
 
@@ -38,27 +35,27 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+const ROTS = ["-1.2deg", "0.8deg", "-0.5deg", "1.4deg"];
+
 export default async function AgentPage({ params }: Params) {
   const { id } = await params;
   const agent = getAgent(id);
   if (!agent) notFound();
   const niche = getNiche(agent.niche);
-  const gc = nicheColour(agent.niche);
   const others = agentsInNiche(agent.niche).filter((a) => a.id !== agent.id);
 
   return (
     <div className="page">
-      <div className="sky" aria-hidden="true" />
       <Header />
       <main id="main" className="wrap">
         <nav aria-label="Breadcrumb" className={styles.crumbs}>
           <ol>
             <li>
-              <Link href="/#agents">All agents</Link>
+              <Link href="/#wanted">All agents</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link href={`/?niche=${niche.id}#agents`}>{niche.short}</Link>
+              <Link href={`/?niche=${niche.id}#wanted`}>{niche.short}</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li aria-current="page">{agent.name}</li>
@@ -66,81 +63,84 @@ export default async function AgentPage({ params }: Params) {
         </nav>
 
         <article className={styles.hero}>
-          <div className={`theme-dark ${styles.coinStage}`}>
-            <div className={styles.coinGlow} aria-hidden="true" style={{ background: `radial-gradient(closest-side, ${gc}33, transparent)` }} />
-            <Coin gc={gc} size={220}>
-              {initials(agent.name)}
-            </Coin>
+          <div className={styles.copy}>
+            <p className={`tb-mk ${styles.wanted}`}>Wanted by {niche.short}!</p>
+            <h1 className={`tb-x ${styles.title}`}>{agent.name}</h1>
+            <p className={styles.lead}>{agent.job}</p>
+            <p className={styles.niche}>For {niche.name.toLowerCase()}</p>
           </div>
 
-          <div className={styles.copy}>
-            <p className="eyebrow">{niche.name}</p>
-            <h1 className={`serif ${styles.title}`}>{agent.name}</h1>
-            <p className="lead">{agent.job}</p>
-
-            <div className="halo">
-              <div className={`glass gloss ${styles.card}`}>
-                <dl className={styles.facts}>
-                  <div>
-                    <dt>Works with</dt>
-                    <dd>{agent.in}</dd>
-                  </div>
-                  <div>
-                    <dt>Delivers</dt>
-                    <dd>{agent.out}</dd>
-                  </div>
-                  <div className={styles.proof}>
-                    <dt className="mono">Prove it on</dt>
-                    <dd>{agent.proof}</dd>
-                  </div>
-                  <div className={styles.row}>
-                    <dt>Time back (estimate)</dt>
-                    <dd>~{agent.hrs} h / week</dd>
-                  </div>
-                  <div className={styles.row}>
-                    <dt>Human check</dt>
-                    <dd>Every action waits for your approval</dd>
-                  </div>
-                  <div className={styles.row}>
-                    <dt>Price</dt>
-                    <dd>{inr(PRICE_SINGLE)} / month, after the proof</dd>
-                  </div>
-                </dl>
-                <div className={styles.actions}>
-                  <AddToProofButton id={agent.id} name={agent.name} size="lg" />
-                  <Link href="/#claim" className="btn">
-                    Book a free proof
-                  </Link>
+          <div className={styles.cardCol}>
+            <div className={`tb-dots ${styles.backdrop}`} aria-hidden="true" />
+            <div className={`tb-clip ${styles.card}`} style={{ "--rot": "-1.5deg" } as React.CSSProperties}>
+              <span className="tape" aria-hidden="true" />
+              <h2 className={`tb-x ${styles.cardTitle}`}>The job sheet</h2>
+              <dl className={styles.facts}>
+                <div>
+                  <dt>Works with</dt>
+                  <dd>{agent.in}</dd>
                 </div>
-                <ProofListLink />
-                <p className={`sm ${styles.note}`}>
-                  Hours back is a planning estimate. Your proof measures the real number on your own work.
-                </p>
+                <div>
+                  <dt>Delivers</dt>
+                  <dd>{agent.out}</dd>
+                </div>
+                <div>
+                  <dt>Prove it on</dt>
+                  <dd>
+                    <mark>{agent.proof}</mark>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Time back (estimate)</dt>
+                  <dd>~{agent.hrs}h a week</dd>
+                </div>
+                <div>
+                  <dt>Human check</dt>
+                  <dd>Every action waits for your approval</dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd>{inr(PRICE_SINGLE)} a month, after the proof</dd>
+                </div>
+              </dl>
+              <div className={styles.actions}>
+                <AddToProofButton id={agent.id} name={agent.name} size="lg" />
+                <Link href="/#claim" className="btn btn-red tb-btn">
+                  Get a free proof
+                </Link>
               </div>
+              <ProofListLink />
+              <p className={styles.note}>
+                Hours back is a planning estimate. Your proof measures the real number on your own work.
+              </p>
             </div>
           </div>
         </article>
 
         <section className={styles.more} aria-labelledby="more-title">
-          <div className={styles.moreHead}>
-            <h2 id="more-title" className="serif h-section">
-              More for <em>{niche.short}</em>
+          <div className="sec-head">
+            <h2 id="more-title" className={`tb-x ${styles.moreTitle}`}>
+              More for {niche.short}
             </h2>
-            <Button2 href={`/?niche=${niche.id}#agents`}>See them in the catalogue →</Button2>
+            <Link href={`/?niche=${niche.id}#wanted`} className="btn btn-line btn-sm tb-btn">
+              See them in Help wanted
+            </Link>
           </div>
           <ul className={styles.grid}>
-            {others.map((o) => (
-              <li key={o.id}>
-                <Link href={`/agents/${o.id}`} className={`glass lift ${styles.other}`}>
-                  <Coin gc={gc} size={52} fontSize={22}>
-                    {initials(o.name)}
-                  </Coin>
-                  <span className={styles.otherName}>{o.name}</span>
-                  <span className={styles.otherJob}>{o.job}</span>
-                  <span className="go">
-                    ~{o.hrs} h back / week <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
+            {others.map((o, i) => (
+              <li
+                key={o.id}
+                className={`tb-clip ${styles.other}`}
+                style={{ "--rot": ROTS[i % ROTS.length], "--tape": `${i % 2 ? 4 : -3}deg` } as React.CSSProperties}
+              >
+                <span className="tape" aria-hidden="true" />
+                <h3 className={`tb-x ${styles.otherName}`}>
+                  <Link href={`/agents/${o.id}`} className={styles.otherLink}>
+                    {o.name}
+                  </Link>
+                </h3>
+                <p className={styles.otherJob}>{o.job}</p>
+                <p className={styles.otherHrs}>~{o.hrs}h a week back</p>
               </li>
             ))}
           </ul>

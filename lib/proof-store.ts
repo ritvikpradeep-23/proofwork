@@ -5,22 +5,18 @@ import { useSyncExternalStore } from "react";
 /*
  * Tiny client store shared by the islands on the page (no context provider needed):
  *   picked   agent ids on the proof list, saved in localStorage and synced across tabs
- *   selected agent shown in the catalogue's detail panel
- *   job      the lead form's "which job" text (the hero's "Prove it" fills it)
- *   openReq  bumps when something outside the catalogue asks it to show the detail sheet
+ *   job      the lead form's "which job" text (the matcher fills it)
  */
 
 export type ProofState = {
   picked: readonly string[];
-  selected: string;
   job: string;
-  openReq: number;
 };
 
 const STORAGE_KEY = "pw:picks";
 const MAX_PICKS = 60;
 
-const initial: ProofState = { picked: [], selected: "report-runner", job: "", openReq: 0 };
+const initial: ProofState = { picked: [], job: "" };
 
 let state: ProofState = initial;
 let hydrated = false;
@@ -40,7 +36,10 @@ function readPicks(): string[] {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const v: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(v)) return [];
-    return [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9-]{1,64}$/.test(x)))].slice(0, MAX_PICKS);
+    return [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9-]{1,64}$/.test(x)))].slice(
+      0,
+      MAX_PICKS,
+    );
   } catch {
     return [];
   }
@@ -103,10 +102,6 @@ export const proofActions = {
   clearPicks() {
     set({ picked: [] });
     savePicks([]);
-  },
-  /** Select an agent in the catalogue. `open` also asks for the detail sheet on small screens. */
-  select(id: string, open = false) {
-    set({ selected: id, openReq: open ? state.openReq + 1 : state.openReq });
   },
   setJob(job: string) {
     set({ job });

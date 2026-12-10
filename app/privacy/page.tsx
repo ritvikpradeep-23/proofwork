@@ -14,9 +14,7 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy">
       <p>Last updated: [DATE]. This notice covers the Proofwork website and the &ldquo;Book a proof&rdquo; form.</p>
       <h2>Who we are</h2>
-      <p>
-        Proofwork is run by [COMPANY LEGAL NAME], [REGISTERED ADDRESS]. Contact: {CONTACT_EMAIL}.
-      </p>
+      <p>Proofwork is run by [COMPANY LEGAL NAME], [REGISTERED ADDRESS]. Contact: {CONTACT_EMAIL}.</p>
       <h2>What we collect</h2>
       <ul>
         <li>The work email and job description you type into the form.</li>
@@ -25,17 +23,17 @@ export default function PrivacyPage() {
         <li>A one-way hash of your IP address, kept for a day, to stop the form being spammed.</li>
       </ul>
       <p>
-        Your theme choice and proof list are stored in your own browser (localStorage), not on our servers. We don&apos;t use
-        advertising or analytics cookies.
+        Your proof list is stored in your own browser (localStorage), not on our servers. We don&apos;t use advertising
+        or analytics cookies.
       </p>
       <h2>Why we use it</h2>
       <p>To reply to your request, run the proof you asked for, and follow up about it. Nothing else.</p>
       <h2>Where it is stored</h2>
       <p>
         Form entries are stored in a Postgres database hosted by Neon, and the site is hosted by Vercel. If email
-        notifications are on, a copy is sent to the founders through Resend. If you use the agent matcher, what you
-        type there is sent to Anthropic&apos;s Claude API to find a matching agent; we don&apos;t store it.
-        [CONFIRM REGIONS AND PROCESSORS]
+        notifications are on, a copy is sent to the founders through Resend. If you use the agent matcher, what you type
+        there is sent to Anthropic&apos;s Claude API to find a matching agent; we don&apos;t store it. [CONFIRM REGIONS
+        AND PROCESSORS]
       </p>
       <h2>How long we keep it</h2>
       <p>[DATA RETENTION PERIOD]. Ask us at any time and we&apos;ll delete it.</p>

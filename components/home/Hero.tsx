@@ -1,42 +1,48 @@
-import type { CSSProperties } from "react";
-import { Pill } from "@/components/ui/Pill";
-import { Seal } from "@/components/ui/Seal";
-import { HeroJobForm } from "./HeroJobForm";
-import { SealStage } from "./SealStage";
+import { RaceCard } from "./RaceCard";
 import styles from "./Hero.module.css";
 
-export function Hero({ agentCount, nicheCount }: { agentCount: number; nicheCount: number }) {
+const WORDS = ["reports", "invoices", "follow-ups", "COD calls"];
+
+export function Hero({ agentCount }: { agentCount: number }) {
   return (
     <section id="top" className={`wrap ${styles.hero}`} aria-labelledby="hero-title">
       <div className={styles.copy}>
-        <p className="eyebrow rise">
-          AI agents for Indian teams · {agentCount} jobs · {nicheCount} industries
-        </p>
-        <h1 id="hero-title" className="serif h-hero rise" style={{ "--d": ".08s" } as CSSProperties}>
-          Hire the agent <em>after</em> it proves itself.
+        <p className={`tb-mk ${styles.exclusive}`}>Exclusive!</p>
+        <h1 id="hero-title" className={`tb-x ${styles.title}`}>
+          <span className="sr-only">Stop doing reports, invoices, follow-ups and COD calls by hand.</span>
+          <span aria-hidden="true">
+            Stop doing
+            <span className={`tb-words ${styles.words}`}>
+              {/* The first word repeats at the end so the roll loops without a jump. */}
+              <span>
+                {[...WORDS, WORDS[0]].map((w, i) => (
+                  <span key={i} className={styles.word}>
+                    {w}
+                  </span>
+                ))}
+              </span>
+            </span>
+            by hand.
+          </span>
         </h1>
-        <p className={`lead rise ${styles.lead}`} style={{ "--d": ".16s" } as CSSProperties}>
-          Send us one job your team already finished. We rerun it with an agent and hand you both versions, side by side.
-          It joins your team only if it wins.
+        <p className={styles.lead}>
+          AI agents that each do one boring job. Before you pay a single rupee, we redo a job your team already
+          finished. <mark>If it doesn&apos;t win, you walk.</mark>
         </p>
-        <HeroJobForm />
-        <p className="sm rise" style={{ "--d": ".3s" } as CSSProperties}>
-          No card. Every action waits for your approval. Cancel any month.
-        </p>
+        <div className={styles.ctas}>
+          <a href="#claim" className="btn tb-btn">
+            Get my free proof
+          </a>
+          <a href="#wanted" className="btn btn-line tb-btn">
+            See all {agentCount} agents
+          </a>
+        </div>
       </div>
 
-      <SealStage className={`theme-dark rise ${styles.stage}`}>
-        <div className={styles.shadow} aria-hidden="true" />
-        <Seal ringId="hero-seal-ring" />
-        <Pill className={styles.p1}>38 COD orders confirmed</Pill>
-        <Pill className={styles.p2} dot="#A9C1FF">
-          Weekly report drafted · <b>awaiting you</b>
-        </Pill>
-        <Pill className={styles.p3} dot="#F6C98B">
-          3 approvals chased
-        </Pill>
-        <p className={styles.sample}>Sample workspace · example numbers</p>
-      </SealStage>
+      <div className={styles.cardCol}>
+        <div className={`tb-dots ${styles.backdrop}`} aria-hidden="true" />
+        <RaceCard />
+      </div>
     </section>
   );
 }

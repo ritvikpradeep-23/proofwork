@@ -43,9 +43,7 @@ export function LeadForm({ agentNames }: { agentNames: Record<string, string> })
           company: honeypot.current?.value ?? "",
         }),
       });
-      const data: { ok?: boolean; error?: string; fieldErrors?: LeadFieldErrors } = await res
-        .json()
-        .catch(() => ({}));
+      const data: { ok?: boolean; error?: string; fieldErrors?: LeadFieldErrors } = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         setSentTo(email.trim());
         setStatus("success");
@@ -71,16 +69,16 @@ export function LeadForm({ agentNames }: { agentNames: Record<string, string> })
   if (status === "success") {
     return (
       <div className={styles.success} role="status">
-        <h3 ref={successRef} tabIndex={-1} className="serif">
-          Got it. <em>Thank you.</em>
+        <h3 ref={successRef} tabIndex={-1} className="tb-x">
+          Got it. <span className={styles.yellow}>Thank you.</span>
         </h3>
-        <p className="sm">
+        <p className={styles.successText}>
           We&apos;ll email <b>{sentTo}</b> within two working days to collect the finished job and how long it took your
           team. Sample or redacted files are fine.
         </p>
         <button
           type="button"
-          className="btn2"
+          className="btn btn-sm btn-ghost-light tb-btn"
           onClick={() => {
             setStatus("idle");
             setEmail("");
@@ -93,33 +91,56 @@ export function LeadForm({ agentNames }: { agentNames: Record<string, string> })
   }
 
   return (
-    <form className={styles.form} onSubmit={onSubmit} noValidate aria-describedby={message ? "lead-message" : undefined}>
-      <Field
-        id="lead-email"
-        name="email"
-        label="Work email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        placeholder="you@company.in"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        error={errors.email}
-        required
-      />
-      <Field
-        id="lead-job"
-        name="jobDescription"
-        label="Which job should we rerun?"
-        type="text"
-        autoComplete="off"
-        placeholder="e.g. last month's client report"
-        value={job}
-        maxLength={LEAD_JOB_MAX}
-        onChange={(e) => proofActions.setJob(e.target.value)}
-        error={errors.job}
-        required
-      />
+    <form
+      className={styles.form}
+      onSubmit={onSubmit}
+      noValidate
+      aria-describedby={message ? "lead-message" : undefined}
+    >
+      <div className={styles.row}>
+        <Field
+          className={styles.email}
+          id="lead-email"
+          name="email"
+          label="Work email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="you@company.in"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+          required
+        />
+        <Field
+          className={styles.job}
+          id="lead-job"
+          name="jobDescription"
+          label="Which job should we redo?"
+          type="text"
+          autoComplete="off"
+          placeholder="e.g. last month's client report"
+          value={job}
+          maxLength={LEAD_JOB_MAX}
+          onChange={(e) => proofActions.setJob(e.target.value)}
+          error={errors.job}
+          required
+        />
+        <button
+          type="submit"
+          className={`btn btn-red tb-btn ${styles.submit}`}
+          disabled={status === "sending"}
+          aria-disabled={status === "sending"}
+        >
+          {status === "sending" ? (
+            <>
+              <span className={styles.spinner} aria-hidden="true" /> Sending…
+            </>
+          ) : (
+            "Book my proof"
+          )}
+        </button>
+      </div>
 
       {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
       <div className={styles.hp} aria-hidden="true">
@@ -129,14 +150,18 @@ export function LeadForm({ agentNames }: { agentNames: Record<string, string> })
 
       {picked.length > 0 && (
         <div className={styles.picked}>
-          <p className="sm" id="lead-picked-label">
+          <p className="label" id="lead-picked-label">
             Agents on your proof list ({picked.length})
           </p>
           <ul className={styles.chips} aria-labelledby="lead-picked-label">
             {picked.map((id) => (
               <li key={id} className={styles.chip}>
                 <span>{agentNames[id]}</span>
-                <button type="button" aria-label={`Remove ${agentNames[id]}`} onClick={() => proofActions.removePick(id)}>
+                <button
+                  type="button"
+                  aria-label={`Remove ${agentNames[id]}`}
+                  onClick={() => proofActions.removePick(id)}
+                >
                   <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
                     <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                   </svg>
@@ -153,16 +178,7 @@ export function LeadForm({ agentNames }: { agentNames: Record<string, string> })
         </p>
       )}
 
-      <button type="submit" className="btn" style={{ marginTop: 6 }} disabled={status === "sending"} aria-disabled={status === "sending"}>
-        {status === "sending" ? (
-          <>
-            <span className={styles.spinner} aria-hidden="true" /> Sending…
-          </>
-        ) : (
-          "Book my proof"
-        )}
-      </button>
-      <p className={`sm ${styles.note}`}>We use your email only to reply about this proof.</p>
+      <p className={styles.note}>We use your email only to reply about this proof.</p>
     </form>
   );
 }

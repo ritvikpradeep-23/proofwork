@@ -2,33 +2,33 @@
 
 import { proofActions, useProofStore } from "@/lib/proof-store";
 import { cx } from "@/components/ui/cx";
-import styles from "./AddToProofButton.module.css";
 
 type Props = {
   id: string;
   name: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "lg";
   className?: string;
 };
 
-/** Toggle an agent on the proof list. Same look as the design's "Add to proof" / "Added ✓". */
+/** Toggle an agent on the proof list: the design's "Hire for a proof" / "Hired". */
 export function AddToProofButton({ id, name, size = "sm", className }: Props) {
   const on = useProofStore((s) => s.picked.includes(id));
   return (
     <button
       type="button"
       aria-pressed={on}
-      className={cx(styles.btn, styles[size], on && styles.on, className)}
+      className={cx("btn tb-btn", size === "sm" && "btn-sm", on && "btn-red", className)}
       onClick={() => proofActions.togglePick(id)}
     >
+      {/* One inline run, so the spaces around the screen-reader text survive the flex layout. */}
       {on ? (
-        <>
-          Added<span className="sr-only"> to proof list: {name}</span> <span aria-hidden="true">✓</span>
-        </>
+        <span>
+          Hired<span className="sr-only"> for a proof: {name}</span>
+        </span>
       ) : (
-        <>
-          Add<span className="sr-only"> {name}</span> to proof
-        </>
+        <span>
+          Hire<span className="sr-only"> {name}</span> for a proof
+        </span>
       )}
     </button>
   );
