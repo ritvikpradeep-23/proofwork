@@ -1,0 +1,2 @@
+ALTER TABLE "lead_attempts" ADD COLUMN "bucket" text DEFAULT 'lead' NOT NULL;--> statement-breakpoint
+CREATE INDEX "lead_attempts_bucket_created_idx" ON "lead_attempts" USING btree ("bucket","created_at");

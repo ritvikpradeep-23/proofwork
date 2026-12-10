@@ -33,7 +33,9 @@ export default function PrivacyPage() {
       <h2>Where it is stored</h2>
       <p>
         Form entries are stored in a Postgres database hosted by Neon, and the site is hosted by Vercel. If email
-        notifications are on, a copy is sent to the founders through Resend. [CONFIRM REGIONS AND PROCESSORS]
+        notifications are on, a copy is sent to the founders through Resend. If you use the agent matcher, what you
+        type there is sent to Anthropic&apos;s Claude API to find a matching agent; we don&apos;t store it.
+        [CONFIRM REGIONS AND PROCESSORS]
       </p>
       <h2>How long we keep it</h2>
       <p>[DATA RETENTION PERIOD]. Ask us at any time and we&apos;ll delete it.</p>

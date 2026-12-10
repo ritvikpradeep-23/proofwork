@@ -327,3 +327,8 @@
     animation: none;
   }
 }
+
+.whyLabel {
+  font-weight: 700;
+  color: var(--ink2);
+}

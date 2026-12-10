@@ -5,29 +5,35 @@ import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { Coin } from "@/components/ui/Coin";
 import { initials } from "@/lib/format";
 import { goToClaim } from "@/lib/go-to-claim";
-import { SUGGESTIONS, matchAgents, type MatchAgent, type MatchResult } from "@/lib/match";
+import { SUGGESTIONS, matchAgents, type MatchAgent } from "@/lib/match";
 import { nicheColour } from "@/lib/niche-colours";
 import { proofActions } from "@/lib/proof-store";
 import styles from "./Matcher.module.css";
 
 type Niche = { id: string; name: string; short: string };
+type Found = { agent: MatchAgent; reason?: string; matched?: string[] };
+type ApiAnswer = { source: "claude" | "words"; understood: string; matches: { id: string; reason?: string; matched?: string[] }[] };
 type Step = "team" | "task" | "result";
 
 const OTHER: Niche = { id: "other", name: "Something else", short: "Other" };
 /** Pause before the next question appears, so it reads like a reply. Skipped under reduced motion. */
 const THINK_MS = 450;
+/** Give up on the server after this long and match on the page instead. */
+const API_TIMEOUT_MS = 20_000;
 
 /**
  * "Find your agent": two questions (team type, then what eats their week in their own
- * words), then the agents that match. Matching runs in the browser (lib/match.ts);
- * nothing leaves the page until the visitor sends the lead form.
+ * words), then the agents that match. With `ai` on, the words go to /api/match, where
+ * Claude picks the agents; if that fails, or `ai` is off, the word matcher in
+ * lib/match.ts runs right here in the browser.
  */
-export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Niche[] }) {
+export function Matcher({ agents, niches, ai }: { agents: MatchAgent[]; niches: Niche[]; ai: boolean }) {
   const [step, setStep] = useState<Step>("team");
   const [niche, setNiche] = useState<Niche | null>(null);
   const [text, setText] = useState("");
   const [asked, setAsked] = useState("");
-  const [results, setResults] = useState<MatchResult[]>([]);
+  const [results, setResults] = useState<Found[]>([]);
+  const [understood, setUnderstood] = useState("");
   const [thinking, setThinking] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -35,6 +41,9 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
   const input = useRef<HTMLInputElement>(null);
   const answer = useRef<HTMLParagraphElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  const request = useRef<AbortController | null>(null);
+  /** Bumped by every new question, "Try other words" and "Start over", so a late answer is ignored. */
+  const turn = useRef(0);
   const focusNext = useRef<"input" | "answer" | null>(null);
 
   const short = new Map(niches.map((n) => [n.id, n.short]));
@@ -47,7 +56,13 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
     target?.focus({ preventScroll: false });
   }, [step, thinking]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      request.current?.abort();
+    },
+    [],
+  );
 
   function after(fn: () => void) {
     window.clearTimeout(timer.current);
@@ -69,24 +84,77 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
     after(() => setStatus(`${n.name}. Next question: what takes your team the most time?`));
   }
 
+  function nicheId(): string | null {
+    return niche && niche.id !== OTHER.id ? niche.id : null;
+  }
+
+  function byWords(q: string): Found[] {
+    return matchAgents(agents, q, { niche: nicheId() }).map((r) => ({ agent: r.agent, matched: r.matched }));
+  }
+
+  /** Ask the server (Claude). Resolves null if it fails or takes too long. */
+  async function byClaude(q: string): Promise<{ found: Found[]; understood: string } | null> {
+    request.current?.abort();
+    const ctrl = new AbortController();
+    request.current = ctrl;
+    const t = window.setTimeout(() => ctrl.abort(), API_TIMEOUT_MS);
+    try {
+      const res = await fetch("/api/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: q, niche: nicheId() }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as ApiAnswer;
+      const byId = new Map(agents.map((a) => [a.id, a]));
+      const found = data.matches.flatMap((m) => {
+        const agent = byId.get(m.id);
+        return agent ? [{ agent, reason: m.reason, matched: m.matched }] : [];
+      });
+      return { found, understood: data.understood ?? "" };
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(t);
+      if (request.current === ctrl) request.current = null;
+    }
+  }
+
+  function show(q: string, found: Found[], said: string) {
+    setResults(found);
+    setUnderstood(said);
+    setThinking(false);
+    focusNext.current = "answer";
+    setStatus(
+      found.length
+        ? `${found.length === 1 ? "One agent matches" : `${found.length} agents match`}: ${found.map((r) => r.agent.name).join(", ")}.`
+        : "No agent matches that yet. You can ask about a custom agent.",
+    );
+  }
+
   function ask(value: string) {
     const q = value.trim();
     if (!q) {
       input.current?.focus();
       return;
     }
-    const found = matchAgents(agents, q, { niche: niche && niche.id !== OTHER.id ? niche.id : null });
     setAsked(q);
-    setResults(found);
+    setResults([]);
+    setUnderstood("");
     setStep("result");
-    focusNext.current = "answer";
-    after(() =>
-      setStatus(
-        found.length
-          ? `${found.length === 1 ? "One agent matches" : `${found.length} agents match`}: ${found.map((r) => r.agent.name).join(", ")}.`
-          : "No agent matches that yet. You can ask about a custom agent.",
-      ),
-    );
+    if (!ai) {
+      after(() => show(q, byWords(q), ""));
+      return;
+    }
+    window.clearTimeout(timer.current);
+    setThinking(true);
+    const mine = ++turn.current;
+    void byClaude(q).then((answer) => {
+      if (mine !== turn.current) return;
+      if (answer) show(q, answer.found, answer.understood);
+      else show(q, byWords(q), "");
+    });
   }
 
   function onSubmit(e: FormEvent) {
@@ -95,6 +163,9 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
   }
 
   function retry() {
+    turn.current++;
+    request.current?.abort();
+    setThinking(false);
     setStep("task");
     setResults([]);
     focusNext.current = "input";
@@ -103,12 +174,15 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
 
   function restart() {
     window.clearTimeout(timer.current);
+    turn.current++;
+    request.current?.abort();
     setThinking(false);
     setStep("team");
     setNiche(null);
     setText("");
     setAsked("");
     setResults([]);
+    setUnderstood("");
     setStatus("Started over.");
     focusNext.current = null;
     requestAnimationFrame(() => firstQ.current?.focus());
@@ -136,7 +210,11 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
             Two questions. Say what eats your week in your own words and we&apos;ll point you to the agents that do
             that job.
           </p>
-          <p className="sm">The matching happens on this page. Nothing is sent to us unless you book a proof.</p>
+          <p className="sm">
+            {ai
+              ? "Your answer goes to Claude, Anthropic's AI model, to find the match. We don't keep what you type here."
+              : "The matching happens on this page. Nothing is sent to us unless you book a proof."}
+          </p>
         </div>
 
         <div className={`halo ${styles.halo}`}>
@@ -243,6 +321,7 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
               {showResult && (
                 <li className={styles.bot}>
                   <p ref={answer} tabIndex={-1} className={styles.bubble}>
+                    {understood && results.length ? `${understood} ` : ""}
                     {results.length
                       ? results.length === 1
                         ? "This one does exactly that:"
@@ -255,7 +334,7 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
               {showResult && results.length > 0 && (
                 <li className={styles.choices}>
                   <ul className={styles.results}>
-                    {results.map(({ agent: a, matched }) => (
+                    {results.map(({ agent: a, matched, reason }) => (
                       <li key={a.id} className={styles.card}>
                         <Coin gc={nicheColour(a.niche)} size={48}>
                           {initials(a.name)}
@@ -266,9 +345,14 @@ export function Matcher({ agents, niches }: { agents: MatchAgent[]; niches: Nich
                             {short.get(a.niche)} · ~{a.hrs} h back / week
                           </p>
                           <p className={styles.cardJob}>{a.job}</p>
-                          <p className={styles.why}>
-                            Matched on: {matched.slice(0, 4).map((w) => `“${w}”`).join(", ")}
-                          </p>
+                          {reason ? (
+                            <p className={styles.why}>
+                              <span className={styles.whyLabel}>Why: </span>
+                              {reason}
+                            </p>
+                          ) : matched?.length ? (
+                            <p className={styles.why}>Matched on: {matched.slice(0, 4).map((w) => `“${w}”`).join(", ")}</p>
+                          ) : null}
                           <div className={styles.cardActions}>
                             <AddToProofButton id={a.id} name={a.name} />
                             <a href="#agents" className="btn2 btn-sm" onClick={() => proofActions.select(a.id, true)}>

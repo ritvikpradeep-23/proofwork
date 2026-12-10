@@ -6,6 +6,7 @@ import { Claim } from "@/components/home/Claim";
 import { Faq } from "@/components/home/Faq";
 import { Hero } from "@/components/home/Hero";
 import { Matcher } from "@/components/home/Matcher";
+import { claudeEnabled } from "@/lib/claude-match";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { Pricing } from "@/components/home/Pricing";
 import { ProofBar } from "@/components/home/ProofBar";
@@ -41,7 +42,7 @@ export default function Home() {
         <Hero agentCount={AGENTS.length} nicheCount={NICHES.length} />
         <Bench agents={BENCH} niches={NICHES} total={AGENTS.length} />
         <ProofRace />
-        <Matcher agents={agents} niches={niches} />
+        <Matcher agents={agents} niches={niches} ai={claudeEnabled()} />
         <div>
           <Catalogue agents={agents} niches={niches} colours={NICHE_COLOURS} />
           <HowItWorks />

@@ -19,7 +19,8 @@ export const leads = pgTable(
 );
 
 /**
- * Form submissions per IP, for rate limiting across serverless instances.
+ * Requests per IP, for rate limiting across serverless instances. `bucket` says which
+ * endpoint: "lead" (the form) or "match" (the agent matcher, which also has a daily cap).
  * The IP is stored only as a salted SHA-256 hash, and rows older than a day are deleted.
  */
 export const leadAttempts = pgTable(
@@ -27,9 +28,13 @@ export const leadAttempts = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     ipHash: text("ip_hash").notNull(),
+    bucket: text("bucket").notNull().default("lead"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("lead_attempts_ip_created_idx").on(t.ipHash, t.createdAt)],
+  (t) => [
+    index("lead_attempts_ip_created_idx").on(t.ipHash, t.createdAt),
+    index("lead_attempts_bucket_created_idx").on(t.bucket, t.createdAt),
+  ],
 );
 
 export type NewLead = typeof leads.$inferInsert;

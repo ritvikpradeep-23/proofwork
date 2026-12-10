@@ -64,6 +64,8 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | `NEXT_PUBLIC_SITE_URL` | Yes, once you have a domain | Canonical links, sitemap, share image URLs. On Vercel it falls back to the production `*.vercel.app` URL |
 | `DATABASE_URL` | Yes in production | Neon connection string. Without it in production the form returns an error rather than losing leads silently |
 | `IP_HASH_SALT` | Yes in production | Any long random string. Visitor IPs are stored only as a salted hash for rate limiting |
+| `ANTHROPIC_API_KEY` | Optional | Lets the agent matcher use Claude. Without it the matcher uses word matching. Read at build time too: the matcher's privacy line changes with it, so redeploy after adding it |
+| `MATCH_DAILY_LIMIT` | Optional | Most Claude matches per 24 hours across all visitors (default 500). Past it, everyone gets word matching |
 | `RESEND_API_KEY` | Optional | Turns on the founders' email for each new lead |
 | `FOUNDERS_EMAIL` | With Resend | Comma-separated addresses to notify |
 | `RESEND_FROM` | Optional | Sender on a domain you verified in Resend. Empty means Resend's test sender, which can only email the Resend account owner |
@@ -110,9 +112,13 @@ Some copy goes live exactly as written unless you change it:
 
 ## How the agent matcher works
 
-The "Find your agent" section asks two questions: what kind of team the visitor is, and what takes their team the most time, in their own words. It then shows up to three agents, strongest first, each with the words that matched.
+The "Find your agent" section asks two questions: what kind of team the visitor is, and what takes their team the most time, in their own words. It then shows up to three agents, strongest first, each with a line on why it fits.
 
-Matching runs in the browser in `lib/match.ts`, with no AI model and no network call. It folds plurals and synonyms together ("bills" and "invoices", "CVs" and "resumes"), ignores filler words, and weights rare words above common ones. Agents built for the chosen team type get a boost, but agents from other types can still show up. If nothing matches, it offers a custom agent and copies the visitor's words into the lead form.
+With `ANTHROPIC_API_KEY` set, the page sends the visitor's words and team type to `POST /api/match`. The route asks Claude (`claude-opus-5-5` at low effort, set in `lib/claude-match.ts`) to pick from the 60 agents. Claude restates the problem in one sentence and gives a one-line reason per agent. The answer must follow a fixed schema that only allows real agent ids, so it can't invent an agent. The prompt tells Claude to treat the visitor's text as data and to promise nothing beyond what each agent does.
+
+Nothing the visitor types is stored. By our estimate each match costs about 1 to 2 US cents at Claude Opus 5.5's prices ($4 per million input tokens, $20 per million output). The catalogue part of the prompt is cached, which keeps repeat requests cheap. To keep the bill bounded, each IP gets 20 Claude matches per 10 minutes, and all visitors together get `MATCH_DAILY_LIMIT` per day (default 500). Set a monthly spend limit in the Anthropic Console as well.
+
+Without a key, past a limit, or if Claude errors, is slow (over 20 seconds) or declines, the word matcher in `lib/match.ts` answers instead, so the section always works. It folds plurals and synonyms together ("bills" and "invoices", "CVs" and "resumes"), ignores filler words, and weights rare words above common ones. In both modes, agents built for the chosen team type get a boost, and if nothing fits, the visitor is offered a custom agent with their words copied into the lead form.
 
 ## How the lead form works
 
@@ -169,7 +175,7 @@ git push -u origin main
 1. Sign in at https://console.neon.tech and click **New project**.
 2. Name it `proofwork`. For region, pick the one closest to India (Asia Pacific, Singapore, unless a Mumbai region is offered). Create it.
 3. On the project dashboard, click **Connect**. Keep the pooled connection selected and copy the connection string. It starts with `postgresql://` and ends with `?sslmode=require`. This is your `DATABASE_URL`.
-4. Create the tables. The simplest way: open **SQL Editor** in the Neon sidebar, paste the contents of `drizzle/0000_init.sql`, and click **Run**. (Or from your computer: `DATABASE_URL="…" npm run db:migrate`.)
+4. Create the tables. The simplest way: open **SQL Editor** in the Neon sidebar, paste the contents of `drizzle/0000_init.sql`, click **Run**, then do the same with `drizzle/0001_match_bucket.sql`. (Or from your computer: `DATABASE_URL="…" npm run db:migrate`.)
 5. Check that **Tables** now lists `leads` and `lead_attempts`.
 
 ### 3. Create the Vercel project
@@ -186,14 +192,21 @@ git push -u origin main
 
 Optional but worth it: in the Vercel project, go to **Settings → Functions** and set the function region to the one nearest your Neon database (Singapore, `sin1`, if Neon is in Singapore). The lead form round trip gets faster.
 
-### 4. Email notifications (optional, Resend)
+### 4. Claude for the agent matcher (optional)
+
+1. Sign in at https://console.anthropic.com, add billing, then **Settings → API keys → Create key**. Copy it.
+2. In **Settings → Limits**, set a monthly spend limit you're comfortable with.
+3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day).
+4. Redeploy (**Deployments**, three-dot menu on the latest one, **Redeploy**). The matcher's note under its heading should now say answers go to Claude. Try a few odd phrasings, like "parties ke bills tally mein chadhana".
+
+### 5. Email notifications (optional, Resend)
 
 1. Sign up at https://resend.com, then **API Keys → Create API Key** (sending access is enough). Copy it.
 2. In Vercel: **Settings → Environment Variables**, add `RESEND_API_KEY` and `FOUNDERS_EMAIL` (comma-separated addresses).
 3. Until you verify a domain, Resend's test sender can only email the address you signed up with. To email anyone: in Resend, **Domains → Add Domain**, add the DNS records it shows, wait for **Verified**, then set `RESEND_FROM` to something like `Proofwork <leads@yourdomain.in>`.
 4. Redeploy so the new variables apply: **Deployments**, the three-dot menu on the latest one, **Redeploy**.
 
-### 5. Your domain (when you have one)
+### 6. Your domain (when you have one)
 
 1. Vercel project → **Settings → Domains → Add**, type the domain, and follow the DNS instructions it shows.
 2. Add `NEXT_PUBLIC_SITE_URL=https://yourdomain.in` under **Environment Variables** (no trailing slash), then redeploy. Canonical links, the sitemap and share images will use it.
