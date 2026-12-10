@@ -1,0 +1,942 @@
+/*
+ * Proofwork visual system, ported from design/pw.css.
+ *
+ * Every colour, gradient, radius and shadow is copied from pw.css. The one structural
+ * change: pw.css themes with `.pw.light .x {…}` descendant rules; here every value that
+ * differs between themes is a custom property. Components read only variables, so:
+ *   - `.theme-dark` / `.theme-light` can force a theme on any subtree (the seal, coins
+ *     and pills stay dark in both themes; /dev/ui shows both side by side);
+ *   - next-themes only has to toggle `.light` / `.dark` on <html>.
+ */
+
+/* ───────────────────────── Tokens: dark (default) ───────────────────────── */
+:root,
+.dark,
+.theme-dark {
+  --bg: #08090c;
+  --ink: #eef0f4;
+  --ink2: #c9cdd6;
+  --mu: #9095a3;
+  --mu2: #5b6170;
+  --hi: #dce5ff;
+  --lc: 220, 228, 255;
+  --bgc: 8, 9, 12;
+  --well: #0e1015;
+  --claim: radial-gradient(80% 120% at 0% 0%, rgba(140, 165, 255, 0.22), transparent 60%),
+    linear-gradient(180deg, #151821, #0d0f14);
+  --line: rgba(220, 228, 255, 0.1);
+  --ice: #a9c1ff;
+  --mint: #9be8c4;
+
+  --sky: radial-gradient(50% 50% at 72% 0%, rgba(140, 165, 255, 0.16), transparent 65%),
+    radial-gradient(35% 35% at 10% 10%, rgba(155, 232, 196, 0.06), transparent 70%);
+
+  --glass-bg: linear-gradient(180deg, #171a21 0%, #0f1116 100%);
+  --glass-bd: rgba(220, 228, 255, 0.1);
+  --glass-shadow: inset 0 1px 0 rgba(235, 240, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 30px 60px -30px #000;
+  --gloss: rgba(200, 215, 255, 0.06);
+  --halo: linear-gradient(180deg, rgba(169, 193, 255, 0.6), rgba(220, 228, 255, 0.06) 45%, rgba(155, 232, 196, 0.3));
+
+  --btn-fg: #0a0d18;
+  --btn-bg: linear-gradient(180deg, #e4ebff, #a9c1ff 58%, #7f9be8);
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -2px 0 rgba(20, 30, 80, 0.25),
+    0 14px 34px -14px rgba(140, 165, 255, 0.65);
+  --btn2-bg: linear-gradient(180deg, #1c1f27, #111318);
+  --btn2-bd: rgba(220, 228, 255, 0.16);
+  --btn2-shadow: inset 0 1px 0 rgba(235, 240, 255, 0.08);
+
+  --nav-bg: rgba(10, 11, 15, 0.6);
+  --nav-bd: rgba(255, 255, 255, 0.14);
+  --nav-hover: rgba(255, 255, 255, 0.08);
+
+  --chip-bg: #111318;
+  --chip-bd: rgba(220, 228, 255, 0.14);
+  --on-fg: #0a0d18;
+  --on-bg: linear-gradient(180deg, #dce5ff, #a9c1ff);
+  --on-bd: #a9c1ff;
+
+  --seg-bg: #0e1015;
+  --seg-bd: rgba(220, 228, 255, 0.12);
+  --seg-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+
+  --field-bg: #0b0d11;
+  --field-bd: rgba(220, 228, 255, 0.14);
+  --field-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+
+  --track-bg: rgba(220, 228, 255, 0.08);
+  --track-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+
+  --row-hover: linear-gradient(90deg, rgba(169, 193, 255, 0.07), transparent);
+  --spine: linear-gradient(180deg, rgba(169, 193, 255, 0.7), rgba(155, 232, 196, 0.5), transparent);
+  --spine-glow: 0 0 20px rgba(169, 193, 255, 0.4);
+
+  /* Same in both themes (pw.css never overrides them) */
+  --lift-bd: rgba(169, 193, 255, 0.45);
+  --btn2-hover-bd: rgba(169, 193, 255, 0.55);
+
+  color-scheme: dark;
+}
+
+/* ───────────────────────── Tokens: light ───────────────────────── */
+.light,
+.theme-light {
+  --bg: #f4f5f8;
+  --ink: #10131a;
+  --ink2: #3a404d;
+  --mu: #5e6573;
+  --mu2: #b8becb;
+  --hi: #2e4bc4;
+  --lc: 20, 26, 45;
+  --bgc: 244, 245, 248;
+  --well: #ffffff;
+  --claim: radial-gradient(80% 120% at 0% 0%, rgba(110, 140, 255, 0.22), transparent 60%),
+    linear-gradient(180deg, #ffffff, #eef1f8);
+  --line: rgba(20, 26, 45, 0.1);
+  --ice: #3552d1;
+  --mint: #0e7a54;
+
+  --sky: radial-gradient(50% 50% at 72% 0%, rgba(110, 140, 255, 0.2), transparent 65%),
+    radial-gradient(35% 35% at 10% 10%, rgba(60, 190, 140, 0.1), transparent 70%);
+
+  --glass-bg: linear-gradient(180deg, #ffffff 0%, #f6f7fb 100%);
+  --glass-bd: rgba(20, 26, 45, 0.1);
+  --glass-shadow: inset 0 1px 0 #fff, 0 24px 50px -28px rgba(20, 30, 70, 0.28);
+  --gloss: rgba(110, 140, 255, 0.08);
+  --halo: linear-gradient(180deg, rgba(53, 82, 209, 0.55), rgba(20, 26, 45, 0.06) 45%, rgba(14, 122, 84, 0.35));
+
+  --btn-fg: #ffffff;
+  --btn-bg: linear-gradient(180deg, #5b76e8, #3552d1 60%, #2a43b3);
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(10, 20, 70, 0.3),
+    0 14px 30px -14px rgba(53, 82, 209, 0.6);
+  --btn2-bg: linear-gradient(180deg, #ffffff, #f1f3f8);
+  --btn2-bd: rgba(20, 26, 45, 0.14);
+  --btn2-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgba(20, 30, 70, 0.3);
+
+  --nav-bg: rgba(255, 255, 255, 0.7);
+  --nav-bd: rgba(20, 26, 45, 0.12);
+  --nav-hover: rgba(20, 26, 45, 0.06);
+
+  --chip-bg: #ffffff;
+  --chip-bd: rgba(20, 26, 45, 0.14);
+  --on-fg: #ffffff;
+  --on-bg: linear-gradient(180deg, #5b76e8, #3552d1);
+  --on-bd: #3552d1;
+
+  --seg-bg: #e9ecf3;
+  --seg-bd: rgba(20, 26, 45, 0.1);
+  --seg-shadow: inset 0 2px 5px rgba(20, 30, 70, 0.12);
+
+  --field-bg: #ffffff;
+  --field-bd: rgba(20, 26, 45, 0.16);
+  --field-shadow: inset 0 2px 5px rgba(20, 30, 70, 0.08);
+
+  --track-bg: rgba(20, 26, 45, 0.08);
+  --track-shadow: inset 0 2px 4px rgba(20, 30, 70, 0.12);
+
+  --row-hover: linear-gradient(90deg, rgba(53, 82, 209, 0.07), transparent);
+  --spine: linear-gradient(180deg, rgba(53, 82, 209, 0.7), rgba(14, 122, 84, 0.5), transparent);
+  --spine-glow: 0 0 18px rgba(53, 82, 209, 0.3);
+
+  color-scheme: light;
+}
+
+/* A forced-theme subtree also needs its own text colour, or it inherits the page's. */
+.theme-dark,
+.theme-light {
+  color: var(--ink);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Sections land below the sticky header when reached by an anchor link. */
+[id] {
+  scroll-margin-top: 88px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ───────────────────────── Layout and type ───────────────────────── */
+.sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1000px;
+  pointer-events: none;
+  background: var(--sky);
+}
+
+.wrap {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.serif em {
+  font-style: italic;
+  color: var(--hi);
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.lead {
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+
+.sm {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mu);
+}
+
+/* Headline sizes: design values at ≥1240px, scaled down to phones (PLAN.md D8). */
+.h-hero {
+  font-size: clamp(48px, 7.4vw, 92px);
+  line-height: 0.96;
+}
+
+.h-section {
+  font-size: clamp(38px, 4.6vw, 56px);
+  line-height: 1;
+}
+
+.h-claim {
+  font-size: clamp(40px, 5.2vw, 64px);
+  line-height: 0.98;
+}
+
+/* ───────────────────────── Surfaces ───────────────────────── */
+.glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* Still sheen on every glass panel; only `.gloss` panels animate it (PLAN.md D3). */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, var(--gloss) 47%, transparent 54%);
+  background-size: 260% 100%;
+  background-position: 120% 0;
+}
+
+.glass.gloss::after {
+  animation: gloss 14s ease-in-out infinite;
+}
+
+@keyframes gloss {
+  0%,
+  60% {
+    background-position: 120% 0;
+  }
+  90%,
+  100% {
+    background-position: -20% 0;
+  }
+}
+
+.halo {
+  position: relative;
+  border-radius: 24px;
+  padding: 1px;
+  background: var(--halo);
+}
+
+.halo > .glass {
+  border-radius: 23px;
+}
+
+.rise {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────────────────────── Controls ───────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+.btn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--btn2-bd);
+  background: var(--btn2-bg);
+  box-shadow: var(--btn2-shadow);
+  color: var(--ink);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.btn2:hover {
+  border-color: var(--btn2-hover-bd);
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  width: 46px;
+  padding: 0;
+}
+
+.navpill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--nav-bd);
+  border-radius: 999px;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.navpill a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* D1: 44px targets */
+  padding: 0 15px;
+  border-radius: 999px;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.navpill a:hover {
+  background: var(--nav-hover);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px; /* D1 */
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--chip-bd);
+  background: var(--chip-bg);
+  color: var(--ink2);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: var(--lift-bd);
+}
+
+.chip.on,
+.chip[aria-pressed="true"] {
+  color: var(--on-fg);
+  background: var(--on-bg);
+  border-color: var(--on-bd);
+}
+
+.seg {
+  width: fit-content;
+  max-width: 100%;
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--seg-bg);
+  border: 1px solid var(--seg-bd);
+  box-shadow: var(--seg-shadow);
+}
+
+.seg button {
+  min-height: 44px; /* D1 */
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink2);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.seg button.on,
+.seg button[aria-selected="true"],
+.seg button[aria-checked="true"] {
+  color: var(--on-fg);
+  background: var(--on-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.field {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1px solid var(--field-bd);
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+  color: var(--ink);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 16px;
+}
+
+.field:focus {
+  outline: 0;
+  border-color: var(--ice);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.field::placeholder {
+  color: var(--mu);
+}
+
+.field[aria-invalid="true"] {
+  border-color: #f08a7e;
+}
+
+.track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--track-bg);
+  overflow: hidden;
+  box-shadow: var(--track-shadow);
+}
+
+.bar {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ice);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 0 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--row-hover);
+}
+
+.spine {
+  position: absolute;
+  left: 27px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--spine);
+  box-shadow: var(--spine-glow);
+}
+
+/* ───────────────────────── The seal (always dark) ───────────────────────── */
+:root {
+  --seal: 440px;
+}
+
+.seal {
+  position: relative;
+  display: block;
+  width: var(--seal);
+  height: var(--seal);
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(circle at 32% 26%, #6e7486 0%, #2a2e39 22%, #0e1016 54%, #050608 78%);
+  box-shadow: inset -40px -50px 80px rgba(140, 165, 255, 0.24), inset 20px 20px 60px rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(220, 228, 255, 0.06), 0 60px 120px -30px #000;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.spec {
+  position: absolute;
+  left: 17%;
+  top: 9%;
+  width: 38%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  filter: blur(6px);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(200, 215, 255, 0.12) 78%, transparent 86%);
+  animation: rot 14s linear infinite;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.ringtxt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: rot 60s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.eng {
+  color: #141720;
+  text-shadow: 0 1px 0 rgba(220, 230, 255, 0.28), 0 -1px 0 rgba(0, 0, 0, 0.9), 0 0 40px rgba(169, 193, 255, 0.18);
+}
+
+/* ───────────────────────── Pills and coins (always dark) ───────────────────────── */
+.pill {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  color: #eef0f4;
+  background: linear-gradient(180deg, rgba(34, 38, 48, 0.92), rgba(14, 16, 21, 0.96));
+  border: 1px solid rgba(220, 228, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(235, 240, 255, 0.12), 0 16px 30px -14px #000;
+  animation: float 7s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.coin {
+  --gc: #a9c1ff;
+  --size: 52px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  font-size: calc(var(--size) * 0.42);
+  line-height: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #5e6474 0%, #22262f 24%, #0d0f14 55%, #050608 80%);
+  box-shadow: inset -6px -8px 18px color-mix(in srgb, var(--gc) 45%, transparent),
+    inset 3px 3px 8px rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(220, 228, 255, 0.07), 0 14px 24px -12px #000;
+  font-family: var(--font-serif), serif;
+  color: var(--gc);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85), 0 0 16px color-mix(in srgb, var(--gc) 35%, transparent);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s;
+}
+
+.coin::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 9%;
+  width: 40%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.42), transparent);
+  filter: blur(2px);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.lift {
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s;
+}
+
+.lift:hover {
+  transform: translateY(-4px);
+  border-color: var(--lift-bd);
+}
+
+.lift:hover .coin {
+  transform: translateY(-5px) rotate(-6deg);
+  box-shadow: inset -8px -10px 22px color-mix(in srgb, var(--gc) 65%, transparent),
+    inset 3px 3px 8px rgba(255, 255, 255, 0.08), 0 0 0 1px color-mix(in srgb, var(--gc) 50%, transparent),
+    0 24px 30px -14px #000;
+}
+
+/* ───────────────────────── Stamp ───────────────────────── */
+@keyframes pop {
+  0% {
+    transform: scale(1.9) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.94) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+.pop {
+  animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+/* ───────────────────────── Theme toggle icons ───────────────────────── */
+/* Both icons are in the HTML; CSS shows the right one, so there is no flash or hydration mismatch. */
+.light .icon-sun,
+.icon-moon {
+  display: none;
+}
+
+.light .icon-moon {
+  display: block;
+}
+
+/* ───────────────────────── Motion and small screens ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rise {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    padding: 0 20px;
+  }
+
+  .stack {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ───────────────────────── Component details ───────────────────────── */
+.btn-sm,
+.btn2-sm {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+.chip-count {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+.field-hint {
+  font-size: 13px;
+  color: var(--mu);
+}
+
+.field-error {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--err);
+}
+
+:root,
+.dark,
+.theme-dark {
+  --err: #ffaba1;
+}
+
+.light,
+.theme-light {
+  --err: #b42318;
+}
+
+/* Seal face: sizes follow --seal so the seal can shrink on phones (PLAN.md D4). */
+.seal-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--seal) * 0.009);
+}
+
+.seal-check {
+  width: calc(var(--seal) * 0.273);
+  height: auto;
+}
+
+.seal-word {
+  font-size: calc(var(--seal) * 0.145);
+  line-height: 1;
+}
+
+.seal-caption {
+  font-size: max(11px, calc(var(--seal) * 0.0295));
+  color: #b9c0d0;
+  margin-top: calc(var(--seal) * 0.014);
+}
+
+.seal-cta {
+  font-size: max(12px, calc(var(--seal) * 0.032));
+  font-weight: 700;
+  color: var(--ice);
+  margin-top: calc(var(--seal) * 0.023);
+}
+
+.ringtxt-text {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 6px;
+  fill: rgba(201, 213, 255, 0.55);
+}
+
+/* dev/ui helpers */
+.dev-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dev-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .seg {
+    border-radius: 24px;
+  }
+}
+
+/* Page shell: positions the sky glow; `clip` (not `hidden`) so sticky children still stick. */
+.page {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+}

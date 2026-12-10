@@ -1,0 +1,66 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 16px 0;
+  background: linear-gradient(180deg, rgba(var(--bgc), 0.92), rgba(var(--bgc), 0));
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.mark {
+  font-size: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.dot {
+  color: var(--ice);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Tablet and phone: nav drops to its own row and scrolls sideways if it must. */
+@media (max-width: 900px) {
+  .inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: space-between;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    padding: 10px 0;
+  }
+
+  .mark {
+    font-size: 24px;
+  }
+
+  .nav a {
+    padding: 0 10px;
+  }
+}

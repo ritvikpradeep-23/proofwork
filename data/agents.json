@@ -1,0 +1,89 @@
+{
+  "niches": [
+    {"id":"agency","name":"Marketing & creative agencies","short":"Agencies"},
+    {"id":"saas","name":"SaaS & tech startups","short":"SaaS"},
+    {"id":"ecom","name":"E-commerce & D2C brands","short":"D2C"},
+    {"id":"ca","name":"CA & accounting firms","short":"CA firms"},
+    {"id":"hr","name":"Recruitment & HR teams","short":"HR"},
+    {"id":"re","name":"Real estate & builders","short":"Real estate"},
+    {"id":"clinic","name":"Clinics & diagnostics","short":"Clinics"},
+    {"id":"edu","name":"Coaching & education","short":"Education"},
+    {"id":"legal","name":"Law firms & advocates","short":"Legal"},
+    {"id":"hosp","name":"Restaurants, hotels & travel","short":"Hospitality"},
+    {"id":"logi","name":"Logistics & export","short":"Logistics"},
+    {"id":"dev","name":"IT services & dev shops","short":"Dev shops"}
+  ],
+  "agents": [
+    {"id":"report-runner","niche":"agency","name":"Report Runner","job":"Builds the weekly client performance report from ad and analytics data.","in":"Meta Ads, Google Ads, GA4","out":"Branded PDF + 5-line summary","proof":"Last month's report for one client","hrs":4},
+    {"id":"brief-builder","niche":"agency","name":"Brief Builder","job":"Turns a client kickoff call into a structured creative brief.","in":"Call transcript or notes","out":"One-page brief in your template","proof":"A past kickoff call vs. the brief your team wrote","hrs":2},
+    {"id":"caption-batcher","niche":"agency","name":"Caption Batcher","job":"Drafts a month of social captions in the client's brand voice.","in":"Content calendar + 10 past posts","out":"Captions sheet ready for review","proof":"Last month's calendar","hrs":5},
+    {"id":"approval-chaser","niche":"agency","name":"Approval Chaser","job":"Tracks pending client approvals and sends polite nudges.","in":"Gmail, Slack, WhatsApp","out":"Nudges + daily pending list","proof":"A past project's approval thread","hrs":2},
+    {"id":"competitor-watch","niche":"agency","name":"Competitor Watch","job":"Sends a weekly digest of competitors' new ads, posts and offers.","in":"Meta Ad Library, competitor sites","out":"Weekly digest email","proof":"A competitor audit you already did","hrs":3},
+
+    {"id":"ticket-tagger","niche":"saas","name":"Ticket Tagger","job":"Tags and routes new support tickets and drafts the first reply.","in":"Freshdesk, Intercom, support inbox","out":"Tagged ticket + draft reply","proof":"Your last 200 tickets","hrs":6},
+    {"id":"changelog-writer","niche":"saas","name":"Changelog Writer","job":"Turns merged pull requests into customer-friendly release notes.","in":"GitHub, Linear","out":"Changelog post + email draft","proof":"Your last release notes","hrs":2},
+    {"id":"churn-signal","niche":"saas","name":"Churn Signal","job":"Flags accounts whose usage is dropping and drafts a check-in.","in":"Usage export, Razorpay/Stripe","out":"At-risk list + draft emails","proof":"Last quarter's churned accounts","hrs":3},
+    {"id":"lead-researcher","niche":"saas","name":"Lead Researcher","job":"Enriches new signups with company, role and size, then scores fit.","in":"Signup list, HubSpot","out":"Scored leads in your CRM","proof":"Your last 100 signups","hrs":4},
+    {"id":"meeting-recapper","niche":"saas","name":"Meeting Recapper","job":"Writes the call summary and action items and updates the CRM.","in":"Zoom or Meet recording","out":"Recap + CRM notes","proof":"Three recorded sales calls","hrs":3},
+
+    {"id":"review-responder","niche":"ecom","name":"Review Responder","job":"Replies to marketplace and Google reviews and escalates complaints.","in":"Amazon, Flipkart, Google reviews","out":"Draft replies + complaint list","proof":"Your last 100 reviews","hrs":3},
+    {"id":"listing-writer","niche":"ecom","name":"Listing Writer","job":"Writes product titles, bullets and descriptions from a spec sheet.","in":"Product spec sheet","out":"Marketplace-ready listings","proof":"20 listings you already wrote","hrs":4},
+    {"id":"cod-confirmer","niche":"ecom","name":"COD Confirmer","job":"Confirms cash-on-delivery orders on WhatsApp before dispatch to cut RTO.","in":"Shopify orders, WhatsApp","out":"Confirmed / risky order tags","proof":"Last month's COD orders and RTOs","hrs":5},
+    {"id":"stock-alert","niche":"ecom","name":"Stock Alert","job":"Sends a daily low-stock list with reorder quantities.","in":"Shopify or inventory sheet","out":"Daily reorder list","proof":"Last quarter's stockouts","hrs":2},
+    {"id":"order-status-desk","niche":"ecom","name":"Order Status Desk","job":"Answers \"where is my order?\" with live tracking.","in":"Shiprocket, WhatsApp, email","out":"Instant tracking replies","proof":"Your last 200 order-status chats","hrs":6},
+
+    {"id":"invoice-reader","niche":"ca","name":"Invoice Reader","job":"Pulls GSTIN, HSN, tax and totals from invoice PDFs and photos.","in":"Invoice PDFs, WhatsApp photos","out":"Import-ready sheet","proof":"Last month's purchase invoices","hrs":6},
+    {"id":"gstr2b-matcher","niche":"ca","name":"GSTR-2B Matcher","job":"Matches the purchase register against GSTR-2B and lists mismatches.","in":"Purchase register, GSTR-2B","out":"Mismatch report","proof":"A month you already filed","hrs":5},
+    {"id":"document-chaser","niche":"ca","name":"Document Chaser","job":"Collects pending client documents with friendly reminders.","in":"Client checklist, WhatsApp, Gmail","out":"Documents filed per client","proof":"Last ITR season's checklist","hrs":4},
+    {"id":"deadline-desk","niche":"ca","name":"Deadline Desk","job":"Keeps each client's GST, TDS and ROC due dates and sends reminders.","in":"Client list","out":"Compliance calendar + alerts","proof":"Last quarter's due dates","hrs":2},
+    {"id":"statement-sorter","niche":"ca","name":"Statement Sorter","job":"Sorts bank statement lines into ledger heads.","in":"Bank statement PDF or CSV","out":"Categorised ledger sheet","proof":"A statement you already reconciled","hrs":4},
+
+    {"id":"resume-screener","niche":"hr","name":"Resume Screener","job":"Scores resumes against a job description, with reasons.","in":"Resumes + JD","out":"Ranked shortlist","proof":"A past role's applicants and your shortlist","hrs":6},
+    {"id":"interview-scheduler","niche":"hr","name":"Interview Scheduler","job":"Finds slots between candidates and the panel and sends invites.","in":"Google Calendar, Gmail","out":"Booked interviews","proof":"Your last hiring drive","hrs":3},
+    {"id":"jd-writer","niche":"hr","name":"JD Writer","job":"Writes the job description and job-board post from manager notes.","in":"Manager's notes","out":"JD + LinkedIn/Naukri post","proof":"Three JDs you already posted","hrs":1},
+    {"id":"onboarding-buddy","niche":"hr","name":"Onboarding Buddy","job":"Sends the day-one checklist, collects documents, answers policy FAQs.","in":"HR policy doc, joiner list","out":"Completed onboarding file","proof":"Your last new joiner","hrs":2},
+    {"id":"attendance-summary","niche":"hr","name":"Attendance Summary","job":"Prepares the monthly attendance and leave summary for payroll.","in":"Attendance export","out":"Payroll input sheet","proof":"Last month's payroll input","hrs":3},
+
+    {"id":"lead-qualifier","niche":"re","name":"Lead Qualifier","job":"Replies to portal leads within minutes and asks budget and location.","in":"99acres, MagicBricks, website forms","out":"Qualified leads list","proof":"Last month's portal leads","hrs":6},
+    {"id":"site-visit-booker","niche":"re","name":"Site Visit Booker","job":"Books and confirms site visits and shares the location pin.","in":"WhatsApp, calendar","out":"Confirmed visits","proof":"Last month's visit log","hrs":3},
+    {"id":"property-copywriter","niche":"re","name":"Property Copywriter","job":"Writes listing descriptions from specs and photos.","in":"Unit specs, photos","out":"Portal-ready listing copy","proof":"10 listings you already posted","hrs":2},
+    {"id":"milestone-reminder","niche":"re","name":"Milestone Reminder","job":"Sends construction-milestone payment reminders to buyers.","in":"Payment schedule","out":"Reminders + dues sheet","proof":"Last quarter's demand letters","hrs":2},
+    {"id":"cold-lead-nurturer","niche":"re","name":"Cold Lead Nurturer","job":"Re-engages old leads when matching inventory comes up.","in":"CRM, new inventory","out":"Personalised follow-ups","proof":"Leads that went cold last year","hrs":3},
+
+    {"id":"appointment-desk","niche":"clinic","name":"Appointment Desk","job":"Books and reschedules appointments over WhatsApp.","in":"WhatsApp, clinic calendar","out":"Booked slots","proof":"Last week's appointment chats","hrs":6},
+    {"id":"no-show-reducer","niche":"clinic","name":"No-show Reducer","job":"Sends reminders the day before and asks patients to confirm.","in":"Appointment list","out":"Confirmed / cancelled list","proof":"Last month's no-shows","hrs":2},
+    {"id":"patient-faq","niche":"clinic","name":"Patient FAQ","job":"Answers timings, fees and test-prep questions. Never gives medical advice.","in":"Clinic info sheet","out":"Instant replies, doctor questions escalated","proof":"Last 100 front-desk questions","hrs":3},
+    {"id":"report-notifier","niche":"clinic","name":"Report Notifier","job":"Tells patients when lab reports are ready and how to collect them.","in":"Lab system export","out":"Patient notifications","proof":"Last week's reports","hrs":2},
+    {"id":"review-requester","niche":"clinic","name":"Review Requester","job":"Asks satisfied patients for a Google review after their visit.","in":"Visit list","out":"Review requests sent","proof":"Last month's visits","hrs":1},
+
+    {"id":"admission-desk","niche":"edu","name":"Admission Desk","job":"Answers course and fee questions and books counselling calls.","in":"Course brochure, WhatsApp","out":"Booked counselling calls","proof":"Last season's enquiries","hrs":6},
+    {"id":"fee-reminder","niche":"edu","name":"Fee Reminder","job":"Sends fee-due reminders to parents and logs payments.","in":"Fee register","out":"Reminders + dues list","proof":"Last term's fee register","hrs":2},
+    {"id":"absence-alert","niche":"edu","name":"Absence Alert","job":"Messages parents the same day a student is absent.","in":"Attendance sheet","out":"Parent alerts","proof":"Last month's attendance","hrs":2},
+    {"id":"question-drafter","niche":"edu","name":"Question Drafter","job":"Drafts practice question sets with answer keys from a chapter.","in":"Syllabus chapter","out":"Question set + key","proof":"A test your faculty already set","hrs":4},
+    {"id":"progress-remarks","niche":"edu","name":"Progress Remarks","job":"Writes a personal remark for each student from the marks sheet.","in":"Marks sheet","out":"Report-card remarks","proof":"Last term's report cards","hrs":4},
+
+    {"id":"hearing-tracker","niche":"legal","name":"Hearing Tracker","job":"Checks eCourts for next hearing dates and alerts the team.","in":"Case numbers","out":"Hearing calendar + alerts","proof":"Last month's cause list","hrs":3},
+    {"id":"clause-checker","niche":"legal","name":"Clause Checker","job":"Flags missing or risky clauses against your checklist.","in":"Contract draft + checklist","out":"Marked-up issue list","proof":"Contracts you already reviewed","hrs":4},
+    {"id":"notice-drafter","niche":"legal","name":"Notice Drafter","job":"Drafts standard notices from your template and the facts.","in":"Facts + template","out":"First-draft notice for review","proof":"Three notices you already sent","hrs":3},
+    {"id":"client-intake","niche":"legal","name":"Client Intake","job":"Collects facts and documents from new clients before the first meeting.","in":"Intake form, WhatsApp","out":"Matter summary file","proof":"Your last five new matters","hrs":2},
+    {"id":"time-logger","niche":"legal","name":"Time Logger","job":"Turns emails and calendar events into billable time entries.","in":"Gmail, calendar","out":"Draft timesheet","proof":"Last month's billing","hrs":3},
+
+    {"id":"reservation-desk","niche":"hosp","name":"Reservation Desk","job":"Takes table and room bookings from WhatsApp and Instagram DMs.","in":"WhatsApp, Instagram","out":"Bookings in your register","proof":"Last weekend's booking chats","hrs":5},
+    {"id":"zomato-replier","niche":"hosp","name":"Review Replier","job":"Replies to Zomato, Google and TripAdvisor reviews.","in":"Review feeds","out":"Draft replies + issue log","proof":"Your last 100 reviews","hrs":2},
+    {"id":"specials-poster","niche":"hosp","name":"Specials Poster","job":"Writes weekly offer and menu-special posts.","in":"This week's specials","out":"Captions for Instagram and WhatsApp","proof":"Last month's posts","hrs":2},
+    {"id":"itinerary-builder","niche":"hosp","name":"Itinerary Builder","job":"Builds a day-wise itinerary and quote from a traveller's brief.","in":"Brief + your rate sheet","out":"Itinerary PDF + quote","proof":"Three trips you already quoted","hrs":4},
+    {"id":"supplier-order","niche":"hosp","name":"Supplier Order","job":"Sends daily purchase orders to suppliers from the stock count.","in":"Stock count sheet","out":"POs on WhatsApp","proof":"Last week's orders","hrs":2},
+
+    {"id":"shipment-tracker","niche":"logi","name":"Shipment Tracker","job":"Chases carrier updates and alerts you about delays.","in":"Carrier sites, AWB/BL numbers","out":"Status sheet + delay alerts","proof":"Last month's shipments","hrs":4},
+    {"id":"export-doc-checker","niche":"logi","name":"Export Doc Checker","job":"Checks invoice, packing list and BL for mismatches.","in":"Shipping documents","out":"Mismatch report","proof":"Five shipments you already filed","hrs":3},
+    {"id":"freight-quote","niche":"logi","name":"Freight Quote Collector","job":"Requests quotes from forwarders and compares them.","in":"Shipment details, forwarder list","out":"Quote comparison table","proof":"Your last three RFQs","hrs":3},
+    {"id":"pod-collector","niche":"logi","name":"POD Collector","job":"Collects proof of delivery and updates the delivery sheet.","in":"WhatsApp, delivery sheet","out":"Updated sheet with PODs","proof":"Last week's deliveries","hrs":2},
+    {"id":"driver-updates","niche":"logi","name":"Driver Updates","job":"Collects daily trip updates from drivers on WhatsApp.","in":"Driver WhatsApp numbers","out":"Daily trip log","proof":"Last week's trip log","hrs":3},
+
+    {"id":"standup-summarizer","niche":"dev","name":"Standup Summarizer","job":"Turns daily standups in Slack into a client-ready update.","in":"Slack standup channel","out":"Daily client update","proof":"Last week's standups","hrs":2},
+    {"id":"bug-triage","niche":"dev","name":"Bug Triage","job":"De-duplicates and labels incoming bugs and asks for repro steps.","in":"Jira, GitHub issues","out":"Triaged backlog","proof":"Your last 100 issues","hrs":3},
+    {"id":"timesheet-filler","niche":"dev","name":"Timesheet Filler","job":"Fills timesheets from commits and calendar events.","in":"GitHub, calendar","out":"Draft timesheet","proof":"Last month's timesheets","hrs":2},
+    {"id":"proposal-drafter","niche":"dev","name":"Proposal Drafter","job":"Drafts the proposal and SOW from discovery-call notes.","in":"Discovery notes + rate card","out":"Proposal draft","proof":"Three proposals you already sent","hrs":3},
+    {"id":"docs-updater","niche":"dev","name":"Docs Updater","job":"Updates the README and API docs after each merge.","in":"GitHub","out":"Docs pull request","proof":"Your last ten merged PRs","hrs":2}
+  ]
+}

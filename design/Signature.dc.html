@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Proofwork — signature</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./pw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:var(--bg)}</style>
+</helmet>
+<div class="pw {{themeCls}}">
+<div class="sky"></div>
+
+<header style="position:sticky;top:0;z-index:20;padding:16px 0;background:linear-gradient(180deg,rgba(var(--bgc),.92),rgba(var(--bgc),0))">
+<div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="#top" class="serif" style="font-size:28px">Proofwork<span style="color:var(--ice)">.</span></a>
+<nav class="navpill"><a href="#bench">Agents</a><a href="#proof">Proof</a><a href="#how">How</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+<div style="display:flex;align-items:center;gap:10px"><button type="button" class="btn2" style="width:46px;padding:0" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></sc-if></button><a href="#claim" class="btn" style="min-height:44px;padding:0 20px;font-size:15px">Book a proof</a></div>
+</div>
+</header>
+
+<main>
+<section id="top" class="wrap stack" style="display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-top:40px">
+<div style="display:flex;flex-direction:column;gap:26px">
+<p class="eyebrow rise">AI agents for Indian teams · 60 jobs · 12 industries</p>
+<h1 class="serif rise" style="--d:.08s;font-size:92px;line-height:.96">Hire the agent <em>after</em> it proves itself.</h1>
+<p class="lead rise" style="--d:.16s;max-width:520px">Send us one job your team already finished. We rerun it with an agent and hand you both versions, side by side. It joins your team only if it wins.</p>
+<form class="rise" style="--d:.24s;display:flex;gap:10px;padding:8px;max-width:580px;border-radius:999px;background:var(--well);border:1px solid rgba(var(--lc),.14);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)" onsubmit="return false">
+<label for="job" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">A job your team did last week</label>
+<input id="job" placeholder="e.g. last Friday's client report" style="flex:1;min-width:0;padding:0 18px;border:0;background:transparent;color:var(--ink);font:15px 'Space Mono',monospace;outline:none">
+<a href="#claim" class="btn">Prove it</a>
+</form>
+<p class="sm rise" style="--d:.3s">No card. Every action waits for your approval. Cancel any month.</p>
+</div>
+
+<div class="sealwrap rise" style="--d:.2s;position:relative;height:640px;display:flex;align-items:center;justify-content:center;perspective:1000px" onPointerMove="{{move}}" onPointerLeave="{{leave}}">
+<div style="position:absolute;bottom:46px;left:50%;width:400px;height:60px;margin-left:-200px;border-radius:50%;background:radial-gradient(closest-side,rgba(140,165,255,.25),transparent)"></div>
+<a href="#proof" class="seal" style="transform:{{sealT}}" aria-label="See how a proof works">
+<span class="sweep"></span><span class="spec"></span>
+<svg class="ringtxt" viewBox="0 0 440 440" aria-hidden="true"><defs><path id="rp" d="M220,220 m-178,0 a178,178 0 1,1 356,0 a178,178 0 1,1 -356,0"/></defs><text style="font:13px 'Space Mono',monospace;letter-spacing:6px;fill:rgba(201,213,255,.55)"><textPath href="#rp">PROVEN ON YOUR OWN WORK · BEFORE YOU PAY · PROVEN ON YOUR OWN WORK · BEFORE YOU PAY ·</textPath></text></svg>
+<span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+<svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true"><path d="M14 52l30 30L106 14" fill="none" stroke="#141720" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 50l30 30L106 12" fill="none" stroke="rgba(220,230,255,.22)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span class="serif eng" style="font-size:64px;line-height:1">Proven</span>
+<span class="mono" style="font-size:13px;color:#B9C0D0;margin-top:6px">Report Runner · 4h 00m → 9m</span>
+<span style="font-size:14px;font-weight:700;color:var(--ice);margin-top:10px">See how proofs work →</span>
+</span>
+</a>
+<div class="pill" style="left:0;top:14%"><span class="dot" style="background:#9BE8C4"></span>38 COD orders confirmed</div>
+<div class="pill" style="right:0;top:32%;animation-delay:-2s"><span class="dot" style="background:#A9C1FF"></span>Weekly report drafted · <b>awaiting you</b></div>
+<div class="pill" style="left:6%;bottom:13%;animation-delay:-4s"><span class="dot" style="background:#F6C98B"></span>3 approvals chased</div>
+<p class="sm" style="position:absolute;right:2%;bottom:1%;font-size:12px">Sample workspace</p>
+</div>
+</section>
+
+<section id="bench" class="wrap" style="padding-top:110px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+<div><p class="eyebrow">The bench</p><h2 class="serif" style="font-size:56px;line-height:1;margin-top:10px">Ready to start <em>this week.</em></h2></div>
+<a href="#agents" class="btn2">All 60 agents →</a>
+</div>
+<div style="position:relative;margin-top:44px">
+<div class="stack" style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:16px;position:relative;z-index:1">
+<sc-for list="{{bench}}" as="b" hint-placeholder-count="5">
+<a href="#agents" class="lift glass" onClick="{{b.view}}" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 18px 22px">
+<span class="coin" style="--gc:{{b.gc}};width:104px;height:104px;font-size:42px">{{b.ini}}</span>
+<span style="font-size:18px;font-weight:800;margin-top:6px">{{b.name}}</span>
+<span class="mono" style="font-size:11.5px;color:var(--mu);text-transform:uppercase">{{b.nicheName}}</span>
+<span style="font-size:14px;line-height:1.5;color:var(--ink2);min-height:63px">{{b.job}}</span>
+<span class="go">~{{b.hrs}} h back / week →</span>
+</a>
+</sc-for>
+</div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:140px;height:2px;background:linear-gradient(90deg,transparent,rgba(169,193,255,.5),transparent);box-shadow:0 0 30px 4px rgba(140,165,255,.14)"></div>
+</div>
+</section>
+
+<section id="proof" class="wrap" style="padding-top:130px">
+<div class="stack" style="display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:26px">
+<div><p class="eyebrow">The proof</p><h2 class="serif" style="font-size:56px;line-height:1;margin-top:10px">Your last job. <em>Done again,</em> by an agent.</h2>
+<p class="lead" style="margin-top:14px">Pick a job and run it. A real proof uses your files and your team's real time.</p></div>
+<div class="seg" role="tablist" aria-label="Sample jobs">
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="3"><button type="button" class="{{j.cls}}" onClick="{{j.pick}}">{{j.label}}</button></sc-for>
+</div>
+<label style="display:flex;flex-direction:column;gap:10px;max-width:420px"><span style="font-weight:700">Your team's cost per hour · <span class="serif" style="font-size:26px;font-weight:400">{{rateTxt}}</span></span>
+<input type="range" min="200" max="2000" step="50" value="{{rate}}" onChange="{{onRate}}" style="accent-color:var(--ice);width:100%"></label>
+</div>
+<div class="halo"><div class="glass" style="border-radius:23px;padding:34px;display:flex;flex-direction:column;gap:22px;min-height:440px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="mono" style="font-size:12px;color:var(--mu);text-transform:uppercase">{{jobAgent}} · example</span><span class="mono" style="font-size:12px;color:var(--mu)">{{jobNote}}</span></div>
+<div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:var(--ink2)">Your team, last time</span><span class="serif" style="font-size:30px;line-height:1">{{teamClock}}</span></div><div class="track"><div class="bar" style="width:{{teamW}};background:var(--mu2)"></div></div></div>
+<div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:var(--ink2)">The agent</span><span class="serif" style="font-size:30px;line-height:1;color:var(--hi)">{{agentClock}}</span></div><div class="track"><div class="bar" style="width:{{agentW}};background:linear-gradient(90deg,#7F9BE8,#A9C1FF,#9BE8C4);box-shadow:0 0 16px rgba(169,193,255,.6)"></div></div></div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:12px;padding-top:18px;border-top:1px solid rgba(var(--lc),.1)">
+<div><p class="sm">Hours back / month</p><p class="serif" style="font-size:36px;line-height:1.1">{{hrsMonth}}</p></div>
+<div><p class="sm">Time value</p><p class="serif" style="font-size:36px;line-height:1.1">{{valueTxt}}</p></div>
+<div><p class="sm">Agent costs</p><p class="serif" style="font-size:36px;line-height:1.1">₹2,499</p></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto">
+<button type="button" class="btn" onClick="{{run}}">{{runLabel}}</button>
+<span class="sm" style="max-width:260px">{{verdict}}</span>
+</div>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="position:absolute;right:26px;top:52px;border:2px solid #9BE8C4;color:var(--mint);border-radius:10px;padding:6px 12px;font:700 13px 'Space Mono',monospace;letter-spacing:.1em;background:rgba(10,14,12,.85);text-align:center">PROVEN<br><span style="font-size:11px">{{savedTxt}} saved</span></div>
+</sc-if>
+</div></div>
+</div>
+</section>
+
+<section id="agents" class="wrap" style="padding-top:130px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+<div><p class="eyebrow">The catalogue</p><h2 class="serif" style="font-size:56px;line-height:1;margin-top:10px">Sixty agents. <em>One job each.</em></h2></div>
+<label style="flex:0 1 340px"><span class="sm" style="display:block;margin-bottom:8px">Search agents</span><input class="field" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Invoices, WhatsApp, reviews…"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:28px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="13"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.label}} <span style="opacity:.6">{{c.count}}</span></button></sc-for>
+</div>
+<div class="stack" style="display:grid;grid-template-columns:minmax(0, 1fr) 360px;gap:24px;margin-top:26px;align-items:start">
+<div>
+<p class="sm" style="margin-bottom:14px">{{resultLine}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));gap:14px">
+<sc-for list="{{cards}}" as="a" hint-placeholder-count="9">
+<div class="lift glass" style="padding:20px;display:flex;flex-direction:column;gap:12px;border-color:{{a.ring}}">
+<div style="display:flex;align-items:center;gap:14px">
+<span class="coin" style="--gc:{{a.gc}};width:52px;height:52px;font-size:22px">{{a.ini}}</span>
+<div style="min-width:0"><p style="font-weight:800;font-size:17px">{{a.name}}</p><p class="mono" style="font-size:11px;color:var(--mu);text-transform:uppercase">{{a.nicheName}} · ~{{a.hrs}}h/wk</p></div>
+</div>
+<p style="font-size:14.5px;line-height:1.5;color:var(--ink2)">{{a.job}}</p>
+<div style="display:flex;gap:8px;margin-top:auto">
+<button type="button" class="btn2" style="flex:1;min-height:42px;font-size:14px" onClick="{{a.view}}">Details</button>
+<button type="button" style="flex:1;min-height:42px;border-radius:999px;border:1px solid {{a.addBd}};background:{{a.addBg}};color:{{a.addFg}};font:700 14px Manrope,sans-serif;cursor:pointer" onClick="{{a.pick}}">{{a.addLabel}}</button>
+</div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p class="glass" style="padding:28px;text-align:center;color:var(--ink2)">No agent does that yet. Tell us the job on a proof call and we may build it next.</p></sc-if>
+<sc-if value="{{canShowAll}}" hint-placeholder-val="{{ true }}"><div style="display:flex;justify-content:center;margin-top:24px"><button type="button" class="btn2" onClick="{{showAll}}">Show all 60 agents</button></div></sc-if>
+</div>
+<aside class="halo" style="position:sticky;top:96px"><div class="glass" style="border-radius:23px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:16px"><span class="coin" style="--gc:{{d.gc}};width:76px;height:76px;font-size:32px">{{d.ini}}</span><div><p class="mono" style="font-size:11px;color:var(--mu);text-transform:uppercase">{{d.nicheName}}</p><p class="serif" style="font-size:34px;line-height:1.05">{{d.name}}</p></div></div>
+<p style="font-size:16px;color:var(--ink)">{{d.job}}</p>
+<div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+<div><p style="font-weight:700">Works with</p><p style="color:var(--mu)">{{d.in}}</p></div>
+<div><p style="font-weight:700">Delivers</p><p style="color:var(--mu)">{{d.out}}</p></div>
+<div style="border:1px solid rgba(155,232,196,.35);background:rgba(155,232,196,.06);border-radius:14px;padding:12px 14px"><p class="mono" style="font-size:11px;color:var(--mint);text-transform:uppercase">Prove it on</p><p style="margin-top:4px">{{d.proof}}</p></div>
+<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(var(--lc),.1);padding-top:12px"><span style="color:var(--mu)">Time back (estimate)</span><b>~{{d.hrs}} h / week</b></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--mu)">Price</span><b>₹2,499 / month</b></div>
+</div>
+<button type="button" style="min-height:48px;border-radius:999px;border:1px solid {{d.addBd}};background:{{d.addBg}};color:{{d.addFg}};font:700 15px Manrope,sans-serif;cursor:pointer" onClick="{{d.pick}}">{{d.addLabel}}</button>
+</div></aside>
+</div>
+</section>
+
+<sc-if value="{{hasPicked}}" hint-placeholder-val="{{ false }}">
+<div style="position:sticky;bottom:18px;z-index:15;max-width:1160px;margin:16px auto 0;padding:0 40px;box-sizing:content-box">
+<div class="glass" style="border-radius:999px;padding:10px 10px 10px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-color:rgba(169,193,255,.45)">
+<p style="font-size:15px"><b>{{pickedLine}}</b> <span style="color:var(--mu)">· ~{{pickedHrs}} h back a week · {{pickedPrice}}</span></p>
+<div style="display:flex;gap:8px"><button type="button" class="btn2" style="min-height:42px" onClick="{{clear}}">Clear</button><a href="#claim" class="btn" style="min-height:42px">Prove these on my work</a></div>
+</div>
+</div>
+</sc-if>
+
+<section id="how" class="wrap stack" style="padding-top:130px;display:grid;grid-template-columns:1fr 1.2fr;gap:56px">
+<div><p class="eyebrow">How it works</p><h2 class="serif" style="font-size:56px;line-height:1;margin-top:10px">From finished job <em>to new hire</em> in a week.</h2><p class="lead" style="margin-top:14px">No sign-up, no setup on your side, no card until the agent has earned it.</p></div>
+<div style="position:relative;padding-left:72px;display:flex;flex-direction:column;gap:34px">
+<div class="spine"></div>
+<div style="position:relative"><span class="coin" style="position:absolute;left:-72px;top:-4px;width:56px;height:56px;font-size:24px">1</span><h3 style="font-size:21px;font-weight:800">You send one finished job</h3><p class="sm" style="font-size:15.5px;margin-top:6px">Last month's report, 100 old reviews, a pile of invoices. Sample or redacted data is fine, under NDA if you want.</p></div>
+<div style="position:relative"><span class="coin" style="position:absolute;left:-72px;top:-4px;width:56px;height:56px;font-size:24px">2</span><h3 style="font-size:21px;font-weight:800">We rerun it with an agent</h3><p class="sm" style="font-size:15.5px;margin-top:6px">Same input, your template. We time it and keep every output.</p></div>
+<div style="position:relative"><span class="coin" style="position:absolute;left:-72px;top:-4px;width:56px;height:56px;font-size:24px">3</span><h3 style="font-size:21px;font-weight:800">You get a one-page proof</h3><p class="sm" style="font-size:15.5px;margin-top:6px">Your team's time and output next to the agent's, with the cost of each. You judge the quality.</p></div>
+<div style="position:relative"><span class="coin" style="--gc:#9BE8C4;position:absolute;left:-72px;top:-4px;width:56px;height:56px;font-size:24px">4</span><h3 style="font-size:21px;font-weight:800">Pilot for 7 days, then decide</h3><p class="sm" style="font-size:15.5px;margin-top:6px">It works on live jobs with your approval on every action. Keep it monthly only if it earns its place.</p></div>
+</div>
+</section>
+
+<section id="pricing" class="wrap" style="padding-top:130px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+<div><p class="eyebrow">Pricing</p><h2 class="serif" style="font-size:56px;line-height:1;margin-top:10px">Less than an intern. <em>Never sleeps.</em></h2></div>
+<div class="seg"><button type="button" class="{{mCls}}" onClick="{{setMonthly}}">Monthly</button><button type="button" class="{{aCls}}" onClick="{{setAnnual}}">Yearly · 2 months free</button></div>
+</div>
+<div class="stack" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:18px;margin-top:40px;align-items:stretch">
+<div class="glass lift" style="padding:30px;display:flex;flex-direction:column;gap:16px"><p class="mono" style="font-size:12px;color:var(--mu)">SINGLE AGENT</p><p class="serif" style="font-size:60px;line-height:1">{{p1}}<span style="font-family:Manrope;font-size:15px;color:var(--mu)"> /mo</span></p><p class="sm">{{billNote}}</p><p style="color:var(--ink2);line-height:1.9">1 agent of your choice<br>300 tasks a month<br>Approvals in Slack or WhatsApp<br>Set up for you</p><a href="#claim" class="btn2" style="margin-top:auto">Start with a proof</a></div>
+<div class="halo"><div class="glass" style="height:100%;border-radius:23px;padding:30px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;align-items:center"><p class="mono" style="font-size:12px;color:var(--ice)">TEAM OF FIVE</p><span class="mono" style="font-size:11px;color:#0A0D18;background:#9BE8C4;border-radius:999px;padding:3px 10px">BEST VALUE</span></div><p class="serif" style="font-size:60px;line-height:1;color:var(--hi)">{{p2}}<span style="font-family:Manrope;font-size:15px;color:var(--mu)"> /mo</span></p><p class="sm">{{billNote}} · {{perAgent}} per agent</p><p style="color:var(--ink2);line-height:1.9">Any 5 agents, swap monthly<br>1,500 tasks shared<br>Weekly time-saved report<br>Priority WhatsApp support</p><a href="#claim" class="btn" style="margin-top:auto">Start with a proof</a></div></div>
+<div class="glass lift" style="padding:30px;display:flex;flex-direction:column;gap:16px"><p class="mono" style="font-size:12px;color:var(--mu)">CUSTOM</p><p class="serif" style="font-size:60px;line-height:1">Let's talk</p><p class="sm">Scoped after a proof</p><p style="color:var(--ink2);line-height:1.9">An agent for your exact workflow<br>Higher task volume<br>Private mode when it launches<br>NDA and data agreement</p><a href="#claim" class="btn2" style="margin-top:auto">Talk to the founders</a></div>
+</div>
+<p class="sm" style="margin-top:18px">Proposed launch prices, before GST. Past your cap, extra tasks are ₹5 each, or the agent pauses.</p>
+</section>
+
+<section id="faq" class="wrap stack" style="padding-top:130px;display:grid;grid-template-columns:1fr 1.4fr;gap:56px">
+<div><p class="eyebrow">Questions</p><h2 class="serif" style="font-size:56px;line-height:1;margin-top:10px">Before you <em>ask.</em></h2></div>
+<div style="border-bottom:1px solid rgba(var(--lc),.1)">
+<sc-for list="{{faqs}}" as="f" hint-placeholder-count="6">
+<div><button type="button" class="row" onClick="{{f.toggle}}">{{f.q}}<span class="serif" style="font-size:30px;color:var(--ice)">{{f.icon}}</span></button>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}"><p class="sm" style="font-size:16px;padding:0 6px 22px;max-width:620px">{{f.a}}</p></sc-if></div>
+</sc-for>
+</div>
+</section>
+
+<section id="claim" class="wrap" style="padding-top:130px;padding-bottom:100px">
+<div class="glass stack" style="padding:56px;display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;background:var(--claim)">
+<div><p class="eyebrow">Start here</p><h2 class="serif" style="font-size:64px;line-height:.98;margin-top:12px">Send one job. <em>Get the proof back.</em></h2><p class="lead" style="margin-top:16px">Free for the first ten teams. We reply within two working days.</p></div>
+<form style="display:flex;flex-direction:column;gap:12px" onsubmit="return false">
+<label><span class="sm" style="display:block;margin-bottom:8px;color:var(--ink2)">Work email</span><input class="field" type="email" placeholder="you@company.in"></label>
+<label><span class="sm" style="display:block;margin-bottom:8px;color:var(--ink2)">Which job should we rerun?</span><input class="field" type="text" placeholder="e.g. last month's client report"></label>
+<button type="button" class="btn" style="margin-top:6px">Book my proof</button>
+</form>
+</div>
+</section>
+</main>
+
+<footer style="border-top:1px solid rgba(var(--lc),.08)">
+<div class="wrap" style="padding-top:36px;padding-bottom:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px">
+<span class="serif" style="font-size:24px">Proofwork<span style="color:var(--ice)">.</span></span>
+<span class="mono" style="font-size:12px;color:var(--mu)">Made in Thrissur, Kerala · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a> · [YOUR EMAIL]</span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":5600}}'>
+const NICHES = [{"id": "agency", "name": "Marketing & creative agencies", "short": "Agencies"}, {"id": "saas", "name": "SaaS & tech startups", "short": "SaaS"}, {"id": "ecom", "name": "E-commerce & D2C brands", "short": "D2C"}, {"id": "ca", "name": "CA & accounting firms", "short": "CA firms"}, {"id": "hr", "name": "Recruitment & HR teams", "short": "HR"}, {"id": "re", "name": "Real estate & builders", "short": "Real estate"}, {"id": "clinic", "name": "Clinics & diagnostics", "short": "Clinics"}, {"id": "edu", "name": "Coaching & education", "short": "Education"}, {"id": "legal", "name": "Law firms & advocates", "short": "Legal"}, {"id": "hosp", "name": "Restaurants, hotels & travel", "short": "Hospitality"}, {"id": "logi", "name": "Logistics & export", "short": "Logistics"}, {"id": "dev", "name": "IT services & dev shops", "short": "Dev shops"}];
+const AGENTS = [{"id": "report-runner", "niche": "agency", "name": "Report Runner", "job": "Builds the weekly client performance report from ad and analytics data.", "in": "Meta Ads, Google Ads, GA4", "out": "Branded PDF + 5-line summary", "proof": "Last month's report for one client", "hrs": 4}, {"id": "brief-builder", "niche": "agency", "name": "Brief Builder", "job": "Turns a client kickoff call into a structured creative brief.", "in": "Call transcript or notes", "out": "One-page brief in your template", "proof": "A past kickoff call vs. the brief your team wrote", "hrs": 2}, {"id": "caption-batcher", "niche": "agency", "name": "Caption Batcher", "job": "Drafts a month of social captions in the client's brand voice.", "in": "Content calendar + 10 past posts", "out": "Captions sheet ready for review", "proof": "Last month's calendar", "hrs": 5}, {"id": "approval-chaser", "niche": "agency", "name": "Approval Chaser", "job": "Tracks pending client approvals and sends polite nudges.", "in": "Gmail, Slack, WhatsApp", "out": "Nudges + daily pending list", "proof": "A past project's approval thread", "hrs": 2}, {"id": "competitor-watch", "niche": "agency", "name": "Competitor Watch", "job": "Sends a weekly digest of competitors' new ads, posts and offers.", "in": "Meta Ad Library, competitor sites", "out": "Weekly digest email", "proof": "A competitor audit you already did", "hrs": 3}, {"id": "ticket-tagger", "niche": "saas", "name": "Ticket Tagger", "job": "Tags and routes new support tickets and drafts the first reply.", "in": "Freshdesk, Intercom, support inbox", "out": "Tagged ticket + draft reply", "proof": "Your last 200 tickets", "hrs": 6}, {"id": "changelog-writer", "niche": "saas", "name": "Changelog Writer", "job": "Turns merged pull requests into customer-friendly release notes.", "in": "GitHub, Linear", "out": "Changelog post + email draft", "proof": "Your last release notes", "hrs": 2}, {"id": "churn-signal", "niche": "saas", "name": "Churn Signal", "job": "Flags accounts whose usage is dropping and drafts a check-in.", "in": "Usage export, Razorpay/Stripe", "out": "At-risk list + draft emails", "proof": "Last quarter's churned accounts", "hrs": 3}, {"id": "lead-researcher", "niche": "saas", "name": "Lead Researcher", "job": "Enriches new signups with company, role and size, then scores fit.", "in": "Signup list, HubSpot", "out": "Scored leads in your CRM", "proof": "Your last 100 signups", "hrs": 4}, {"id": "meeting-recapper", "niche": "saas", "name": "Meeting Recapper", "job": "Writes the call summary and action items and updates the CRM.", "in": "Zoom or Meet recording", "out": "Recap + CRM notes", "proof": "Three recorded sales calls", "hrs": 3}, {"id": "review-responder", "niche": "ecom", "name": "Review Responder", "job": "Replies to marketplace and Google reviews and escalates complaints.", "in": "Amazon, Flipkart, Google reviews", "out": "Draft replies + complaint list", "proof": "Your last 100 reviews", "hrs": 3}, {"id": "listing-writer", "niche": "ecom", "name": "Listing Writer", "job": "Writes product titles, bullets and descriptions from a spec sheet.", "in": "Product spec sheet", "out": "Marketplace-ready listings", "proof": "20 listings you already wrote", "hrs": 4}, {"id": "cod-confirmer", "niche": "ecom", "name": "COD Confirmer", "job": "Confirms cash-on-delivery orders on WhatsApp before dispatch to cut RTO.", "in": "Shopify orders, WhatsApp", "out": "Confirmed / risky order tags", "proof": "Last month's COD orders and RTOs", "hrs": 5}, {"id": "stock-alert", "niche": "ecom", "name": "Stock Alert", "job": "Sends a daily low-stock list with reorder quantities.", "in": "Shopify or inventory sheet", "out": "Daily reorder list", "proof": "Last quarter's stockouts", "hrs": 2}, {"id": "order-status-desk", "niche": "ecom", "name": "Order Status Desk", "job": "Answers \"where is my order?\" with live tracking.", "in": "Shiprocket, WhatsApp, email", "out": "Instant tracking replies", "proof": "Your last 200 order-status chats", "hrs": 6}, {"id": "invoice-reader", "niche": "ca", "name": "Invoice Reader", "job": "Pulls GSTIN, HSN, tax and totals from invoice PDFs and photos.", "in": "Invoice PDFs, WhatsApp photos", "out": "Import-ready sheet", "proof": "Last month's purchase invoices", "hrs": 6}, {"id": "gstr2b-matcher", "niche": "ca", "name": "GSTR-2B Matcher", "job": "Matches the purchase register against GSTR-2B and lists mismatches.", "in": "Purchase register, GSTR-2B", "out": "Mismatch report", "proof": "A month you already filed", "hrs": 5}, {"id": "document-chaser", "niche": "ca", "name": "Document Chaser", "job": "Collects pending client documents with friendly reminders.", "in": "Client checklist, WhatsApp, Gmail", "out": "Documents filed per client", "proof": "Last ITR season's checklist", "hrs": 4}, {"id": "deadline-desk", "niche": "ca", "name": "Deadline Desk", "job": "Keeps each client's GST, TDS and ROC due dates and sends reminders.", "in": "Client list", "out": "Compliance calendar + alerts", "proof": "Last quarter's due dates", "hrs": 2}, {"id": "statement-sorter", "niche": "ca", "name": "Statement Sorter", "job": "Sorts bank statement lines into ledger heads.", "in": "Bank statement PDF or CSV", "out": "Categorised ledger sheet", "proof": "A statement you already reconciled", "hrs": 4}, {"id": "resume-screener", "niche": "hr", "name": "Resume Screener", "job": "Scores resumes against a job description, with reasons.", "in": "Resumes + JD", "out": "Ranked shortlist", "proof": "A past role's applicants and your shortlist", "hrs": 6}, {"id": "interview-scheduler", "niche": "hr", "name": "Interview Scheduler", "job": "Finds slots between candidates and the panel and sends invites.", "in": "Google Calendar, Gmail", "out": "Booked interviews", "proof": "Your last hiring drive", "hrs": 3}, {"id": "jd-writer", "niche": "hr", "name": "JD Writer", "job": "Writes the job description and job-board post from manager notes.", "in": "Manager's notes", "out": "JD + LinkedIn/Naukri post", "proof": "Three JDs you already posted", "hrs": 1}, {"id": "onboarding-buddy", "niche": "hr", "name": "Onboarding Buddy", "job": "Sends the day-one checklist, collects documents, answers policy FAQs.", "in": "HR policy doc, joiner list", "out": "Completed onboarding file", "proof": "Your last new joiner", "hrs": 2}, {"id": "attendance-summary", "niche": "hr", "name": "Attendance Summary", "job": "Prepares the monthly attendance and leave summary for payroll.", "in": "Attendance export", "out": "Payroll input sheet", "proof": "Last month's payroll input", "hrs": 3}, {"id": "lead-qualifier", "niche": "re", "name": "Lead Qualifier", "job": "Replies to portal leads within minutes and asks budget and location.", "in": "99acres, MagicBricks, website forms", "out": "Qualified leads list", "proof": "Last month's portal leads", "hrs": 6}, {"id": "site-visit-booker", "niche": "re", "name": "Site Visit Booker", "job": "Books and confirms site visits and shares the location pin.", "in": "WhatsApp, calendar", "out": "Confirmed visits", "proof": "Last month's visit log", "hrs": 3}, {"id": "property-copywriter", "niche": "re", "name": "Property Copywriter", "job": "Writes listing descriptions from specs and photos.", "in": "Unit specs, photos", "out": "Portal-ready listing copy", "proof": "10 listings you already posted", "hrs": 2}, {"id": "milestone-reminder", "niche": "re", "name": "Milestone Reminder", "job": "Sends construction-milestone payment reminders to buyers.", "in": "Payment schedule", "out": "Reminders + dues sheet", "proof": "Last quarter's demand letters", "hrs": 2}, {"id": "cold-lead-nurturer", "niche": "re", "name": "Cold Lead Nurturer", "job": "Re-engages old leads when matching inventory comes up.", "in": "CRM, new inventory", "out": "Personalised follow-ups", "proof": "Leads that went cold last year", "hrs": 3}, {"id": "appointment-desk", "niche": "clinic", "name": "Appointment Desk", "job": "Books and reschedules appointments over WhatsApp.", "in": "WhatsApp, clinic calendar", "out": "Booked slots", "proof": "Last week's appointment chats", "hrs": 6}, {"id": "no-show-reducer", "niche": "clinic", "name": "No-show Reducer", "job": "Sends reminders the day before and asks patients to confirm.", "in": "Appointment list", "out": "Confirmed / cancelled list", "proof": "Last month's no-shows", "hrs": 2}, {"id": "patient-faq", "niche": "clinic", "name": "Patient FAQ", "job": "Answers timings, fees and test-prep questions. Never gives medical advice.", "in": "Clinic info sheet", "out": "Instant replies, doctor questions escalated", "proof": "Last 100 front-desk questions", "hrs": 3}, {"id": "report-notifier", "niche": "clinic", "name": "Report Notifier", "job": "Tells patients when lab reports are ready and how to collect them.", "in": "Lab system export", "out": "Patient notifications", "proof": "Last week's reports", "hrs": 2}, {"id": "review-requester", "niche": "clinic", "name": "Review Requester", "job": "Asks satisfied patients for a Google review after their visit.", "in": "Visit list", "out": "Review requests sent", "proof": "Last month's visits", "hrs": 1}, {"id": "admission-desk", "niche": "edu", "name": "Admission Desk", "job": "Answers course and fee questions and books counselling calls.", "in": "Course brochure, WhatsApp", "out": "Booked counselling calls", "proof": "Last season's enquiries", "hrs": 6}, {"id": "fee-reminder", "niche": "edu", "name": "Fee Reminder", "job": "Sends fee-due reminders to parents and logs payments.", "in": "Fee register", "out": "Reminders + dues list", "proof": "Last term's fee register", "hrs": 2}, {"id": "absence-alert", "niche": "edu", "name": "Absence Alert", "job": "Messages parents the same day a student is absent.", "in": "Attendance sheet", "out": "Parent alerts", "proof": "Last month's attendance", "hrs": 2}, {"id": "question-drafter", "niche": "edu", "name": "Question Drafter", "job": "Drafts practice question sets with answer keys from a chapter.", "in": "Syllabus chapter", "out": "Question set + key", "proof": "A test your faculty already set", "hrs": 4}, {"id": "progress-remarks", "niche": "edu", "name": "Progress Remarks", "job": "Writes a personal remark for each student from the marks sheet.", "in": "Marks sheet", "out": "Report-card remarks", "proof": "Last term's report cards", "hrs": 4}, {"id": "hearing-tracker", "niche": "legal", "name": "Hearing Tracker", "job": "Checks eCourts for next hearing dates and alerts the team.", "in": "Case numbers", "out": "Hearing calendar + alerts", "proof": "Last month's cause list", "hrs": 3}, {"id": "clause-checker", "niche": "legal", "name": "Clause Checker", "job": "Flags missing or risky clauses against your checklist.", "in": "Contract draft + checklist", "out": "Marked-up issue list", "proof": "Contracts you already reviewed", "hrs": 4}, {"id": "notice-drafter", "niche": "legal", "name": "Notice Drafter", "job": "Drafts standard notices from your template and the facts.", "in": "Facts + template", "out": "First-draft notice for review", "proof": "Three notices you already sent", "hrs": 3}, {"id": "client-intake", "niche": "legal", "name": "Client Intake", "job": "Collects facts and documents from new clients before the first meeting.", "in": "Intake form, WhatsApp", "out": "Matter summary file", "proof": "Your last five new matters", "hrs": 2}, {"id": "time-logger", "niche": "legal", "name": "Time Logger", "job": "Turns emails and calendar events into billable time entries.", "in": "Gmail, calendar", "out": "Draft timesheet", "proof": "Last month's billing", "hrs": 3}, {"id": "reservation-desk", "niche": "hosp", "name": "Reservation Desk", "job": "Takes table and room bookings from WhatsApp and Instagram DMs.", "in": "WhatsApp, Instagram", "out": "Bookings in your register", "proof": "Last weekend's booking chats", "hrs": 5}, {"id": "zomato-replier", "niche": "hosp", "name": "Review Replier", "job": "Replies to Zomato, Google and TripAdvisor reviews.", "in": "Review feeds", "out": "Draft replies + issue log", "proof": "Your last 100 reviews", "hrs": 2}, {"id": "specials-poster", "niche": "hosp", "name": "Specials Poster", "job": "Writes weekly offer and menu-special posts.", "in": "This week's specials", "out": "Captions for Instagram and WhatsApp", "proof": "Last month's posts", "hrs": 2}, {"id": "itinerary-builder", "niche": "hosp", "name": "Itinerary Builder", "job": "Builds a day-wise itinerary and quote from a traveller's brief.", "in": "Brief + your rate sheet", "out": "Itinerary PDF + quote", "proof": "Three trips you already quoted", "hrs": 4}, {"id": "supplier-order", "niche": "hosp", "name": "Supplier Order", "job": "Sends daily purchase orders to suppliers from the stock count.", "in": "Stock count sheet", "out": "POs on WhatsApp", "proof": "Last week's orders", "hrs": 2}, {"id": "shipment-tracker", "niche": "logi", "name": "Shipment Tracker", "job": "Chases carrier updates and alerts you about delays.", "in": "Carrier sites, AWB/BL numbers", "out": "Status sheet + delay alerts", "proof": "Last month's shipments", "hrs": 4}, {"id": "export-doc-checker", "niche": "logi", "name": "Export Doc Checker", "job": "Checks invoice, packing list and BL for mismatches.", "in": "Shipping documents", "out": "Mismatch report", "proof": "Five shipments you already filed", "hrs": 3}, {"id": "freight-quote", "niche": "logi", "name": "Freight Quote Collector", "job": "Requests quotes from forwarders and compares them.", "in": "Shipment details, forwarder list", "out": "Quote comparison table", "proof": "Your last three RFQs", "hrs": 3}, {"id": "pod-collector", "niche": "logi", "name": "POD Collector", "job": "Collects proof of delivery and updates the delivery sheet.", "in": "WhatsApp, delivery sheet", "out": "Updated sheet with PODs", "proof": "Last week's deliveries", "hrs": 2}, {"id": "driver-updates", "niche": "logi", "name": "Driver Updates", "job": "Collects daily trip updates from drivers on WhatsApp.", "in": "Driver WhatsApp numbers", "out": "Daily trip log", "proof": "Last week's trip log", "hrs": 3}, {"id": "standup-summarizer", "niche": "dev", "name": "Standup Summarizer", "job": "Turns daily standups in Slack into a client-ready update.", "in": "Slack standup channel", "out": "Daily client update", "proof": "Last week's standups", "hrs": 2}, {"id": "bug-triage", "niche": "dev", "name": "Bug Triage", "job": "De-duplicates and labels incoming bugs and asks for repro steps.", "in": "Jira, GitHub issues", "out": "Triaged backlog", "proof": "Your last 100 issues", "hrs": 3}, {"id": "timesheet-filler", "niche": "dev", "name": "Timesheet Filler", "job": "Fills timesheets from commits and calendar events.", "in": "GitHub, calendar", "out": "Draft timesheet", "proof": "Last month's timesheets", "hrs": 2}, {"id": "proposal-drafter", "niche": "dev", "name": "Proposal Drafter", "job": "Drafts the proposal and SOW from discovery-call notes.", "in": "Discovery notes + rate card", "out": "Proposal draft", "proof": "Three proposals you already sent", "hrs": 3}, {"id": "docs-updater", "niche": "dev", "name": "Docs Updater", "job": "Updates the README and API docs after each merge.", "in": "GitHub", "out": "Docs pull request", "proof": "Your last ten merged PRs", "hrs": 2}];
+const GC = {agency:'#E9A6C8',saas:'#A9C1FF',ecom:'#F6C98B',ca:'#9BE8C4',hr:'#C9B6FF',re:'#F2B39B',clinic:'#8FD8E8',edu:'#E6DA8F',legal:'#C7CCD6',hosp:'#F5A8A0',logi:'#B5D99A',dev:'#9FD0FF'};
+const BENCH = ['report-runner','cod-confirmer','approval-chaser','invoice-reader','lead-qualifier'];
+const JOBS = [
+  {label:'Client report', agent:'Report Runner', team:240, bot:9, runs:4, note:'GA4 + Meta Ads'},
+  {label:'COD confirmations', agent:'COD Confirmer', team:120, bot:6, runs:22, note:'Shopify + WhatsApp'},
+  {label:'Chasing approvals', agent:'Approval Chaser', team:95, bot:4, runs:8, note:'Gmail + WhatsApp'}
+];
+const FAQS = [
+  {q:'What exactly is an agent?', a:'Software that does one repeated job, like building a weekly report or confirming COD orders. It reads from your tools, drafts the work with an AI model, and waits for your approval before anything goes out.'},
+  {q:'Is the proof really free?', a:'Yes. Send one finished job and how long it took. We rerun it and send the proof report. No card, no contract.'},
+  {q:'Will it replace my staff?', a:'No. It takes the repetitive part of a job so your people get hours back. A person still approves everything.'},
+  {q:'What if it gets something wrong?', a:'Everything starts as a draft you approve, edit or reject, and every action is logged.'},
+  {q:'Where does my data go?', a:'Agents run on our cloud servers with a hosted AI model. We keep only what the job needs and delete it on request. A private mode that runs on your own computer is planned.'},
+  {q:'Can I cancel?', a:'Any month. Yearly plans are paid upfront with two months free.'}
+];
+function clock(m){ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h ? (h+'h '+String(r).padStart(2,'0')+'m') : (r+'m'); }
+function inr(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function ini(n){ return n.split(/\s|-/).filter(Boolean).slice(0,2).map(w => w[0]).join(''); }
+class Component extends DCLogic {
+  componentWillUnmount(){ if(this.timer) clearInterval(this.timer); }
+  st(){ return Object.assign({niche:'all', q:'', sel:'report-runner', picked:{}, job:0, prog:0, all:false, rate:500, annual:false, faq:0}, this.state || {}); }
+  run(){
+    if(this.timer) clearInterval(this.timer);
+    this.setState({prog:0});
+    this.timer = setInterval(() => { const p = Math.min(1, (this.st().prog || 0) + 0.014); this.setState({prog:p}); if(p >= 1){ clearInterval(this.timer); this.timer = null; } }, 40);
+  }
+  renderVals(){
+    const s = this.st();
+    const nm = {}; NICHES.forEach(n => nm[n.id] = n);
+    const deco = a => Object.assign({}, a, { ini: ini(a.name), gc: GC[a.niche], nicheName: nm[a.niche].short });
+    const addP = a => { const on = !!s.picked[a.id]; return { addLabel: on ? 'Added ✓' : 'Add to proof', addBg: on ? 'rgba(155,232,196,.14)' : 'linear-gradient(180deg,#E4EBFF,#A9C1FF)', addFg: on ? 'var(--mint)' : '#0A0D18', addBd: on ? 'rgba(155,232,196,.5)' : 'transparent', pick: () => { const m = Object.assign({}, this.st().picked); if(m[a.id]) delete m[a.id]; else m[a.id] = true; this.setState({picked:m}); } }; };
+    const bench = BENCH.map(id => { const a = AGENTS.find(x => x.id === id); return Object.assign(deco(a), { view: () => this.setState({sel:id}) }); });
+    const job = JOBS[s.job], p = s.prog, agentP = Math.min(1, p / (job.bot / job.team)), done = p >= 1;
+    const jobs = JOBS.map((j, i) => ({ label:j.label, cls: i === s.job ? 'on' : '', pick: () => { if(this.timer){ clearInterval(this.timer); this.timer = null; } this.setState({job:i, prog:0}); } }));
+    const hrsMonth = (job.team - job.bot) / 60 * job.runs, value = hrsMonth * s.rate;
+    const q = s.q.trim().toLowerCase();
+    const matched = AGENTS.filter(a => (s.niche === 'all' || a.niche === s.niche) && (!q || (a.name+' '+a.job+' '+a.in+' '+a.out).toLowerCase().includes(q)));
+    const limited = !s.all && s.niche === 'all' && !q;
+    const shown = limited ? matched.slice(0, 9) : matched;
+    const cards = shown.map(a => Object.assign(deco(a), addP(a), { ring: a.id === s.sel ? 'var(--ice)' : 'rgba(var(--lc),.10)', view: () => this.setState({sel:a.id}) }));
+    const selA = AGENTS.find(a => a.id === s.sel) || AGENTS[0];
+    const d = Object.assign(deco(selA), addP(selA));
+    const chips = [{id:'all', short:'All'}].concat(NICHES).map(n => ({ label:n.short, count: n.id === 'all' ? AGENTS.length : AGENTS.filter(a => a.niche === n.id).length, cls: 'chip' + (s.niche === n.id ? ' on' : ''), pick: () => this.setState({niche:n.id}) }));
+    const count = Object.keys(s.picked).length;
+    const hrs = AGENTS.filter(a => s.picked[a.id]).reduce((t, a) => t + a.hrs, 0);
+    const price = Math.floor(count/5)*9999 + (count%5)*2499;
+    const yr = s.annual;
+    const nicheLabel = s.niche === 'all' ? 'all industries' : nm[s.niche].name;
+    const st = this.state || {};
+    const theme = st.theme || this.props.theme || 'dark';
+    return {
+      themeCls: theme === 'light' ? 'light' : '', isDark: theme !== 'light', isLight: theme === 'light', themeLabel: theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode', toggleTheme: () => this.setState({theme: theme === 'light' ? 'dark' : 'light'}),
+      sealT: st.on ? ('rotateX(' + (-st.y) + 'deg) rotateY(' + st.x + 'deg) translate(' + (st.x*.6) + 'px,' + (st.y*.6) + 'px)') : 'none',
+      move: (e) => { const b = e.currentTarget.getBoundingClientRect(); this.setState({ on:true, x: Math.round(((e.clientX - b.left) / b.width - 0.5) * 22), y: Math.round(((e.clientY - b.top) / b.height - 0.5) * 22) }); },
+      leave: () => this.setState({on:false}),
+      bench, jobs, jobAgent: job.agent, jobNote: job.note,
+      teamW: (p*100).toFixed(1)+'%', agentW: (agentP*100).toFixed(1)+'%',
+      teamClock: clock(p*job.team), agentClock: clock(Math.min(p*job.team, job.bot)), done, savedTxt: clock(job.team - job.bot),
+      runLabel: done ? 'Run it again' : (p > 0 ? 'Running…' : 'Run the proof'), run: () => this.run(),
+      rate: s.rate, rateTxt: inr(s.rate), onRate: (e) => this.setState({rate: Number(e.target.value)}),
+      hrsMonth: hrsMonth.toFixed(1), valueTxt: inr(value),
+      verdict: value > 2499 ? ('About ' + (value/2499).toFixed(1) + '× what the agent costs. Example numbers.') : 'At this rate the agent costs more than it saves. Pick a bigger job.',
+      q: s.q, onQ: (e) => this.setState({q: e.target.value}), chips, cards, d,
+      empty: matched.length === 0, canShowAll: limited && matched.length > 9, showAll: () => this.setState({all:true}),
+      resultLine: limited ? ('Showing 9 of ' + matched.length + ' agents') : (matched.length + (matched.length === 1 ? ' agent' : ' agents') + ' in ' + nicheLabel + (q ? ' matching “' + s.q.trim() + '”' : '')),
+      hasPicked: count > 0, pickedLine: count + (count === 1 ? ' agent' : ' agents') + ' on your proof list', pickedHrs: hrs, pickedPrice: inr(price) + '/mo after the proof',
+      clear: () => this.setState({picked:{}}),
+      p1: yr ? inr(2499*10/12) : inr(2499), p2: yr ? inr(9999*10/12) : inr(9999), perAgent: yr ? inr(9999*10/12/5) : inr(9999/5),
+      billNote: yr ? 'Billed yearly' : 'Billed monthly, cancel anytime',
+      mCls: yr ? '' : 'on', aCls: yr ? 'on' : '',
+      setMonthly: () => this.setState({annual:false}), setAnnual: () => this.setState({annual:true}),
+      faqs: FAQS.map((f, i) => ({ q:f.q, a:f.a, open: s.faq === i, icon: s.faq === i ? '−' : '+', toggle: () => this.setState({faq: s.faq === i ? -1 : i}) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

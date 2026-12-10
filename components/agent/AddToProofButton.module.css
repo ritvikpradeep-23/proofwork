@@ -1,0 +1,39 @@
+/* Same pale-ice gradient in both themes, as in the design. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #e4ebff, #a9c1ff);
+  color: #0a0d18;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.on {
+  background: rgba(155, 232, 196, 0.14);
+  border-color: rgba(155, 232, 196, 0.5);
+  color: var(--mint);
+}
+
+.md {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+.lg {
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+}

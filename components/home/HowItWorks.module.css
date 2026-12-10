@@ -1,0 +1,40 @@
+.section {
+  padding-top: 130px;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 56px;
+}
+
+.steps {
+  position: relative;
+  padding-left: 72px;
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.step {
+  position: relative;
+}
+
+.title {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.body {
+  font-size: 15.5px;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .section {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-top: 96px;
+  }
+}

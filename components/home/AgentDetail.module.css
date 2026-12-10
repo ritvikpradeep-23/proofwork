@@ -1,0 +1,87 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.niche {
+  font-size: 11px;
+  color: var(--mu);
+  text-transform: uppercase;
+}
+
+.name {
+  font-size: 34px;
+  line-height: 1.05;
+}
+
+.job {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--mu);
+}
+
+.proof {
+  border: 1px solid rgba(155, 232, 196, 0.35);
+  background: rgba(155, 232, 196, 0.06);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.proof dt {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mint);
+  text-transform: uppercase;
+}
+
+.proof dd {
+  margin-top: 4px;
+  color: var(--ink);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(var(--lc), 0.1);
+  padding-top: 12px;
+}
+
+.line dt {
+  font-weight: 400;
+  color: var(--mu);
+}
+
+.line dd {
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+}
+
+.more {
+  align-self: center;
+  min-height: 44px;
+}

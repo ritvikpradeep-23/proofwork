@@ -1,0 +1,67 @@
+/* Sticks to the bottom of the screen while its wrapper (catalogue → FAQ) is in view. */
+.dock {
+  position: sticky;
+  bottom: 18px;
+  z-index: 15;
+  max-width: 1240px;
+  margin: 16px auto 0;
+  padding: 0 40px;
+  pointer-events: none;
+}
+
+.bar {
+  pointer-events: auto;
+  border-radius: 999px;
+  padding: 10px 10px 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: var(--lift-bd);
+}
+
+.text {
+  font-size: 15px;
+}
+
+.meta {
+  color: var(--mu);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions > * {
+  min-height: 44px;
+}
+
+@media (max-width: 900px) {
+  .dock {
+    padding: 0 12px;
+    bottom: 12px;
+  }
+
+  .bar {
+    border-radius: 22px;
+    padding: 12px 12px 12px 18px;
+  }
+
+  .text {
+    font-size: 14px;
+  }
+
+  .meta {
+    display: block;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions > :last-child {
+    flex: 1;
+  }
+}

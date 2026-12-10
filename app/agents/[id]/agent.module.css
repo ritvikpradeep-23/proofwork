@@ -1,0 +1,224 @@
+.crumbs {
+  padding-top: 24px;
+}
+
+.crumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--mu);
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink2);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--lc), 0.3);
+  text-underline-offset: 3px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 56px;
+  align-items: start;
+  padding-top: 24px;
+}
+
+.coinStage {
+  position: sticky;
+  top: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+}
+
+.coinGlow {
+  position: absolute;
+  inset: 0;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.title {
+  font-size: clamp(52px, 7vw, 88px);
+  line-height: 0.96;
+}
+
+.card {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--mu);
+}
+
+.proof {
+  border: 1px solid rgba(155, 232, 196, 0.35);
+  background: rgba(155, 232, 196, 0.06);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.proof dt {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mint);
+  text-transform: uppercase;
+}
+
+.proof dd {
+  margin-top: 4px;
+  color: var(--ink);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid rgba(var(--lc), 0.1);
+  padding-top: 12px;
+}
+
+.row dt {
+  font-weight: 400;
+  color: var(--mu);
+}
+
+.row dd {
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.note {
+  font-size: 13px;
+}
+
+.more {
+  padding: 110px 0 100px;
+}
+
+.moreHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.grid li {
+  display: flex;
+}
+
+.other {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+}
+
+.otherName {
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.otherJob {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .coinStage {
+    position: relative;
+    top: 0;
+    min-height: 240px;
+  }
+
+  .coinStage :global(.coin) {
+    --size: 150px !important;
+  }
+
+  .more {
+    padding: 80px 0 72px;
+  }
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 22px;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .row dd {
+    text-align: left;
+  }
+
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}
