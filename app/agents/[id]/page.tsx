@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { ProofListLink } from "@/components/agent/ProofListLink";
+import { ReportRunnerTool } from "@/components/agent/live/ReportRunnerTool";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { AGENTS, agentsInNiche, getAgent, getNiche } from "@/lib/agents";
 import { inr } from "@/lib/format";
+import { isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
 import { PRICE_SINGLE } from "@/lib/pricing";
 import styles from "./agent.module.css";
 
@@ -43,6 +45,7 @@ export default async function AgentPage({ params }: Params) {
   if (!agent) notFound();
   const niche = getNiche(agent.niche);
   const others = agentsInNiche(agent.niche).filter((a) => a.id !== agent.id);
+  const live = isLiveAgent(agent.id) ? LIVE_AGENTS[agent.id] : null;
 
   return (
     <div className="page">
@@ -65,6 +68,13 @@ export default async function AgentPage({ params }: Params) {
         <article className={styles.hero}>
           <div className={styles.copy}>
             <p className={`tb-mk ${styles.wanted}`}>Wanted by {niche.short}!</p>
+            {live && (
+              <p>
+                <a href="#try" className={`stamp ${styles.liveStamp}`}>
+                  Live: try it free below
+                </a>
+              </p>
+            )}
             <h1 className={`tb-x ${styles.title}`}>{agent.name}</h1>
             <p className={styles.lead}>{agent.job}</p>
             <p className={styles.niche}>For {niche.name.toLowerCase()}</p>
@@ -116,6 +126,21 @@ export default async function AgentPage({ params }: Params) {
             </div>
           </div>
         </article>
+
+        {live && (
+          <section id="try" className={styles.try} aria-labelledby="try-title">
+            <div className="sec-head">
+              <h2 id="try-title" className={`tb-x ${styles.moreTitle}`}>
+                Try it now
+              </h2>
+            </div>
+            <p className={styles.tryLead}>
+              Run it on this week&apos;s exports, or on our made-up sample data. You get the same draft a client would,
+              for a person to check and approve. Nothing is sent anywhere and your files aren&apos;t stored.
+            </p>
+            <ReportRunnerTool teamMinutes={live.meta.teamTimeMinutes} />
+          </section>
+        )}
 
         <section className={styles.more} aria-labelledby="more-title">
           <div className="sec-head">

@@ -1,0 +1,16 @@
+# FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.
+date,campaign,cost_inr,clicks,conversions,conv_value_inr
+2026-12-07,Search - Brand,523,123,10.6,6148
+2026-12-07,PMax - All Products,1647,231,6.7,4824
+2026-12-08,Search - Brand,613,127,8.7,5046
+2026-12-08,PMax - All Products,1595,265,9.9,7128
+2026-12-09,Search - Brand,591,145,9.7,5626
+2026-12-09,PMax - All Products,1505,234,7.4,5328
+2026-12-10,Search - Brand,527,130,13.1,7598
+2026-12-10,PMax - All Products,1304,278,8.6,6192
+2026-12-11,Search - Brand,582,158,14.2,8236
+2026-12-11,PMax - All Products,1350,252,7.6,5472
+2026-12-12,Search - Brand,616,130,8.2,4756
+2026-12-12,PMax - All Products,1464,250,9.1,6552
+2026-12-13,Search - Brand,687,138,9.5,5510
+2026-12-13,PMax - All Products,1545,229,8.3,5976

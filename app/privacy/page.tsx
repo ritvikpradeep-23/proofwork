@@ -32,8 +32,10 @@ export default function PrivacyPage() {
       <p>
         Form entries are stored in a Postgres database hosted by Neon, and the site is hosted by Vercel. If email
         notifications are on, a copy is sent to the founders through Resend. If you use the agent matcher, what you type
-        there is sent to Anthropic&apos;s Claude API to find a matching agent; we don&apos;t store it. [CONFIRM REGIONS
-        AND PROCESSORS]
+        there is sent to Anthropic&apos;s Claude API to find a matching agent; we don&apos;t store it. If you try Report
+        Runner, the files you upload are read on our server and dropped once the report is built; they aren&apos;t
+        stored. Only the five summary lines of your report are sent to Anthropic&apos;s Claude API to be reworded.
+        [CONFIRM REGIONS AND PROCESSORS]
       </p>
       <h2>How long we keep it</h2>
       <p>[DATA RETENTION PERIOD]. Ask us at any time and we&apos;ll delete it.</p>

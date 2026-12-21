@@ -1,0 +1,263 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.panel,
+.out {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step {
+  font-weight: 900;
+  font-size: 14px;
+  text-transform: uppercase;
+  color: var(--red-ink);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.samplesLabel {
+  flex-basis: 100%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.drop {
+  display: block;
+  border: 3px dashed var(--ink);
+  background: var(--paper);
+  padding: 18px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.drop:hover {
+  background: var(--yellow);
+}
+
+.drop strong {
+  display: block;
+  font-weight: 900;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.drop span {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.more[open] summary {
+  margin-bottom: 8px;
+}
+
+.go {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.go:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.outTitle {
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+
+.empty {
+  color: var(--grey);
+  font-weight: 500;
+}
+
+.error {
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  padding: 12px 14px;
+  font-weight: 700;
+}
+
+.skeleton {
+  height: 320px;
+  background: repeating-linear-gradient(90deg, var(--track) 0 40%, #f7f3ea 50%, var(--track) 60% 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.race {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.race dt {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.race dd {
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.ok {
+  color: var(--ink);
+}
+
+.warn {
+  color: var(--red-ink);
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reportTitle {
+  font-size: 28px;
+}
+
+.reportTitle:focus {
+  outline: none;
+}
+
+.reportTitle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.summary {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.summary li::marker {
+  font-weight: 900;
+  color: var(--red-ink);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.tableWrap:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.tableWrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+.tableWrap th,
+.tableWrap td {
+  border: 2px solid var(--ink);
+  padding: 6px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tableWrap th {
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.needsHead {
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.needs {
+  padding-left: 20px;
+  font-weight: 600;
+}
+
+.status {
+  font-weight: 900;
+  background: var(--yellow);
+  padding: 6px 10px;
+  align-self: flex-start;
+}
+
+.source {
+  margin: 14px 0 10px;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+@media (max-width: 960px) {
+  .grid {
+    /* minmax(0, …): a plain 1fr track would grow to fit the wide tables instead of letting them scroll. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .panel,
+  .out {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

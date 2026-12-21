@@ -4,16 +4,18 @@ The marketing site and agent catalogue for Proofwork, styled after the Tabloid d
 
 The first build followed the Signature design in `design/` (light and dark, glass panels, the seal). That version is in the git history at commit `7fca259`.
 
-The agents themselves and the customer dashboard are not part of this repo yet. They come next, from `docs/proofwork-v1-plan.md`.
+One agent runs for real so far: Report Runner, which visitors can try on its own page (see [Live agents](#live-agents)). The other 59 are catalogue listings until they're built, and the customer dashboard isn't built yet. Both come next, from `docs/proofwork-v1-plan.md`.
 
 ## What's in it
 
 | Route | What it is |
 | --- | --- |
 | `/` | Home: masthead and ticker, hero with the "Caught on camera" race, Find yours (the agent matcher), Help wanted (the catalogue), the picked bar, Price check, You asked (FAQ), the claim form |
-| `/agents/[id]` | One static page per agent (60), each with its own share image |
+| `/agents/[id]` | One static page per agent (60), each with its own share image. Live agents also get a "Try it now" tool on the page |
 | `/privacy`, `/terms` | Draft placeholders, marked as drafts on the page |
 | `/api/leads` | `POST` only. Validates, rate-limits, saves the lead, emails the founders |
+| `/api/match` | `POST` only. The agent matcher |
+| `/api/agents/report-runner` | `POST` only. Runs Report Runner on uploaded CSV exports and returns the draft report |
 | `/sitemap.xml`, `/robots.txt` | Generated from the agent list |
 | `/dev/ui` | Component sheet for the Tabloid look. Returns 404 in production unless `SHOW_DEV_UI=1` at build time |
 
@@ -66,8 +68,9 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | `NEXT_PUBLIC_SITE_URL` | Yes, once you have a domain | Canonical links, sitemap, share image URLs. On Vercel it falls back to the production `*.vercel.app` URL |
 | `DATABASE_URL` | Yes in production | Neon connection string. Without it in production the form returns an error rather than losing leads silently |
 | `IP_HASH_SALT` | Yes in production | Any long random string. Visitor IPs are stored only as a salted hash for rate limiting |
-| `ANTHROPIC_API_KEY` | Optional | Lets the agent matcher use Claude. Without it the matcher uses word matching. Read at build time too: the matcher's privacy line changes with it, so redeploy after adding it |
+| `ANTHROPIC_API_KEY` | Optional | Lets the agent matcher use Claude, and lets Report Runner have Claude reword its summary. Without it the matcher uses word matching and Report Runner uses its template wording. Read at build time too: the matcher's privacy line changes with it, so redeploy after adding it |
 | `MATCH_DAILY_LIMIT` | Optional | Most Claude matches per 24 hours across all visitors (default 500). Past it, everyone gets word matching |
+| `REPORT_RUNNER_DAILY_LIMIT` | Optional | Most Report Runner runs per 24 hours, across all visitors, that may use Claude (default 300). Past it, reports use the template wording |
 | `RESEND_API_KEY` | Optional | Turns on the founders' email for each new lead |
 | `FOUNDERS_EMAIL` | With Resend | Comma-separated addresses to notify |
 | `RESEND_FROM` | Optional | Sender on a domain you verified in Resend. Empty means Resend's test sender, which can only email the Resend account owner |
@@ -137,6 +140,49 @@ Nothing the visitor types is stored. By our estimate each match costs about 1 to
 
 Without a key, past a limit, or if Claude errors, is slow (over 20 seconds) or declines, the word matcher in `lib/match.ts` answers instead, so the section always works. It folds plurals and synonyms together ("bills" and "invoices", "CVs" and "resumes"), ignores filler words, and weights rare words above common ones. In both modes, agents built for the chosen team type get a boost, and if nothing fits, the visitor is offered a custom agent with their words copied into the lead form.
 
+## Live agents
+
+Agents that actually run live in `lib/live-agents/`, apart from the catalogue data in `data/agents.json`. An agent is live when it's listed in `lib/live-agents/registry.ts`. Its catalogue card then gets a "Live: try it now" link, and its page gets a "Try it now" section.
+
+### Report Runner
+
+Report Runner builds the weekly client ad report from Meta Ads, Google Ads and GA4 daily CSV exports. Try it at `/agents/report-runner#try` with your own exports or the two made-up samples in `public/samples/report-runner/`: a normal week, and a week where Google's conversion tracking broke. It returns a 5-line summary, a metrics table, a campaign table, a "Needs a human" list, and a closing `Status: DRAFT - awaiting approval by <name>` line.
+
+| File | What it does |
+| --- | --- |
+| `report-runner/csv.ts` | Strict CSV reader: limits, quoted values, comment lines, junk numbers, real calendar dates |
+| `report-runner/inputs.ts` | Recognises Meta, Google and GA4 files by their columns, and validates the form with zod |
+| `report-runner/compute.ts` | Every number: totals, ROAS, CPL, week-on-week, tracking breaks, missing GA4 days |
+| `report-runner/narrate.ts` | Optional Claude rewording of the summary, checked line by line |
+| `report-runner/render.ts` | Builds the draft from the computed facts |
+| `claude-llm.ts` | The Claude client (`claude-opus-5-5`, low effort, structured output) |
+| `_template/` | An empty agent and `AGENT_SPEC.md`, to copy when starting the next one |
+| `components/agent/live/ReportRunnerTool.tsx` | The form and report view on the agent page |
+| `app/api/agents/report-runner/route.ts` | The API the page calls |
+
+Guardrails:
+
+- **Numbers come from code only.** Claude may only reword the five summary lines. A reworded line is thrown away if it adds, drops or changes any number, or claims something was sent, paid, filed or booked. The template wording is used instead. Claude sees the five summary lines and nothing else: not the files, not the tables.
+- **Problems are flagged, not guessed.** If spend continues while conversions drop to 0 for 2 or more days, it's flagged as likely broken tracking, and only the days before the break count for CPL. Missing GA4 days are listed, never estimated. Platform revenue is never added to GA4 revenue or called sales.
+- **Nothing is sent or stored.** Every report is a draft for a person to approve. Uploaded files are read in memory and dropped. Error logs record only the error type.
+- **Limits.** Same-origin requests only. 10 runs per IP per 10 minutes (hashed IP, in Postgres like the other routes). At most 8 runs at once per server. Only `.csv`: up to 3 files, 1 MB each, 5,000 rows each, 31 days and 60 campaigns. The whole run is cut off after 25 seconds.
+- **Cost.** By our estimate a reworded report costs a few US cents. `REPORT_RUNNER_DAILY_LIMIT` (default 300 a day) caps how many runs may use Claude.
+
+`npm test` runs its test-kit checklist (`tests/report-runner.test.ts`): both sample cases, bad input, the rewording checks with fake models that echo, invent numbers or fail, and a 5,000-row speed test.
+
+### Adding the next agent
+
+1. Copy `lib/live-agents/_template` to `lib/live-agents/<agent-id>` and fill in `AGENT_SPEC.md` first: the job, inputs, the facts computed in code, what gets flagged, what it must never do.
+2. Put made-up sample data in `public/samples/<agent-id>/`.
+3. Write `tests/<agent-id>.test.ts` from the spec's test cases before the code.
+4. Build parse, compute, narrate, render until the tests pass. Then add the agent to `registry.ts`, add an API route, and add its tool to the agent page.
+
+### Before real customers use it
+
+- Sign-in and a monthly run cap per account, tied to the plan.
+- Error monitoring and an alert on Claude spend.
+- The privacy notice and terms need lines on how uploaded reports are handled (see the placeholders below).
+
 ## How the lead form works
 
 1. The form checks the email and job in the browser first (`lib/lead-rules.ts`).
@@ -159,6 +205,7 @@ All of these were run against a production build (`next build` and `next start`)
 - No horizontal scrolling at 360px on any page.
 - An end-to-end browser script clicked through every interactive part. It covered the race card, filters with URL sync, "Turn over" to all 60, hiring agents and the picked bar (price, persistence, staying stuck to the bottom), and both Price check switches, mouse and keyboard. It also covered the FAQ, form validation, the agent pages and the 404. A second script walks the agent matcher (team pick, typed and suggested answers, no match, hire, details, start over, the handoff to the lead form), and a third checks its Claude path against a stand-in API. The lead form's success and error states were checked against a real Postgres 16.
 - The lead API against a real Postgres 16: valid, invalid, honeypot, bad JSON, wrong content type, cross-origin, `GET`, and the rate limit.
+- Report Runner: 34 unit tests (the upload's 32 plus 2 for date handling). A browser script loads both samples and builds both reports. It checks the numbers, the DRAFT line, the needs-a-human list, focus moving to the result or the error, keyboard access to the file picker, rejection of unknown and non-CSV files, the catalogue's Live link, and no sideways scrolling at 360px. axe reports 0 violations on the finished report. Against a stand-in Claude API, clean rewording is used and invented numbers fall back to the template. Against a real Postgres 16, the per-IP limit returns 429 on the 11th run, and the daily Claude cap switches to the template.
 - With `prefers-reduced-motion`, every animation is off (rolling words, ticker, card lifts, button wobble, the race bars and ring) and the race shows its result at once.
 
 `npm audit` reports nothing for production dependencies. It flags a moderate issue in esbuild through `drizzle-kit`, which only affects the dev tool's local server.
@@ -213,7 +260,7 @@ Optional but worth it: in the Vercel project, go to **Settings → Functions** a
 
 1. Sign in at https://console.anthropic.com, add billing, then **Settings → API keys → Create key**. Copy it.
 2. In **Settings → Limits**, set a monthly spend limit you're comfortable with.
-3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day).
+3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day) and `REPORT_RUNNER_DAILY_LIMIT` (default 300 reworded reports a day).
 4. Redeploy (**Deployments**, three-dot menu on the latest one, **Redeploy**). The matcher's note under its heading should now say answers go to Claude. Try a few odd phrasings, like "parties ke bills tally mein chadhana".
 
 ### 5. Email notifications (optional, Resend)

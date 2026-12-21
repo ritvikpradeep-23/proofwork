@@ -1,0 +1,10 @@
+[FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.]
+
+Client: Vellam Organics (cold-pressed coconut oil, D2C, Kochi)
+Report week: 07 Dec 2026 - 13 Dec 2026 (Mon-Sun). Previous week totals for comparison:
+- Total ad spend (Meta + Google): ₹32,761
+- GA4 revenue: ₹1,87,453
+- GA4 purchases: 292
+- GA4 sessions: 13106
+Client cares about: GA4 revenue vs total ad spend (blended ROAS), and cost per GA4 purchase. Target blended ROAS: 3.0x.
+Report goes to: Ms. Anjali Varghese (founder). Account manager: Rahul Menon.

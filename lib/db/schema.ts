@@ -20,7 +20,8 @@ export const leads = pgTable(
 
 /**
  * Requests per IP, for rate limiting across serverless instances. `bucket` says which
- * endpoint: "lead" (the form) or "match" (the agent matcher, which also has a daily cap).
+ * endpoint: "lead" (the form), "match" (the agent matcher) or "agent" (a live agent run). The
+ * last two also have a daily cap on Claude calls.
  * The IP is stored only as a salted SHA-256 hash, and rows older than a day are deleted.
  */
 export const leadAttempts = pgTable(

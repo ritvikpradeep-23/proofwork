@@ -124,6 +124,32 @@
   color: var(--grey);
 }
 
+.liveStamp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--red-ink);
+  text-decoration: none;
+  /* .stamp turns pointer events off for decorative stamps; this one is a link. */
+  pointer-events: auto;
+}
+
+.liveStamp:hover {
+  text-decoration: underline;
+}
+
+.try {
+  padding: 30px 0 10px;
+}
+
+.tryLead {
+  max-width: 720px;
+  margin: 6px 0 24px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
 .more {
   padding: 20px 0 50px;
 }

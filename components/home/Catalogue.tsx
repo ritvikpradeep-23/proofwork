@@ -16,6 +16,8 @@ export type CatalogueAgent = {
   out: string;
   proof: string;
   hrs: number;
+  /** True when the agent actually runs on the site (lib/live-agents/registry.ts). */
+  live?: boolean;
 };
 
 type NicheLite = { id: string; name: string; short: string };
@@ -176,6 +178,11 @@ export function Catalogue({ agents, niches }: { agents: CatalogueAgent[]; niches
                 </h3>
                 <p className={styles.job}>{a.job}</p>
                 <p className={styles.proof}>Proof: {a.proof}</p>
+                {a.live && (
+                  <Link href={`/agents/${a.id}#try`} prefetch={false} className={styles.live}>
+                    Live: try it now<span className="sr-only">: {a.name}</span>
+                  </Link>
+                )}
                 <div className={styles.foot}>
                   <span className={styles.hrs}>~{a.hrs}h a week back</span>
                   <AddToProofButton id={a.id} name={a.name} />

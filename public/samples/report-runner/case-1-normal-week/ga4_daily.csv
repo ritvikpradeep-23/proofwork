@@ -1,0 +1,9 @@
+# FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.
+date,sessions,users,purchases,revenue_inr
+2026-12-07,2096,1719,31,19840
+2026-12-08,2008,1647,43,27090
+2026-12-09,2000,1640,43,25585
+2026-12-10,2091,1715,44,27544
+2026-12-11,1640,1345,43,28380
+2026-12-12,1628,1335,46,27416
+2026-12-13,2049,1680,33,20988

@@ -1,0 +1,9 @@
+# FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.
+date,campaign,cost_inr,clicks,conversions
+2026-12-07,Search - Interior Designers Kochi,1395,72,6
+2026-12-08,Search - Interior Designers Kochi,1300,93,6
+2026-12-09,Search - Interior Designers Kochi,1334,86,5
+2026-12-10,Search - Interior Designers Kochi,1266,74,6
+2026-12-11,Search - Interior Designers Kochi,1453,70,0
+2026-12-12,Search - Interior Designers Kochi,1472,79,0
+2026-12-13,Search - Interior Designers Kochi,1534,72,0

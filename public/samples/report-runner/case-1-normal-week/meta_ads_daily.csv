@@ -1,0 +1,16 @@
+# FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.
+date,campaign,spend_inr,impressions,clicks,purchases,purchase_value_inr
+2026-12-07,Prospecting - Coconut Oil,2084,80573,913,6,3854
+2026-12-07,Retargeting - Cart,864,22552,542,7,4242
+2026-12-08,Prospecting - Coconut Oil,1903,82469,917,6,3809
+2026-12-08,Retargeting - Cart,911,26553,645,12,7029
+2026-12-09,Prospecting - Coconut Oil,2177,101433,1085,7,4337
+2026-12-09,Retargeting - Cart,976,22738,524,10,6005
+2026-12-10,Prospecting - Coconut Oil,2505,78596,875,10,6604
+2026-12-10,Retargeting - Cart,857,24831,596,13,7588
+2026-12-11,Prospecting - Coconut Oil,2343,100450,1071,11,6938
+2026-12-11,Retargeting - Cart,930,25951,588,9,5621
+2026-12-12,Prospecting - Coconut Oil,2054,87713,938,11,7362
+2026-12-12,Retargeting - Cart,806,23474,533,8,4873
+2026-12-13,Prospecting - Coconut Oil,2171,100016,1200,10,6438
+2026-12-13,Retargeting - Cart,872,25174,602,10,5911

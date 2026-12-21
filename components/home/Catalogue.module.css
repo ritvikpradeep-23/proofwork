@@ -103,3 +103,17 @@
   text-align: center;
   margin-top: 34px;
 }
+
+.live {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-marker), "Comic Sans MS", cursive;
+  font-size: 20px;
+  color: var(--red-ink);
+}
+
+.live:hover {
+  text-decoration: underline;
+}
