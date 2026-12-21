@@ -10,6 +10,8 @@
 .copy {
   flex: 1 1 520px;
   min-width: 0;
+  /* The rolling words size themselves against this column's width. */
+  container-type: inline-size;
 }
 
 .exclusive {
@@ -29,8 +31,16 @@
 }
 
 .word {
-  display: block;
+  display: flex;
+  align-items: center;
   height: 1em;
+}
+
+/* Full headline size, or smaller if the word would be wider than the column. */
+.fit {
+  font-size: min(1em, calc(100cqi / var(--em)));
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .lead {

@@ -111,6 +111,7 @@ These show on the site in [BRACKETS] on purpose.
 | `[GSTIN]` | `app/terms/page.tsx` |
 | `[DATE]` | Both legal pages ("Last updated") |
 | `[DATA RETENTION PERIOD]` | `app/privacy/page.tsx` |
+| `[DATA REGION]` | `components/home/Faq.tsx` ("Where does my data go?", where agents store customer data) |
 | `[CONFIRM REGIONS AND PROCESSORS]` | `app/privacy/page.tsx` (Neon and Vercel regions, Resend) |
 | `[DESCRIBE HOW PROOF FILES ARE HANDLED…]` | `app/privacy/page.tsx` |
 | `[ADD THE RIGHTS AND GRIEVANCE OFFICER DETAILS…]` | `app/privacy/page.tsx` (DPDP Act, 2023) |

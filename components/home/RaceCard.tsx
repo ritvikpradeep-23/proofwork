@@ -7,7 +7,7 @@ import styles from "./RaceCard.module.css";
 /** Sample jobs from the design. Example numbers, labelled as such on the card. */
 const JOBS = [
   { label: "Client report", what: "client report", agent: "Report Runner", team: 240, bot: 9 },
-  { label: "COD calls", what: "COD calls", agent: "COD Confirmer", team: 120, bot: 6 },
+  { label: "COD confirmations", what: "COD confirmations", agent: "COD Confirmer", team: 120, bot: 6 },
   { label: "Approvals", what: "approvals", agent: "Approval Chaser", team: 95, bot: 4 },
 ] as const;
 

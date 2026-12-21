@@ -61,25 +61,9 @@ export function Pricing({ packs }: { packs: Pack[] }) {
       </div>
 
       <div className={styles.cards}>
-        <div className={`tb-clip ${styles.card}`} style={{ "--rot": "-1deg" } as React.CSSProperties}>
-          <h3 className={`tb-x ${styles.plan}`}>One agent</h3>
-          <p className={`tb-x ${styles.price}`}>
-            <Price monthly={PRICE_SINGLE} />
-          </p>
-          <p className={styles.per}>
-            a month · <span className={styles.m}>Billed monthly, cancel any month</span>
-            <span className={styles.y}>Billed yearly, 2 months free</span>
-          </p>
-          <ul className={styles.list}>
-            <li>1 agent · 300 tasks</li>
-            <li>Approvals on WhatsApp or Slack</li>
-            <li>Set up for you</li>
-          </ul>
-        </div>
-
         <div
           className={`tb-clip on-dark ${styles.card} ${styles.featured}`}
-          style={{ "--rot": "1.2deg" } as React.CSSProperties}
+          style={{ "--rot": "-1deg" } as React.CSSProperties}
         >
           <p className={`tb-mk ${styles.badge}`}>
             Save{" "}
@@ -98,6 +82,22 @@ export function Pricing({ packs }: { packs: Pack[] }) {
             <li>Any 5 agents, swap monthly</li>
             <li>1,500 tasks shared</li>
             <li>Weekly time-saved report</li>
+          </ul>
+        </div>
+
+        <div className={`tb-clip ${styles.card}`} style={{ "--rot": "1.2deg" } as React.CSSProperties}>
+          <h3 className={`tb-x ${styles.plan}`}>One agent</h3>
+          <p className={`tb-x ${styles.price}`}>
+            <Price monthly={PRICE_SINGLE} />
+          </p>
+          <p className={styles.per}>
+            a month · <span className={styles.m}>Billed monthly, cancel any month</span>
+            <span className={styles.y}>Billed yearly, 2 months free</span>
+          </p>
+          <ul className={styles.list}>
+            <li>1 agent · 300 tasks</li>
+            <li>Approvals on WhatsApp or Slack</li>
+            <li>Set up for you</li>
           </ul>
         </div>
 

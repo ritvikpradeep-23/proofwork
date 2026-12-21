@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: "Where does my data go?",
-    a: "Agents run on our servers with a hosted AI model. We keep only what the job needs and delete it on request, under NDA if you like.",
+    a: "We take only what the job needs and use it for that job alone. It is stored [DATA REGION]. We ask before using it for anything else, delete it when you ask, and sign an NDA if you like.",
   },
   { q: "Can I cancel?", a: "Any month. Yearly plans are paid upfront with two months free." },
 ];
