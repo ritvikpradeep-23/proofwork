@@ -3,10 +3,12 @@
  * until they appear here. Each agent page checks this list to decide whether to show
  * the "Try it live" tool, and the catalogue marks these agents as live.
  */
+import { approvalChaser } from "./approval-chaser";
 import { reportRunner } from "./report-runner";
 
 export const LIVE_AGENTS = {
   "report-runner": reportRunner,
+  "approval-chaser": approvalChaser,
 } as const;
 
 export type LiveAgentId = keyof typeof LIVE_AGENTS;

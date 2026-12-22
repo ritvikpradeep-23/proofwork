@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { ProofListLink } from "@/components/agent/ProofListLink";
+import { ApprovalChaserTool } from "@/components/agent/live/ApprovalChaserTool";
 import { ReportRunnerTool } from "@/components/agent/live/ReportRunnerTool";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -134,11 +135,24 @@ export default async function AgentPage({ params }: Params) {
                 Try it now
               </h2>
             </div>
-            <p className={styles.tryLead}>
-              Run it on this week&apos;s exports, or on our made-up sample data. You get the same draft a client would,
-              for a person to check and approve. Nothing is sent anywhere and your files aren&apos;t stored.
-            </p>
-            <ReportRunnerTool teamMinutes={live.meta.teamTimeMinutes} />
+            {agent.id === "approval-chaser" ? (
+              <>
+                <p className={styles.tryLead}>
+                  Run it on an approval log, or on our made-up sample agency. You get the morning&apos;s pending list
+                  and draft nudges, for a person to check and approve. Nothing is sent anywhere and your log isn&apos;t
+                  stored.
+                </p>
+                <ApprovalChaserTool teamMinutes={live.meta.teamTimeMinutes} />
+              </>
+            ) : (
+              <>
+                <p className={styles.tryLead}>
+                  Run it on this week&apos;s exports, or on our made-up sample data. You get the same draft a client
+                  would, for a person to check and approve. Nothing is sent anywhere and your files aren&apos;t stored.
+                </p>
+                <ReportRunnerTool teamMinutes={live.meta.teamTimeMinutes} />
+              </>
+            )}
           </section>
         )}
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./ReportRunnerTool.module.css";
+import { ReportView } from "./ReportView";
 
 type Mode = "sales" | "leads";
 type Form = {
@@ -93,96 +94,6 @@ function num(s: string): number | undefined | "bad" {
   if (t === "") return undefined;
   const n = Number(t);
   return Number.isFinite(n) && n >= 0 ? n : "bad";
-}
-
-/** Renders the report's plain-text format (numbered lines, tables, a list) as React. No raw HTML. */
-function ReportView({ text, headingRef }: { text: string; headingRef: React.Ref<HTMLHeadingElement> }) {
-  const blocks: React.ReactNode[] = [];
-  const lines = text.split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]!;
-    if (l.startsWith("|")) {
-      const rows: string[][] = [];
-      while (i < lines.length && lines[i]!.startsWith("|")) {
-        if (!/^\|[-| ]+\|$/.test(lines[i]!))
-          rows.push(
-            lines[i]!.slice(1, -1)
-              .split("|")
-              .map((c) => c.trim()),
-          );
-        i++;
-      }
-      i--;
-      const [head = [], ...body] = rows;
-      const label = head[0] === "Metric" ? "Metrics" : "Campaigns";
-      blocks.push(
-        // Wide tables scroll sideways; tabIndex lets keyboard users scroll them too.
-        <div className={styles.tableWrap} key={i} tabIndex={0} role="region" aria-label={`${label} table`}>
-          <table>
-            <thead>
-              <tr>
-                {head.map((c, j) => (
-                  <th key={j} scope="col">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {body.map((r, k) => (
-                <tr key={k}>
-                  {r.map((c, j) => (
-                    <td key={j}>{c}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>,
-      );
-    } else if (/^\d\. /.test(l)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\d\. /.test(lines[i]!)) items.push(lines[i++]!.replace(/^\d\. /, ""));
-      i--;
-      blocks.push(
-        <ol key={i} className={styles.summary}>
-          {items.map((s, k) => (
-            <li key={k}>{s}</li>
-          ))}
-        </ol>,
-      );
-    } else if (l.startsWith("- ")) {
-      const items: string[] = [];
-      while (i < lines.length && lines[i]!.startsWith("- ")) items.push(lines[i++]!.slice(2));
-      i--;
-      blocks.push(
-        <ul key={i} className={styles.needs}>
-          {items.map((s, k) => (
-            <li key={k}>{s}</li>
-          ))}
-        </ul>,
-      );
-    } else if (l.startsWith("SUMMARY")) {
-      blocks.push(
-        <h3 key={i} ref={headingRef} tabIndex={-1} className={`tb-x ${styles.reportTitle}`}>
-          {l.replace(/^SUMMARY - /, "")}
-        </h3>,
-      );
-    } else if (l.startsWith("Needs a human:")) {
-      blocks.push(
-        <p key={i} className={styles.needsHead}>
-          {l}
-        </p>,
-      );
-    } else if (l.startsWith("Status:")) {
-      blocks.push(
-        <p key={i} className={styles.status}>
-          {l}
-        </p>,
-      );
-    } else if (l.trim()) blocks.push(<p key={i}>{l}</p>);
-  }
-  return <div className={styles.report}>{blocks}</div>;
 }
 
 export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {

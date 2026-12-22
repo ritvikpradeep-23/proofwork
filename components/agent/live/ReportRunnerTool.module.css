@@ -236,6 +236,41 @@
   align-self: flex-start;
 }
 
+.nudge {
+  margin: 0;
+  border: 2px solid var(--ink);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.nudgeLabel {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.nudgeText {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 4px solid var(--yellow);
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 140px;
+}
+
+.copyRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .source {
   margin: 14px 0 10px;
   font-size: 13px;

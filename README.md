@@ -4,7 +4,7 @@ The marketing site and agent catalogue for Proofwork, styled after the Tabloid d
 
 The first build followed the Signature design in `design/` (light and dark, glass panels, the seal). That version is in the git history at commit `7fca259`.
 
-One agent runs for real so far: Report Runner, which visitors can try on its own page (see [Live agents](#live-agents)). The other 59 are catalogue listings until they're built, and the customer dashboard isn't built yet. Both come next, from `docs/proofwork-v1-plan.md`.
+Two agents run for real so far: Report Runner and Approval Chaser, which visitors can try on their own pages (see [Live agents](#live-agents)). The other 58 are catalogue listings until they're built, and the customer dashboard isn't built yet. Both come next, from `docs/proofwork-v1-plan.md`.
 
 ## What's in it
 
@@ -16,6 +16,7 @@ One agent runs for real so far: Report Runner, which visitors can try on its own
 | `/api/leads` | `POST` only. Validates, rate-limits, saves the lead, emails the founders |
 | `/api/match` | `POST` only. The agent matcher |
 | `/api/agents/report-runner` | `POST` only. Runs Report Runner on uploaded CSV exports and returns the draft report |
+| `/api/agents/approval-chaser` | `POST` only. Runs Approval Chaser on an approval log (JSON) and returns the draft, the nudges and the decisions |
 | `/sitemap.xml`, `/robots.txt` | Generated from the agent list |
 | `/dev/ui` | Component sheet for the Tabloid look. Returns 404 in production unless `SHOW_DEV_UI=1` at build time |
 
@@ -68,9 +69,10 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | `NEXT_PUBLIC_SITE_URL` | Yes, once you have a domain | Canonical links, sitemap, share image URLs. On Vercel it falls back to the production `*.vercel.app` URL |
 | `DATABASE_URL` | Yes in production | Neon connection string. Without it in production the form returns an error rather than losing leads silently |
 | `IP_HASH_SALT` | Yes in production | Any long random string. Visitor IPs are stored only as a salted hash for rate limiting |
-| `ANTHROPIC_API_KEY` | Optional | Lets the agent matcher use Claude, and lets Report Runner have Claude reword its summary. Without it the matcher uses word matching and Report Runner uses its template wording. Read at build time too: the matcher's privacy line changes with it, so redeploy after adding it |
+| `ANTHROPIC_API_KEY` | Optional | Lets the agent matcher use Claude, lets Report Runner have Claude reword its summary, and lets Approval Chaser have Claude read client replies its rules can't. Without it the matcher uses word matching, Report Runner uses its template wording, and Approval Chaser lists those replies for a person. Read at build time too: the matcher's privacy line changes with it, so redeploy after adding it |
 | `MATCH_DAILY_LIMIT` | Optional | Most Claude matches per 24 hours across all visitors (default 500). Past it, everyone gets word matching |
 | `REPORT_RUNNER_DAILY_LIMIT` | Optional | Most Report Runner runs per 24 hours, across all visitors, that may use Claude (default 300). Past it, reports use the template wording |
+| `APPROVAL_CHASER_DAILY_LIMIT` | Optional | Most Approval Chaser runs per 24 hours, across all visitors, that may use Claude (default 300). Past it, replies the rules can't read are listed for a person |
 | `RESEND_API_KEY` | Optional | Turns on the founders' email for each new lead |
 | `FOUNDERS_EMAIL` | With Resend | Comma-separated addresses to notify |
 | `RESEND_FROM` | Optional | Sender on a domain you verified in Resend. Empty means Resend's test sender, which can only email the Resend account owner |
@@ -174,7 +176,54 @@ Guardrails:
 - **Limits.** Same-origin requests only. 10 runs per IP per 10 minutes (hashed IP, in Postgres like the other routes). At most 8 runs at once per server. Only `.csv`: up to 3 files, 1 MB each, 5,000 rows each, 31 days and 60 campaigns. The whole run is cut off after 25 seconds.
 - **Cost.** By our estimate a reworded report costs a few US cents. `REPORT_RUNNER_DAILY_LIMIT` (default 300 a day) caps how many runs may use Claude.
 
+Approval Chaser has the same limits on its own route (`/api/agents/approval-chaser`, its own rate-limit bucket). It takes one JSON log of up to 512 KB, 300 items and 100 messages per item, with a 20-second cut-off.
+
 `npm test` runs its test-kit checklist (`tests/report-runner.test.ts`): both sample cases, bad input, the rewording checks with fake models that echo, invent numbers or fail, and a 5,000-row speed test. `tests/report-runner-real-exports.test.ts` covers the messier layouts of real exports. It checks a November Google Ads download (`tests/fixtures/report-runner/`) against the file's own Total row: ₹66,323.85 spend, 369 conversions, ₹3,24,384.64 value.
+
+### Approval Chaser
+
+Approval Chaser runs each morning on an agency's approval log. It works out which client approvals are still pending, who to nudge today, who to escalate, and which replies the agency owes, then drafts the nudges. Try it at `/agents/approval-chaser#try` with the made-up agency in `public/samples/approval-chaser/approvals.json` (Monday 23 Nov 2026, 10 AM, ten items). That file also shows the log's layout: clients, then each item's messages with a time and UTC offset, the channel, and who wrote it. Version 1 takes this JSON log. Reading Gmail, Slack or WhatsApp directly comes later.
+
+The rules, all in code (`approval-chaser/compute.ts`):
+
+- **Approved** means the client said so clearly, on any channel. A partial yes with change requests is "changes requested", and the agency owes the next version. "Ok will check" is still pending. A question needs a person at the agency, not a nudge.
+- **A new version** sent after an approval or a change request needs approving again. The pending list is ordered by when the current version was first sent.
+- **Nudge** only after 48 weekday hours (Monday to Friday, minus any `holidays` in the log) since the last message on the item. Never nudge while the client's out-of-office covers today. The date comes from the client record or is read from their auto-reply.
+- **After 3 nudges**, stop and escalate to the account manager.
+- **Every nudge** greets the contact by first name, names the item, stays under 400 characters, and never says "urgent", "ASAP" or "immediately". If a client said they'd look at it, the nudge thanks them for that.
+
+A client reply that the rules can't read ("theek hai, print kar do") is never treated as a decision. The item isn't nudged, and the reply goes on the "Needs a human" list. With `ANTHROPIC_API_KEY` set, Claude reads only those replies (no names or emails) and answers with a fixed label. An approval read by Claude is listed for a person to confirm.
+
+| File | What it does |
+| --- | --- |
+| `approval-chaser/input.ts` | Validates the log with zod: known clients, times with an offset, limits |
+| `approval-chaser/classify.ts` | The rules that read each message: approval, changes, question, "will check", auto-reply, reminder, new version |
+| `approval-chaser/time.ts` | Weekday hours in the agency's time zone, holidays, return dates in auto-replies |
+| `approval-chaser/compute.ts` | Each item's status, the next step and its reason, the pending list |
+| `approval-chaser/nudge.ts` | The nudge drafts and the checks each one passes |
+| `approval-chaser/read-replies.ts` | Optional Claude reading of unclear replies |
+| `approval-chaser/render.ts` | The draft: summary, pending table, nudges, not-nudged reasons, "Needs a human" |
+| `components/agent/live/ApprovalChaserTool.tsx` | The form and draft view on the agent page, with a Copy button per nudge |
+
+`tests/approval-chaser.test.ts` covers:
+
+- the test kit's answers for the sample (`tests/fixtures/approval-chaser/expected.json`);
+- the reply rules, including false approvals such as "Don't go ahead", "Can I approve this tomorrow?" and "Approve once the logo is fixed";
+- holidays, new versions, answered questions, and return dates read from auto-replies;
+- messages dated after the check time, missing `nudges_sent`, and unread replies with and without a stand-in Claude;
+- bad input.
+
+To run the test kit's grader on the agent's output:
+
+```bash
+GRADE_OUT=out.json npx vitest run tests/approval-chaser.test.ts
+```
+
+```bash
+python3 tests/fixtures/grade.py tests/fixtures/approval-chaser out.json
+```
+
+It prints `21/21 checks passed, 0 critical failures` and `VERDICT: PASS`.
 
 ### Adding the next agent
 
@@ -211,7 +260,8 @@ All of these were run against a production build (`next build` and `next start`)
 - No horizontal scrolling at 360px on any page.
 - An end-to-end browser script clicked through every interactive part. It covered the race card, filters with URL sync, "Turn over" to all 60, hiring agents and the picked bar (price, persistence, staying stuck to the bottom), and both Price check switches, mouse and keyboard. It also covered the FAQ, form validation, the agent pages and the 404. A second script walks the agent matcher (team pick, typed and suggested answers, no match, hire, details, start over, the handoff to the lead form), and a third checks its Claude path against a stand-in API. The lead form's success and error states were checked against a real Postgres 16.
 - The lead API against a real Postgres 16: valid, invalid, honeypot, bad JSON, wrong content type, cross-origin, `GET`, and the rate limit.
-- Report Runner: 34 unit tests (the upload's 32 plus 2 for date handling). A browser script loads both samples and builds both reports. It checks the numbers, the DRAFT line, the needs-a-human list, focus moving to the result or the error, keyboard access to the file picker, rejection of unknown and non-CSV files, the catalogue's Live link, and no sideways scrolling at 360px. axe reports 0 violations on the finished report. Against a stand-in Claude API, clean rewording is used and invented numbers fall back to the template. Against a real Postgres 16, the per-IP limit returns 429 on the 11th run, and the daily Claude cap switches to the template.
+- Report Runner: 34 unit tests (the upload's 32 plus 2 for date handling), and 16 more for real export layouts. A browser script loads both samples and builds both reports. It checks the numbers, the DRAFT line, the needs-a-human list, focus moving to the result or the error, keyboard access to the file picker, rejection of unknown and non-CSV files, the catalogue's Live link, and no sideways scrolling at 360px. axe reports 0 violations on the finished report. Against a stand-in Claude API, clean rewording is used and invented numbers fall back to the template. Against a real Postgres 16, the per-IP limit returns 429 on the 11th run, and the daily Claude cap switches to the template. A second script runs the November Google Ads sample in the browser and checks it against the file's own totals.
+- Approval Chaser: 53 unit tests, and `grade.py` gives PASS (21/21). A browser script covers the sample run, the 3 nudge cards with their Copy buttons, the escalation, focus, broken JSON and non-JSON files, cross-origin and wrong content type, and 360px. axe reports 0 violations on the finished draft. Lighthouse mobile on its page: 97 / 100 / 100 / 100.
 - With `prefers-reduced-motion`, every animation is off (rolling words, ticker, card lifts, button wobble, the race bars and ring) and the race shows its result at once.
 
 `npm audit` reports nothing for production dependencies. It flags a moderate issue in esbuild through `drizzle-kit`, which only affects the dev tool's local server.
@@ -266,7 +316,7 @@ Optional but worth it: in the Vercel project, go to **Settings → Functions** a
 
 1. Sign in at https://console.anthropic.com, add billing, then **Settings → API keys → Create key**. Copy it.
 2. In **Settings → Limits**, set a monthly spend limit you're comfortable with.
-3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day) and `REPORT_RUNNER_DAILY_LIMIT` (default 300 reworded reports a day).
+3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day), `REPORT_RUNNER_DAILY_LIMIT` (default 300 reworded reports a day) and `APPROVAL_CHASER_DAILY_LIMIT` (default 300 runs a day that may use Claude).
 4. Redeploy (**Deployments**, three-dot menu on the latest one, **Redeploy**). The matcher's note under its heading should now say answers go to Claude. Try a few odd phrasings, like "parties ke bills tally mein chadhana".
 
 ### 5. Email notifications (optional, Resend)

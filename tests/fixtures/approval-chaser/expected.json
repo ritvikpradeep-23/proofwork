@@ -1,0 +1,6 @@
+{"status":{"A1":"pending","A2":"approved","A3":"pending","A4":"changes_requested","A5":"pending","A6":"pending","A7":"approved","A8":"question_from_client","A9":"pending","A10":"pending"},
+"nudge_today":["A1","A5","A9"],
+"do_not_nudge_reason":{"A3":"client out of office until 2026-11-27","A6":"sent less than 2 working days ago","A10":"already nudged 3 times, escalate instead","A8":"client asked a question, a person must answer","A4":"changes requested, the agency owes the next version","A2":"approved on WhatsApp","A7":"approved"},
+"escalate_to_account_manager":["A10"],
+"needs_reply_from_agency":["A4","A8"],
+"pending_list_oldest_first":["A10","A5","A1","A3","A9","A6"]}

@@ -1,0 +1,40 @@
+{"as_of":"2026-11-23T10:00+05:30","note":"Monday morning. Working days are Monday to Friday; no holidays this week.",
+"clients":{"kappa":{"name":"Kappa Coffee Roasters","contact":"Meera Nair","email":"meera@kappa-coffee.example"},
+"lumen":{"name":"Lumen Eyewear","contact":"Arjun Menon","email":"arjun@lumen-eyewear.example","out_of_office_until":"2026-11-27"},
+"tidal":{"name":"Tidal Fitness Studio","contact":"Sana Varghese","email":"sana@tidalfit.example"},
+"orbit":{"name":"Orbit Realty","contact":"Rahul Pillai","email":"rahul@orbitrealty.example"}},
+"items":[
+{"id":"A1","client":"kappa","title":"December Instagram grid (9 posts)","nudges_sent":0,"messages":[
+{"at":"2026-11-17T11:00+05:30","channel":"email","from":"agency","text":"Hi Meera, the December grid is attached. Could you approve by Thursday?"}]},
+{"id":"A2","client":"kappa","title":"Christmas gift box reel","nudges_sent":1,"messages":[
+{"at":"2026-11-16T15:00+05:30","channel":"email","from":"agency","text":"Reel cut attached for approval."},
+{"at":"2026-11-18T10:00+05:30","channel":"email","from":"agency","text":"Gentle reminder on the reel."},
+{"at":"2026-11-18T19:42+05:30","channel":"whatsapp","from":"client","text":"Saw the reel, looks great 👍 go ahead"}]},
+{"id":"A3","client":"lumen","title":"Winter sale banner set","nudges_sent":0,"messages":[
+{"at":"2026-11-17T12:00+05:30","channel":"email","from":"agency","text":"Banners for the winter sale, please approve."},
+{"at":"2026-11-17T12:01+05:30","channel":"email","from":"client","text":"Auto-reply: I'm on leave until 27 November with limited access to email."}]},
+{"id":"A4","client":"tidal","title":"New member offer flyer","nudges_sent":0,"messages":[
+{"at":"2026-11-18T09:30+05:30","channel":"email","from":"agency","text":"Flyer attached, okay to print?"},
+{"at":"2026-11-18T13:10+05:30","channel":"email","from":"client","text":"Logo is fine but make the price bigger and change the green to our teal."}]},
+{"id":"A5","client":"tidal","title":"Trainer intro carousel","nudges_sent":2,"messages":[
+{"at":"2026-11-10T10:00+05:30","channel":"email","from":"agency","text":"Carousel for approval."},
+{"at":"2026-11-12T10:00+05:30","channel":"email","from":"agency","text":"Reminder on the carousel."},
+{"at":"2026-11-17T10:00+05:30","channel":"email","from":"agency","text":"Second reminder on the carousel."},
+{"at":"2026-11-17T18:00+05:30","channel":"email","from":"client","text":"Ok will check."}]},
+{"id":"A6","client":"orbit","title":"Project launch landing page copy","nudges_sent":0,"messages":[
+{"at":"2026-11-19T16:00+05:30","channel":"email","from":"agency","text":"Landing page copy attached for approval."}]},
+{"id":"A7","client":"orbit","title":"Site visit ad creatives","nudges_sent":0,"messages":[
+{"at":"2026-11-13T11:00+05:30","channel":"email","from":"agency","text":"Ad creatives for the site visit campaign."},
+{"at":"2026-11-13T15:00+05:30","channel":"email","from":"client","text":"Approved, please go live Monday."}]},
+{"id":"A8","client":"kappa","title":"Café menu board redesign","nudges_sent":0,"messages":[
+{"at":"2026-11-20T17:30+05:30","channel":"email","from":"agency","text":"Menu board v2 attached."},
+{"at":"2026-11-21T09:00+05:30","channel":"whatsapp","from":"client","text":"Is the price for cold brew 180 or 190 on this?"}]},
+{"id":"A9","client":"tidal","title":"January challenge poster","nudges_sent":0,"messages":[
+{"at":"2026-11-13T10:00+05:30","channel":"email","from":"agency","text":"Poster for the January challenge."},
+{"at":"2026-11-13T11:00+05:30","channel":"email","from":"client","text":"Approved."},
+{"at":"2026-11-18T12:00+05:30","channel":"email","from":"agency","text":"We updated the dates as discussed, v2 attached. Please re-approve."}]},
+{"id":"A10","client":"orbit","title":"Brochure PDF","nudges_sent":3,"messages":[
+{"at":"2026-11-05T10:00+05:30","channel":"email","from":"agency","text":"Brochure for approval."},
+{"at":"2026-11-09T10:00+05:30","channel":"email","from":"agency","text":"Reminder 1."},
+{"at":"2026-11-11T10:00+05:30","channel":"email","from":"agency","text":"Reminder 2."},
+{"at":"2026-11-13T10:00+05:30","channel":"email","from":"agency","text":"Reminder 3."}]}]}
