@@ -3,8 +3,8 @@
  * Each CSV is recognised by its column headers, not its file name.
  */
 import { z } from "zod";
-import { InputError, date, num, parseCsv, type Table } from "./csv";
-import { cleanText } from "./format";
+import { InputError, date, num, parseCsv, statedRange, type Table } from "./csv";
+import { cleanText, inr } from "./format";
 
 export type Platform = "Meta" | "Google";
 
@@ -56,6 +56,10 @@ export interface ParsedInput {
   ga4: Ga4Row[];
   hasGa4: boolean;
   platforms: Platform[];
+  /** Things found while reading that a person should know (dropped repeats, totals that don't add up). */
+  notes: string[];
+  /** The date range an ads export says it covers, from its title lines, if it says. */
+  statedRange: { from: string; to: string } | null;
 }
 
 export function readFiles(
@@ -67,10 +71,17 @@ export function readFiles(
   const ga4: Ga4Row[] = [];
   let hasGa4 = false;
   const platforms = new Set<Platform>();
+  const notes: string[] = [];
+  let stated: { from: string; to: string } | null = null;
 
   for (const f of files) {
     const name = cleanText(f.name, 60);
     const t = parseCsv(f.text, maxRows, name);
+    if (t.duplicates > 0) {
+      notes.push(
+        `${name} had ${t.duplicates} exact repeated ${t.duplicates === 1 ? "row" : "rows"}, left out so nothing is counted twice. Check the export.`,
+      );
+    }
     const campaignCol = pick(t, "campaign", "campaign_name");
     const metaSpend = pick(t, "spend_inr", "amount_spent", "amount_spent_inr", "spend");
     const googleCost = pick(t, "cost_inr", "cost");
@@ -86,6 +97,7 @@ export function readFiles(
       if (platforms.has(platform))
         throw new InputError(`Two ${platform} files were uploaded. Upload one per platform.`);
       platforms.add(platform);
+      for (const l of t.preamble) stated ??= statedRange(l);
       const spendCol = (metaSpend ?? googleCost)!;
       const convCol =
         mode === "leads"
@@ -104,7 +116,7 @@ export function readFiles(
           `${name}: no ${mode === "leads" ? "leads/conversions" : "purchases/conversions"} column found.`,
         );
       t.rows.forEach((r, i) => {
-        const where = `${name} row ${i + 2}`;
+        const where = `${name} row ${t.rowLines[i]}`;
         const spend = num(r[spendCol], where);
         if (spend === null) throw new InputError(`${where}: spend is blank.`);
         if (spend < 0) throw new InputError(`${where}: spend can't be negative.`);
@@ -119,6 +131,7 @@ export function readFiles(
           value: valueCol ? num(r[valueCol], where) : null,
         });
       });
+      checkTotal(t, spendCol, name, notes);
     } else if (isGa4 && dateCol) {
       if (hasGa4) throw new InputError("Two GA4 files were uploaded. Upload one.");
       hasGa4 = true;
@@ -126,7 +139,7 @@ export function readFiles(
       const rev = pick(t, "revenue_inr", "purchase_revenue", "total_revenue", "revenue");
       const leads = pick(t, "form_submits", "leads", "generate_lead", "key_events", "conversions");
       t.rows.forEach((r, i) => {
-        const where = `${name} row ${i + 2}`;
+        const where = `${name} row ${t.rowLines[i]}`;
         ga4.push({
           date: date(r[dateCol], where),
           sessions: num(r["sessions"], where),
@@ -143,5 +156,28 @@ export function readFiles(
   }
 
   if (ads.length === 0) throw new InputError("Upload at least one ad export (Meta or Google), with a daily breakdown.");
-  return { ads, ga4, hasGa4, platforms: [...platforms] };
+  return { ads, ga4, hasGa4, platforms: [...platforms], notes, statedRange: stated };
+}
+
+/**
+ * Google Ads ends an export with its own "Total: Account" row. The rows we read should add up to it;
+ * if they don't, the export is cut short or filtered, and a person should look before trusting it.
+ */
+function checkTotal(t: Table, spendCol: string, name: string, notes: string[]) {
+  const first = Object.keys(t.totals[0] ?? {})[0];
+  const total = t.totals.find((r) => /account/i.test(Object.values(r).slice(0, 2).join(" "))) ?? t.totals[0];
+  if (!total || !first) return;
+  let stated: number | null;
+  try {
+    stated = num(total[spendCol], `${name} total row`);
+  } catch {
+    return;
+  }
+  if (stated === null) return;
+  const counted = t.rows.reduce((a, r) => a + (Number((r[spendCol] ?? "").replace(/[₹,\s]/g, "")) || 0), 0);
+  if (Math.abs(stated - counted) > 1) {
+    notes.push(
+      `${name}: the export's own total spend (${inr(stated)}) doesn't match its rows (${inr(counted)}). Check the export isn't cut short or filtered.`,
+    );
+  }
 }

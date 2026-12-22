@@ -43,13 +43,13 @@ export const reportRunner: AgentDefinition<ReportRunnerInput, Facts | null> = {
     name: "Report Runner",
     niche: "agency",
     job: "Builds the weekly client performance report from Meta Ads, Google Ads and GA4 exports.",
-    version: "1.0.0",
+    version: "1.1.0",
     teamTimeMinutes: 240,
     inputs: [
       "Meta Ads daily export (CSV)",
       "Google Ads daily export (CSV)",
       "GA4 daily export (CSV, optional)",
-      "Client name, approver, target, last week's totals",
+      "Client name, approver, target, last period's totals",
     ],
     output: "5-line summary, metrics table, campaign table, 'Needs a human' list, DRAFT status line",
   },
@@ -65,7 +65,10 @@ export const reportRunner: AgentDefinition<ReportRunnerInput, Facts | null> = {
     if (input.files.length > L.maxFiles) return reject([`Upload at most ${L.maxFiles} files.`], started);
     const total = input.files.reduce((a, f) => a + f.text.length, 0);
     if (input.files.some((f) => f.text.length > L.maxFileBytes) || total > L.maxTotalBytes)
-      return reject(["A file is too large. Export one week of daily data per platform."], started);
+      return reject(
+        ["A file is too large. Export one week (or one month at most) of daily data per platform."],
+        started,
+      );
 
     const ctxParsed = ContextSchema.safeParse(input.context);
     if (!ctxParsed.success)

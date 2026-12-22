@@ -45,6 +45,7 @@ const SAMPLES = {
   sales: {
     label: "Normal week (online sales)",
     dir: "case-1-normal-week",
+    files: ["meta_ads_daily.csv", "google_ads_daily.csv", "ga4_daily.csv"],
     form: {
       ...EMPTY,
       clientName: "Vellam Organics",
@@ -59,6 +60,7 @@ const SAMPLES = {
   leads: {
     label: "Broken tracking (leads)",
     dir: "case-2-edge-broken-tracking",
+    files: ["meta_ads_daily.csv", "google_ads_daily.csv", "ga4_daily.csv"],
     form: {
       ...EMPTY,
       clientName: "Kayal Interiors",
@@ -69,8 +71,19 @@ const SAMPLES = {
       eventNote: "New website theme went live",
     },
   },
+  month: {
+    label: "Google Ads month, as downloaded",
+    dir: "case-3-google-ads-month",
+    files: ["google_ads_november.csv"],
+    form: {
+      ...EMPTY,
+      clientName: "Vellam Organics",
+      owner: "Rahul Menon",
+      target: "3",
+      prevSpend: "61000",
+    },
+  },
 };
-const SAMPLE_FILES = ["meta_ads_daily.csv", "google_ads_daily.csv", "ga4_daily.csv"];
 const MAX_FILES = 3;
 const MAX_FILE = 1_000_000;
 
@@ -213,7 +226,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
     const s = SAMPLES[key];
     try {
       const loaded = await Promise.all(
-        SAMPLE_FILES.map(async (name) => {
+        s.files.map(async (name) => {
           const res = await fetch(`/samples/report-runner/${s.dir}/${name}`);
           if (!res.ok) throw new Error(String(res.status));
           return new File([await res.blob()], name, { type: "text/csv" });
@@ -222,7 +235,9 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
       setForm(s.form);
       setFiles(loaded);
       setResult(null);
-      setAnnounce(`Sample loaded: ${s.label}. Three files and the form are filled in.`);
+      setAnnounce(
+        `Sample loaded: ${s.label}. ${s.files.length === 1 ? "One file" : `${s.files.length} files`} and the form are filled in.`,
+      );
     } catch {
       showError("Couldn't load the sample files. Check your connection and try again.");
     }
@@ -240,7 +255,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
       sessions: num(form.prevSessions),
       leads: num(form.prevLeads),
     };
-    if (Object.values(values).includes("bad")) return showError("Targets and last week's totals must be numbers.");
+    if (Object.values(values).includes("bad")) return showError("Targets and last period's totals must be numbers.");
     const v = values as Record<keyof typeof values, number | undefined>;
     const sales = form.mode === "sales";
     const context = {
@@ -309,6 +324,9 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
           <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("leads")}>
             {SAMPLES.leads.label}
           </button>
+          <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("month")}>
+            {SAMPLES.month.label}
+          </button>
         </div>
 
         <label
@@ -329,8 +347,8 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
           />
           <strong>{files.length ? files.map((f) => f.name).join(", ") : "Choose or drop CSV exports"}</strong>
           <span id={id("drop-hint")}>
-            Meta Ads and Google Ads with a daily breakdown, plus GA4 if you have it. One week. Up to 3 files, 1 MB each.
-            Files are read once and thrown away, never stored.
+            Meta Ads and Google Ads with a daily breakdown, plus GA4 if you have it. One week, or up to a month. Up to 3
+            files, 1 MB each. Files are read once and thrown away, never stored.
           </span>
         </label>
 
@@ -390,7 +408,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
         </div>
 
         <details className={styles.more}>
-          <summary>Last week&apos;s totals, for week-on-week (optional)</summary>
+          <summary>Last period&apos;s totals, for the comparison (optional)</summary>
           <div className={styles.row}>
             <div className="field-wrap">
               <label className="field-label" htmlFor={id("ps")}>
@@ -460,7 +478,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
           </div>
         </details>
         <details className={styles.more}>
-          <summary>Anything that changed this week? (optional)</summary>
+          <summary>Anything that changed in this period? (optional)</summary>
           <div className={styles.row}>
             <div className="field-wrap">
               <label className="field-label" htmlFor={id("ed")}>
@@ -485,7 +503,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
         </details>
 
         <button className={`btn btn-red tb-btn ${styles.go}`} type="submit" disabled={busy} aria-busy={busy}>
-          {busy ? "Building the report…" : "Build this week's report"}
+          {busy ? "Building the report…" : "Build the report"}
         </button>
       </form>
 

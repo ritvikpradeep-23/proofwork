@@ -1,5 +1,5 @@
 /** Builds the draft from computed facts. Deterministic: same facts, same report. */
-import type { Facts, PlatformFacts } from "./compute";
+import { compareWord, type Facts, type PlatformFacts } from "./compute";
 import type { ReportContext } from "./inputs";
 import { fmtDate, fmtRange, groupIndian, inr, ratio } from "./format";
 
@@ -23,13 +23,16 @@ export function templateSummary(f: Facts, ctx: ReportContext): string[] {
         `We spent ${inr(f.totalSpend)} across ${f.platforms.map((p) => p.platform).join(" and ")}. No GA4 revenue was provided, so blended ROAS can't be calculated.`,
       );
     }
-    if (f.wow.spendPct !== null || f.wow.revenuePct !== null)
+    if (f.wow.spendPct !== null && f.wow.revenuePct !== null)
       body.push(
-        `Spend was ${pctStr(f.wow.spendPct)} week-on-week while GA4 revenue moved ${pctStr(f.wow.revenuePct)}.`,
+        `Spend was ${pctStr(f.wow.spendPct)} ${compareWord(f).change} while GA4 revenue moved ${pctStr(f.wow.revenuePct)}.`,
       );
+    else if (f.wow.spendPct !== null) body.push(`Spend was ${pctStr(f.wow.spendPct)} ${compareWord(f).change}.`);
+    else if (f.wow.revenuePct !== null)
+      body.push(`GA4 revenue moved ${pctStr(f.wow.revenuePct)} ${compareWord(f).change}.`);
     if (f.costPerPurchase !== null && f.ga4.purchases !== null) {
       const diff = f.wow.purchasesDiff;
-      const d = diff === null ? "" : ` (${diff > 0 ? "+" : ""}${diff} vs last week)`;
+      const d = diff === null ? "" : ` (${diff > 0 ? "+" : ""}${diff} ${compareWord(f).vs})`;
       body.push(`Cost per purchase (GA4) was ${inr(f.costPerPurchase)} on ${groupIndian(f.ga4.purchases)} orders${d}.`);
     }
     if (f.best && f.worst)
@@ -63,7 +66,7 @@ export function templateSummary(f: Facts, ctx: ReportContext): string[] {
         `Across platforms: ${groupIndian(f.totalLeads)} leads for ${inr(f.totalSpend)}, CPL ${inr(f.blendedCpl)}.`,
       );
     if (f.wow.leadsDiff !== null && !brokenNames.length)
-      body.push(`Leads changed by ${f.wow.leadsDiff > 0 ? "+" : ""}${f.wow.leadsDiff} vs last week.`);
+      body.push(`Leads changed by ${f.wow.leadsDiff > 0 ? "+" : ""}${f.wow.leadsDiff} ${compareWord(f).vs}.`);
     if (f.best && f.worst && f.best !== f.worst)
       body.push(
         `${f.best.campaign} had the lowest CPL (${inr(f.best.cpl!)}); ${f.worst.campaign} the highest (${inr(f.worst.cpl!)}).`,
@@ -76,17 +79,19 @@ export function templateSummary(f: Facts, ctx: ReportContext): string[] {
   // Line 5 is always the next step.
   let next: string;
   if (brokenNames.length) next = `Fix tracking before judging ${brokenNames.join(" and ")}'s performance.`;
-  else if (f.ga4.missingDays.length) next = `Fix the missing GA4 days before comparing site totals week-on-week.`;
+  else if (f.ga4.missingDays.length)
+    next = `Fix the missing GA4 days before comparing site totals ${compareWord(f).change}.`;
   else if (f.best && f.worst && f.best !== f.worst)
     next = `Suggested next step (for ${ctx.owner} to decide): test shifting budget from ${f.worst.campaign} toward ${f.best.campaign}.`;
-  else next = `Suggested next step (for ${ctx.owner} to decide): keep the current split and review again next week.`;
+  else
+    next = `Suggested next step (for ${ctx.owner} to decide): keep the current split and review again ${f.days.length === 7 ? "next week" : "next period"}.`;
 
   const filler = [
     f.ga4.sessions !== null
-      ? `GA4 recorded ${groupIndian(f.ga4.sessions)} sessions${f.wow.sessionsPct !== null ? ` (${pctStr(f.wow.sessionsPct)} week-on-week)` : ""}.`
+      ? `GA4 recorded ${groupIndian(f.ga4.sessions)} sessions${f.wow.sessionsPct !== null ? ` (${pctStr(f.wow.sessionsPct)} ${compareWord(f).change})` : ""}.`
       : null,
     f.platformValue !== null
-      ? `Platform-reported revenue (Meta + Google) was ${inr(f.platformValue)}; GA4 is used as the real sales number.`
+      ? `Platform-reported revenue (${f.platforms.map((p) => p.platform).join(" + ")}) was ${inr(f.platformValue)}; ${f.ga4.revenue !== null ? "GA4 is used as the real sales number" : "without GA4 it is not a measure of actual sales"}.`
       : null,
     `Total ad spend for the period: ${inr(f.totalSpend)}.`,
   ].filter((x): x is string => !!x);
@@ -105,6 +110,19 @@ export function needsHuman(f: Facts): string[] {
   if (f.ga4.missingDays.length) out.push(`Find out why GA4 is missing ${ga4Missing(f)}.`);
   if (f.mode === "sales" && !f.ga4.present)
     out.push("No GA4 export was uploaded: sales numbers are platform-reported only.");
+  for (const c of f.noResults)
+    out.push(
+      `${c.campaign} (${c.platform}) spent ${inr(c.spend)} with no ${f.mode === "leads" ? "leads" : "sales"} in the period. Decide whether to pause or fix it.`,
+    );
+  if (f.outside.length) {
+    const rows = f.outside.reduce((a, o) => a + o.rows, 0);
+    const spend = f.outside.reduce((a, o) => a + o.spend, 0);
+    const when = f.outside.map((o) => dShort(o.date)).join(", ");
+    out.push(
+      `${rows} ad ${rows === 1 ? "row" : "rows"} dated ${when} ${rows === 1 ? "falls" : "fall"} outside ${dShort(f.start)} to ${dShort(f.end)} (${inr(spend)} spend) and ${rows === 1 ? "was" : "were"} left out. Check the export's date range.`,
+    );
+  }
+  out.push(...f.notes);
   return out;
 }
 
@@ -123,7 +141,7 @@ export function metricsTable(f: Facts, ctx: ReportContext): string {
     last ?? "-",
     change ?? "-",
   ];
-  const r: string[][] = [["Metric", "This period", "Last week", "Change"]];
+  const r: string[][] = [["Metric", "This period", compareWord(f).column, "Change"]];
   r.push(
     row(
       "Ad spend",

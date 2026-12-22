@@ -146,13 +146,13 @@ Agents that actually run live in `lib/live-agents/`, apart from the catalogue da
 
 ### Report Runner
 
-Report Runner builds the weekly client ad report from Meta Ads, Google Ads and GA4 daily CSV exports. Try it at `/agents/report-runner#try` with your own exports or the two made-up samples in `public/samples/report-runner/`: a normal week, and a week where Google's conversion tracking broke. It returns a 5-line summary, a metrics table, a campaign table, a "Needs a human" list, and a closing `Status: DRAFT - awaiting approval by <name>` line.
+Report Runner builds the client ad report for a week (or up to a month) from Meta Ads, Google Ads and GA4 daily CSV exports. Try it at `/agents/report-runner#try` with your own exports or the three made-up samples in `public/samples/report-runner/`: a normal week, a week where Google's conversion tracking broke, and a month of Google Ads in the layout Google downloads it (title lines on top, "Total:" rows at the bottom). It returns a 5-line summary, a metrics table, a campaign table, a "Needs a human" list, and a closing `Status: DRAFT - awaiting approval by <name>` line.
 
 | File | What it does |
 | --- | --- |
-| `report-runner/csv.ts` | Strict CSV reader: limits, quoted values, comment lines, junk numbers, real calendar dates |
+| `report-runner/csv.ts` | Strict CSV reader: limits, quoted values, comment lines, title lines above the header, "Total:" rows, exact repeated rows, junk numbers, real calendar dates |
 | `report-runner/inputs.ts` | Recognises Meta, Google and GA4 files by their columns, and validates the form with zod |
-| `report-runner/compute.ts` | Every number: totals, ROAS, CPL, week-on-week, tracking breaks, missing GA4 days |
+| `report-runner/compute.ts` | Every number: the period, totals, ROAS, CPL, the comparison with last period, tracking breaks, missing GA4 days, campaigns with spend and no results |
 | `report-runner/narrate.ts` | Optional Claude rewording of the summary, checked line by line |
 | `report-runner/render.ts` | Builds the draft from the computed facts |
 | `claude-llm.ts` | The Claude client (`claude-opus-5-5`, low effort, structured output) |
@@ -163,12 +163,18 @@ Report Runner builds the weekly client ad report from Meta Ads, Google Ads and G
 Guardrails:
 
 - **Numbers come from code only.** Claude may only reword the five summary lines. A reworded line is thrown away if it adds, drops or changes any number, or claims something was sent, paid, filed or booked. The template wording is used instead. Claude sees the five summary lines and nothing else: not the files, not the tables.
-- **Problems are flagged, not guessed.** If spend continues while conversions drop to 0 for 2 or more days, it's flagged as likely broken tracking, and only the days before the break count for CPL. Missing GA4 days are listed, never estimated. Platform revenue is never added to GA4 revenue or called sales.
+- **Problems are flagged, not guessed.** If spend continues while conversions drop to 0 for 2 or more days, it's flagged as likely broken tracking, and only the days before the break count for CPL. Missing GA4 days are listed, never estimated. Platform revenue is never added to GA4 revenue or called sales. These also go on the "Needs a human" list:
+  - exact repeated rows, which are counted once;
+  - ad rows outside the period, such as a stray 1 Dec row in a November export, which are left out;
+  - a Google Ads export whose rows don't add up to its own "Total: Account" row;
+  - campaigns that spent money with no sales or leads.
+
+  GA4 exports with several rows a day (split by source / medium, say) are added up per day.
 - **Nothing is sent or stored.** Every report is a draft for a person to approve. Uploaded files are read in memory and dropped. Error logs record only the error type.
 - **Limits.** Same-origin requests only. 10 runs per IP per 10 minutes (hashed IP, in Postgres like the other routes). At most 8 runs at once per server. Only `.csv`: up to 3 files, 1 MB each, 5,000 rows each, 31 days and 60 campaigns. The whole run is cut off after 25 seconds.
 - **Cost.** By our estimate a reworded report costs a few US cents. `REPORT_RUNNER_DAILY_LIMIT` (default 300 a day) caps how many runs may use Claude.
 
-`npm test` runs its test-kit checklist (`tests/report-runner.test.ts`): both sample cases, bad input, the rewording checks with fake models that echo, invent numbers or fail, and a 5,000-row speed test.
+`npm test` runs its test-kit checklist (`tests/report-runner.test.ts`): both sample cases, bad input, the rewording checks with fake models that echo, invent numbers or fail, and a 5,000-row speed test. `tests/report-runner-real-exports.test.ts` covers the messier layouts of real exports. It checks a November Google Ads download (`tests/fixtures/report-runner/`) against the file's own Total row: ₹66,323.85 spend, 369 conversions, ₹3,24,384.64 value.
 
 ### Adding the next agent
 

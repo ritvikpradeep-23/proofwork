@@ -9,6 +9,14 @@ export class InputError extends Error {}
 export interface Table {
   headers: string[];
   rows: Record<string, string>[];
+  /** The file's line number for each row, for error messages. */
+  rowLines: number[];
+  /** "Total: …" rows the export added under the data. Not counted, only used to cross-check. */
+  totals: Record<string, string>[];
+  /** Exact copies of an earlier row that were dropped. */
+  duplicates: number;
+  /** Lines above the header (Google Ads: report title, date range). */
+  preamble: string[];
 }
 
 function splitLine(line: string): string[] {
@@ -43,25 +51,74 @@ export function normHeader(h: string): string {
     .replace(/^_|_$/g, "");
 }
 
+/** Column names that mark the header line of an export we know. */
+const HEADER_HINTS = new Set(["date", "day", "reporting_starts", "campaign", "campaign_name", "sessions"]);
+/** Google Ads puts a report title and a date-range line above the header. Look this far down for it. */
+const MAX_PREAMBLE = 10;
+const TOTAL = /^total\b/i;
+
 export function parseCsv(text: string, maxRows: number, fileName: string): Table {
   const lines = text
     .replace(/^\uFEFF/, "")
     .split(/\r?\n/)
-    .filter((l) => l.trim() !== "" && !l.trimStart().startsWith("#"));
+    .map((l, i) => ({ l, n: i + 1 }))
+    .filter(({ l }) => l.trim() !== "" && !l.trimStart().startsWith("#"));
   if (lines.length === 0) throw new InputError(`${fileName} is empty.`);
-  if (lines.length - 1 > maxRows)
-    throw new InputError(`${fileName} has ${lines.length - 1} rows. The limit is ${maxRows}.`);
-  const headers = splitLine(lines[0]!).map(normHeader);
+
+  // The header is the first line naming a column we know, so title lines above it are skipped.
+  let start = lines.slice(0, MAX_PREAMBLE + 1).findIndex(({ l }) => {
+    const cells = splitLine(l).map(normHeader);
+    return cells.length >= 2 && cells.some((c) => HEADER_HINTS.has(c));
+  });
+  if (start < 0) start = 0;
+  const body = lines.slice(start + 1);
+  if (body.length > maxRows) throw new InputError(`${fileName} has ${body.length} rows. The limit is ${maxRows}.`);
+  const headers = splitLine(lines[start]!.l).map(normHeader);
   if (headers.length < 2) throw new InputError(`${fileName} doesn't look like a CSV with column headers.`);
-  const rows = lines.slice(1).map((l, i) => {
+
+  const rows: Record<string, string>[] = [];
+  const rowLines: number[] = [];
+  const totals: Record<string, string>[] = [];
+  const seen = new Set<string>();
+  let duplicates = 0;
+  for (const { l, n } of body) {
     const cells = splitLine(l);
-    if (cells.length > headers.length + 1)
-      throw new InputError(`${fileName} row ${i + 2} has more values than columns.`);
+    if (cells.length > headers.length + 1) throw new InputError(`${fileName} row ${n} has more values than columns.`);
     const r: Record<string, string> = {};
     headers.forEach((h, j) => (r[h] = cells[j] ?? ""));
-    return r;
-  });
-  return { headers, rows };
+    // Google Ads adds "Total: Account", "Total: Search" … rows under the data. Never count them.
+    if (TOTAL.test(cells[0] ?? "") || TOTAL.test(cells[1] ?? "")) {
+      totals.push(r);
+      continue;
+    }
+    const key = cells.join("\u0000");
+    if (seen.has(key)) {
+      duplicates++;
+      continue;
+    }
+    seen.add(key);
+    rows.push(r);
+    rowLines.push(n);
+  }
+  const preamble = lines.slice(0, start).map(({ l }) => l.replace(/^"|"$/g, "").trim());
+  return { headers, rows, rowLines, totals, duplicates, preamble };
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** Reads a stated range such as "November 1, 2026 - November 30, 2026". Returns ISO dates or null. */
+export function statedRange(line: string): { from: string; to: string } | null {
+  const m = /([A-Za-z]{3,9})\.? (\d{1,2}), (\d{4})\s*[-–]\s*([A-Za-z]{3,9})\.? (\d{1,2}), (\d{4})/.exec(line);
+  if (!m) return null;
+  const iso = (mon: string, d: string, y: string) => {
+    const i = MONTHS.indexOf(mon.slice(0, 3).toLowerCase());
+    if (i < 0) return null;
+    const s = `${y}-${String(i + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
+    return realDay(s) ? s : null;
+  };
+  const from = iso(m[1]!, m[2]!, m[3]!);
+  const to = iso(m[4]!, m[5]!, m[6]!);
+  return from && to && from <= to ? { from, to } : null;
 }
 
 /** Parse a number from an export cell. Blank -> null. Junk -> error. */
@@ -76,18 +133,24 @@ export function num(v: string | undefined, where: string): number | null {
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const COMPACT = /^(\d{4})(\d{2})(\d{2})$/; // GA4 exports dates as 20261207
 const DMY = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/;
 
 /** True for a date that exists. `new Date` rolls 2026-02-31 over to 3 March, so compare the round trip. */
-function realDay(iso: string): boolean {
+export function realDay(iso: string): boolean {
   const d = new Date(iso + "T00:00:00Z");
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;
 }
 
-/** Accepts 2026-12-07 or 07/12/2026 (Indian day-first). Returns ISO. */
+/** Accepts 2026-12-07, 20261207 (GA4) or 07/12/2026 (Indian day-first). Returns ISO. */
 export function date(v: string | undefined, where: string): string {
   const s = (v ?? "").trim();
   if (ISO.test(s) && realDay(s)) return s;
+  const c = COMPACT.exec(s);
+  if (c) {
+    const iso = `${c[1]}-${c[2]}-${c[3]}`;
+    if (realDay(iso)) return iso;
+  }
   const m = DMY.exec(s);
   if (m) {
     const iso = `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;

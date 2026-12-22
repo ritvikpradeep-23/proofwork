@@ -68,6 +68,19 @@ export interface Facts {
   best: CampaignFacts | null;
   worst: CampaignFacts | null;
   breaks: TrackingBreak[];
+  /** Campaigns that spent money and got no sales (or leads) in the period. */
+  noResults: CampaignFacts[];
+  /** Ad rows dated outside the main period. Left out of every number, and listed for a person. */
+  outside: { date: string; rows: number; spend: number }[];
+  /** Notes from reading the files (dropped repeats, totals that don't match). */
+  notes: string[];
+}
+
+/** "week-on-week" only when the export is one week; otherwise the comparison is with the last period. */
+export function compareWord(f: Pick<Facts, "days">): { vs: string; change: string; column: string } {
+  return f.days.length === 7
+    ? { vs: "vs last week", change: "week-on-week", column: "Last week" }
+    : { vs: "vs last period", change: "vs last period", column: "Last period" };
 }
 
 const sum = (xs: (number | null)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0);
@@ -109,10 +122,48 @@ function findBreak(rows: AdRow[], days: string[]): string | null {
   return avg >= 2 ? series[i]!.d : null;
 }
 
-export function compute(input: ParsedInput, ctx: ReportContext): Facts {
-  const dates = [...new Set(input.ads.map((r) => r.date))].sort();
-  const start = dates[0]!;
-  const end = dates[dates.length - 1]!;
+/**
+ * The days the report is about. If the export states its range, that wins. Otherwise a day at either
+ * end is set aside when it is far thinner than a normal day and sits in another month or after a gap,
+ * like a stray 1 Dec row in a November file. Set-aside rows are listed for a person, never counted.
+ */
+export function mainPeriod(ads: AdRow[], stated: { from: string; to: string } | null): { from: string; to: string } {
+  const perDay = new Map<string, number>();
+  for (const r of ads) perDay.set(r.date, (perDay.get(r.date) ?? 0) + 1);
+  let dates = [...perDay.keys()].sort();
+  if (stated) {
+    const inside = dates.filter((d) => d >= stated.from && d <= stated.to);
+    if (inside.length) return { from: inside[0]!, to: inside[inside.length - 1]! };
+  }
+  if (dates.length < 4) return { from: dates[0]!, to: dates[dates.length - 1]! };
+  const counts = [...perDay.values()].sort((a, b) => a - b);
+  const median = counts[Math.floor(counts.length / 2)]!;
+  const monthRows = new Map<string, number>();
+  for (const [d, n] of perDay) monthRows.set(d.slice(0, 7), (monthRows.get(d.slice(0, 7)) ?? 0) + n);
+  const mainMonth = [...monthRows.entries()].sort((a, b) => b[1] - a[1])[0]![0];
+  const gapDays = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86400000;
+  const stray = (d: string, neighbour: string) =>
+    perDay.get(d)! * 3 <= median && (d.slice(0, 7) !== mainMonth || Math.abs(gapDays(d, neighbour)) > 1);
+  // At most a few days from each end, so a sparse export is never trimmed to nothing.
+  for (let i = 0; i < 3 && dates.length > 3 && stray(dates[0]!, dates[1]!); i++) dates = dates.slice(1);
+  for (let i = 0; i < 3 && dates.length > 3 && stray(dates.at(-1)!, dates.at(-2)!); i++) dates = dates.slice(0, -1);
+  return { from: dates[0]!, to: dates[dates.length - 1]! };
+}
+
+export function compute(parsed: ParsedInput, ctx: ReportContext): Facts {
+  const period = mainPeriod(parsed.ads, parsed.statedRange);
+  const outsideRows = parsed.ads.filter((r) => r.date < period.from || r.date > period.to);
+  const outsideByDay = new Map<string, { date: string; rows: number; spend: number }>();
+  for (const r of outsideRows) {
+    const o = outsideByDay.get(r.date) ?? { date: r.date, rows: 0, spend: 0 };
+    o.rows++;
+    o.spend += r.spend;
+    outsideByDay.set(r.date, o);
+  }
+  const outside = [...outsideByDay.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const input: ParsedInput = { ...parsed, ads: parsed.ads.filter((r) => r.date >= period.from && r.date <= period.to) };
+  const start = period.from;
+  const end = period.to;
   const days = daysBetween(start, end);
   if (days.length > 31)
     throw new InputError("The ad exports cover more than 31 days. Export one week (or one month at most).");
@@ -179,8 +230,25 @@ export function compute(input: ParsedInput, ctx: ReportContext): Facts {
   const platformValue = platforms.some((p) => p.value !== null) ? sum(platforms.map((p) => p.value)) : null;
 
   // GA4: only days with real values count. Blank days are reported, never filled in.
+  // An export split by source / medium (or anything else) has several rows a day: add them up.
+  const add = (a: number | null, b: number | null) => (a === null && b === null ? null : (a ?? 0) + (b ?? 0));
   const ga4Days = new Map<string, Ga4Row>();
-  for (const r of input.ga4) if (days.includes(r.date)) ga4Days.set(r.date, r);
+  for (const r of input.ga4) {
+    if (!days.includes(r.date)) continue;
+    const prev = ga4Days.get(r.date);
+    ga4Days.set(
+      r.date,
+      prev
+        ? {
+            date: r.date,
+            sessions: add(prev.sessions, r.sessions),
+            purchases: add(prev.purchases, r.purchases),
+            revenue: add(prev.revenue, r.revenue),
+            leads: add(prev.leads, r.leads),
+          }
+        : r,
+    );
+  }
   const hasValues = (r: Ga4Row | undefined) =>
     !!r && [r.sessions, r.purchases, r.revenue, r.leads].some((v) => v !== null);
   const missingDays = input.hasGa4 ? days.filter((d) => !hasValues(ga4Days.get(d))) : [];
@@ -254,5 +322,16 @@ export function compute(input: ParsedInput, ctx: ReportContext): Facts {
     best,
     worst,
     breaks,
+    // A campaign whose tracking broke is already on the list as a break; don't name it twice.
+    noResults: campaigns.filter(
+      (c) =>
+        c.spend > 0 &&
+        c.conversions === 0 &&
+        !c.trackingBreakFrom &&
+        // A blank conversions column means "not tracked", not "no sales".
+        input.ads.some((r) => r.platform === c.platform && r.campaign === c.campaign && r.conversions !== null),
+    ),
+    outside,
+    notes: parsed.notes,
   };
 }
