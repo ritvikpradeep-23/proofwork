@@ -1,6 +1,7 @@
 /**
- * POST /api/agents/approval-chaser
- * application/json: { log: string (the approval log, as JSON text), context: { owner } }
+ * POST /api/agents/approval-chaser, application/json, one of:
+ *   { tracker: string (CSV text), threads?: string (chat text), today: "YYYY-MM-DD", settings: {...} }
+ *   { log: string (the approval log, as JSON text), context: { owner } }
  *
  * Guardrails, in order:
  *   1. Same-origin only.
@@ -8,10 +9,11 @@
  *   3. Body size checked before it's read.
  *   4. The agent validates everything again and never trusts the form.
  *   5. A hard time limit on the whole run. The log is never stored or logged.
- * Claude reads replies the rules couldn't, only when ANTHROPIC_API_KEY is set and the daily cap isn't reached.
+ * Claude rewords tracker nudges (checked before use) or reads log replies the rules couldn't,
+ * only when ANTHROPIC_API_KEY is set and the daily cap isn't reached.
  */
 import { getDb } from "@/lib/db/client";
-import { APPROVAL_CHASER_LIMITS as L, approvalChaser } from "@/lib/live-agents/approval-chaser";
+import { approvalChaser, TRACKER_LIMITS } from "@/lib/live-agents/approval-chaser";
 import { claudeFromEnv } from "@/lib/live-agents/claude-llm";
 import type { LlmClient } from "@/lib/live-agents/types";
 import { attemptsToday, clientIp, isRateLimited, type Limit } from "@/lib/rate-limit";
@@ -60,7 +62,9 @@ export async function POST(req: Request) {
 
   // 3. Body size before parsing
   const len = Number(req.headers.get("content-length") || "0");
-  if (!len || len > L.maxTotalBytes * 2 + 10_000) return fail(413, "The approval log is empty or larger than 512 KB.");
+  // JSON escaping can grow text; allow for it on top of the agent's own limits, which it checks again.
+  if (!len || len > TRACKER_LIMITS.maxTotalBytes * 1.5 + 10_000)
+    return fail(413, "The upload is empty or too large (500 KB a file at most).");
   if (!(req.headers.get("content-type") || "").includes("application/json")) return fail(415, "Send JSON.");
 
   if (running >= MAX_RUNNING) return fail(503, "Busy right now. Try again in a few seconds.");
@@ -74,28 +78,67 @@ export async function POST(req: Request) {
     } catch {
       return fail(400, "The request couldn't be read.");
     }
-    const b = (body ?? {}) as { log?: unknown; context?: unknown };
-    if (typeof b.log !== "string") return fail(400, "Add the approval log first.");
-    if (b.log.includes("\u0000")) return fail(400, "The approval log isn't text.");
+    const b = (body ?? {}) as {
+      log?: unknown;
+      context?: unknown;
+      tracker?: unknown;
+      threads?: unknown;
+      today?: unknown;
+      settings?: unknown;
+    };
+    const texts = [b.log, b.tracker, b.threads].filter((t): t is string => typeof t === "string");
+    if (!texts.length) return fail(400, "Add the approvals tracker (CSV) or the approval log (JSON) first.");
+    if (texts.some((t) => t.includes("\u0000"))) return fail(400, "That file isn't text.");
+    if (b.threads !== undefined && typeof b.threads !== "string") return fail(400, "The chats must be text.");
 
     // 4 + 5. Run, with a hard time limit
+    const run =
+      typeof b.tracker === "string"
+        ? approvalChaser.run(
+            {
+              tracker: b.tracker,
+              threads: typeof b.threads === "string" && b.threads.trim() ? b.threads : undefined,
+              today: typeof b.today === "string" ? b.today : "",
+              settings: b.settings,
+            },
+            { llm, signal: ctl.signal },
+          )
+        : approvalChaser.run(
+            { log: typeof b.log === "string" ? b.log : "", context: b.context },
+            { llm, signal: ctl.signal },
+          );
     const result = await Promise.race([
-      approvalChaser.run({ log: b.log, context: b.context }, { llm, signal: ctl.signal }),
+      run,
       new Promise<never>((_, reject) =>
         ctl.signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true }),
       ),
     ]);
 
-    if (result.status === "rejected")
+    if (result.status === "rejected" || !result.facts)
       return fail(422, result.inputErrors.join(" "), { inputErrors: result.inputErrors });
+    const f = result.facts;
     return Response.json(
       {
         ok: true,
         status: result.status,
         report: result.report,
         needsHuman: result.needsHuman,
-        nudges: result.facts!.nudgeDrafts,
-        output: result.facts!.output,
+        nudges: f.format === "tracker" ? f.nudges : f.nudgeDrafts,
+        // The decisions as JSON, for a tracker or a tool to read.
+        output:
+          f.format === "tracker"
+            ? f.decisions.map((d) => ({
+                id: d.item.id,
+                client: d.item.client,
+                action: d.action,
+                nudge_level: d.level || null,
+                days_pending: d.daysPending,
+                reason: d.reason,
+                resume_on: d.resumeOn,
+                do_not_contact: d.doNotContact,
+                deadline: d.deadline,
+              }))
+            : f.output,
         meta: result.meta,
       },
       { headers: { "Cache-Control": "no-store" } },
@@ -103,7 +146,7 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof Error && e.message === "timeout") return fail(504, "That took too long. Try again.");
     console.error("[approval-chaser] failed:", e instanceof Error ? e.name : "unknown");
-    return fail(500, "Something went wrong on our side. Your log was not saved.");
+    return fail(500, "Something went wrong on our side. Nothing you sent was saved.");
   } finally {
     clearTimeout(timer);
     running--;

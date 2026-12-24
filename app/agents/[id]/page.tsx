@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { ProofListLink } from "@/components/agent/ProofListLink";
 import { ApprovalChaserTool } from "@/components/agent/live/ApprovalChaserTool";
+import { BriefBuilderTool } from "@/components/agent/live/BriefBuilderTool";
 import { ReportRunnerTool } from "@/components/agent/live/ReportRunnerTool";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { AGENTS, agentsInNiche, getAgent, getNiche } from "@/lib/agents";
 import { inr } from "@/lib/format";
-import { isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
+import { canRun, isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
 import { PRICE_SINGLE } from "@/lib/pricing";
 import styles from "./agent.module.css";
 
@@ -47,6 +48,7 @@ export default async function AgentPage({ params }: Params) {
   const niche = getNiche(agent.niche);
   const others = agentsInNiche(agent.niche).filter((a) => a.id !== agent.id);
   const live = isLiveAgent(agent.id) ? LIVE_AGENTS[agent.id] : null;
+  const runnable = canRun(agent.id);
 
   return (
     <div className="page">
@@ -69,7 +71,7 @@ export default async function AgentPage({ params }: Params) {
         <article className={styles.hero}>
           <div className={styles.copy}>
             <p className={`tb-mk ${styles.wanted}`}>Wanted by {niche.short}!</p>
-            {live && (
+            {runnable && (
               <p>
                 <a href="#try" className={`stamp ${styles.liveStamp}`}>
                   Live: try it free below
@@ -135,14 +137,32 @@ export default async function AgentPage({ params }: Params) {
                 Try it now
               </h2>
             </div>
-            {agent.id === "approval-chaser" ? (
+            {agent.id === "brief-builder" ? (
               <>
                 <p className={styles.tryLead}>
-                  Run it on an approval log, or on our made-up sample agency. You get the morning&apos;s pending list
-                  and draft nudges, for a person to check and approve. Nothing is sent anywhere and your log isn&apos;t
-                  stored.
+                  Paste a kickoff call transcript or notes, or use one of our made-up calls. You get a one-page brief in
+                  your template, with the quote behind every line, for a person to check and approve. Nothing is sent
+                  anywhere and your notes aren&apos;t stored.
                 </p>
-                <ApprovalChaserTool teamMinutes={live.meta.teamTimeMinutes} />
+                <BriefBuilderTool
+                  teamMinutes={live.meta.teamTimeMinutes}
+                  fields={live.settings?.fields ?? []}
+                  defaults={live.settings?.defaults ?? {}}
+                  ready={runnable}
+                />
+              </>
+            ) : agent.id === "approval-chaser" ? (
+              <>
+                <p className={styles.tryLead}>
+                  Run it on your approvals tracker, or on our made-up sample agency. You get today&apos;s decisions
+                  (nudge, wait or escalate) and draft nudges, following your own rules, for a person to check and
+                  approve. Nothing is sent anywhere and your files aren&apos;t stored.
+                </p>
+                <ApprovalChaserTool
+                  teamMinutes={live.meta.teamTimeMinutes}
+                  fields={live.settings?.fields ?? []}
+                  defaults={live.settings?.defaults ?? {}}
+                />
               </>
             ) : (
               <>

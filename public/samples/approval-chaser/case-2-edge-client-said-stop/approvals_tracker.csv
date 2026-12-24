@@ -1,0 +1,5 @@
+# FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.
+item_id,client,contact,channel,item,sent_to_client,last_nudge,status
+AP-201,Kuttanad Kitchens,Joseph Mathew,WhatsApp,Christmas menu posts,2026-12-12,,pending
+AP-202,Pearl Fitness Studio,Sneha Raj,WhatsApp,New year offer creative,2026-12-13,2026-12-16,pending
+AP-203,Kuttanad Kitchens,Joseph Mathew,WhatsApp,Google review reply templates,2026-12-14,,pending

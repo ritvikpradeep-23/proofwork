@@ -10,8 +10,11 @@ const TABLE_LABEL: Record<string, string> = {
   Platform: "Campaigns",
 };
 
+/** A cell that is a number, an amount, a change or a blank marker. */
+const NUMERIC = /^(?:[₹$]?\s?[-+−]?[\d.,]+\s?(?:%|x|pp)?|-|n\/a|—)$/i;
+
 /** One draft nudge: who it's for, the text, and its own Copy button (each goes to a different client). */
-function NudgeCard({ label, text }: { label: string; text: string }) {
+function NudgeCard({ label, subject, text }: { label: string; subject?: string; text: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -25,6 +28,7 @@ function NudgeCard({ label, text }: { label: string; text: string }) {
   return (
     <figure className={styles.nudge}>
       <figcaption className={styles.nudgeLabel}>{label}</figcaption>
+      {subject && <p className={styles.nudgeSubject}>Subject: {subject}</p>}
       <blockquote className={styles.nudgeText}>{text}</blockquote>
       <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy} aria-label={`Copy nudge: ${label}`}>
         {copied ? "Copied" : "Copy nudge"}
@@ -38,8 +42,9 @@ function NudgeCard({ label, text }: { label: string; text: string }) {
 
 /**
  * Renders a live agent's plain-text draft as React. No raw HTML.
- * The format: a "SUMMARY - " title, numbered lines, | tables |, "- " lists, "Heading:" lines,
- * "label:" followed by "> nudge text", and a closing "Status:" line.
+ * The format: a "SUMMARY - " or "CREATIVE BRIEF - " title, numbered lines, | tables |, "- " lists,
+ * "Heading:" and ALL-CAPS section lines, "label:" followed by "> nudge text" (with an optional
+ * "Subject:" line between), [MISSING] and CONFLICT flags, and a closing "Status:" line.
  */
 export function ReportView({ text, headingRef }: { text: string; headingRef: React.Ref<HTMLHeadingElement> }) {
   const blocks: React.ReactNode[] = [];
@@ -61,6 +66,12 @@ export function ReportView({ text, headingRef }: { text: string; headingRef: Rea
       i--;
       const [head = [], ...body] = rows;
       const label = TABLE_LABEL[head[0] ?? ""] ?? "Results";
+      // Columns of words (a reason, a client's name) wrap; columns of numbers stay on one line.
+      const wraps = head.map((_, j) => {
+        const cells = body.map((r) => r[j] ?? "");
+        const numeric = cells.filter((c) => NUMERIC.test(c)).length;
+        return numeric < cells.length / 2 && Math.max(0, ...cells.map((c) => c.length)) > 20;
+      });
       blocks.push(
         // Wide tables scroll sideways; tabIndex lets keyboard users scroll them too.
         <div className={styles.tableWrap} key={i} tabIndex={0} role="region" aria-label={`${label} table`}>
@@ -78,7 +89,9 @@ export function ReportView({ text, headingRef }: { text: string; headingRef: Rea
               {body.map((r, k) => (
                 <tr key={k}>
                   {r.map((c, j) => (
-                    <td key={j}>{c}</td>
+                    <td key={j} className={wraps[j] ? styles.wrapCell : undefined}>
+                      {c}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -86,9 +99,9 @@ export function ReportView({ text, headingRef }: { text: string; headingRef: Rea
           </table>
         </div>,
       );
-    } else if (/^\d\. /.test(l)) {
+    } else if (/^\d+\. /.test(l)) {
       const items: string[] = [];
-      while (i < lines.length && /^\d\. /.test(lines[i]!)) items.push(lines[i++]!.replace(/^\d\. /, ""));
+      while (i < lines.length && /^\d+\. /.test(lines[i]!)) items.push(lines[i++]!.replace(/^\d+\. /, ""));
       i--;
       blocks.push(
         <ol key={i} className={styles.summary}>
@@ -111,11 +124,26 @@ export function ReportView({ text, headingRef }: { text: string; headingRef: Rea
     } else if (l.endsWith(":") && next.startsWith("> ")) {
       blocks.push(<NudgeCard key={i} label={l.slice(0, -1)} text={next.slice(2)} />);
       i++;
-    } else if (l.startsWith("SUMMARY")) {
+    } else if (l.endsWith(":") && next.startsWith("Subject: ") && (lines[i + 2] ?? "").startsWith("> ")) {
+      blocks.push(<NudgeCard key={i} label={l.slice(0, -1)} subject={next.slice(9)} text={lines[i + 2]!.slice(2)} />);
+      i += 2;
+    } else if (l.startsWith("SUMMARY - ") || l.startsWith("CREATIVE BRIEF - ")) {
       blocks.push(
         <h3 key={i} ref={headingRef} tabIndex={-1} className={`tb-x ${styles.reportTitle}`}>
-          {l.replace(/^SUMMARY - /, "")}
+          {l.replace(/^SUMMARY - /, "").replace(/^CREATIVE BRIEF - /, "Creative brief for ")}
         </h3>,
+      );
+    } else if (/^[A-Z][A-Z ]{3,}( \(.+\))?$/.test(l)) {
+      blocks.push(
+        <h4 key={i} className={styles.sectionHead}>
+          {l.charAt(0) + l.slice(1).toLowerCase()}
+        </h4>,
+      );
+    } else if (/\[MISSING|^[A-Za-z ()&']+: CONFLICT - /.test(l)) {
+      blocks.push(
+        <p key={i} className={styles.flag}>
+          {l}
+        </p>,
       );
     } else if (l.startsWith("Needs a human:") || (l.endsWith(":") && l.length < 60)) {
       blocks.push(

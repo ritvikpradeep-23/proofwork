@@ -89,6 +89,66 @@
   margin-bottom: 8px;
 }
 
+.rules {
+  border: 3px solid var(--ink);
+  padding: 4px 14px 14px;
+  background: var(--paper);
+}
+
+.rules[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rulesNote {
+  font-size: 14px;
+  color: var(--grey);
+  margin-bottom: 12px;
+}
+
+.rules > button {
+  margin-top: 14px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+  flex: none;
+}
+
+.multi {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  column-gap: 12px;
+}
+
+.multi legend {
+  margin-bottom: 4px;
+}
+
+.using {
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .go {
   width: 100%;
   margin-top: 4px;
@@ -217,6 +277,33 @@
   background: var(--ink);
   color: #ffffff;
   font-weight: 800;
+}
+
+/* Long text (a reason, a client's words) wraps instead of stretching the table. */
+.tableWrap td.wrapCell {
+  white-space: normal;
+  min-width: 150px;
+}
+
+.sectionHead {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 4px;
+}
+
+.flag {
+  font-weight: 700;
+  border-left: 6px solid var(--red-ink);
+  padding-left: 10px;
+}
+
+.nudgeSubject {
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .needsHead {

@@ -9,12 +9,12 @@ import { Pricing } from "@/components/home/Pricing";
 import { ProofBar } from "@/components/home/ProofBar";
 import { claudeEnabled } from "@/lib/claude-match";
 import { AGENTS, NICHES, PACKS } from "@/lib/agents";
-import { isLiveAgent } from "@/lib/live-agents/registry";
+import { canRun } from "@/lib/live-agents/registry";
 import { SITE_URL } from "@/lib/site";
 
 export default function Home() {
   // Plain, serialisable copies for the client islands.
-  const agents = AGENTS.map((a) => ({ ...a, live: isLiveAgent(a.id) }));
+  const agents = AGENTS.map((a) => ({ ...a, live: canRun(a.id) }));
   const niches = NICHES.map((n) => ({ ...n }));
   const names = Object.fromEntries(AGENTS.map((a) => [a.id, a.name]));
   const hours = Object.fromEntries(AGENTS.map((a) => [a.id, a.hrs]));

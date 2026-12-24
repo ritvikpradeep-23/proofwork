@@ -21,8 +21,8 @@ export function clientIp(headers: Headers): string {
 }
 
 export type Limit = {
-  /** Which endpoint the attempt is for. Each bucket is counted separately. "agent" is a Report Runner run, "chaser" an Approval Chaser run. */
-  bucket: "lead" | "match" | "agent" | "chaser";
+  /** Which endpoint the attempt is for. Each bucket is counted separately. "agent" is a Report Runner run, "chaser" an Approval Chaser run, "brief" a Brief Builder run. */
+  bucket: "lead" | "match" | "agent" | "chaser" | "brief";
   /** Attempts allowed per IP in the window. */
   limit: number;
   windowMs: number;

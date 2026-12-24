@@ -1,3 +1,5 @@
+import type { ZodType } from "zod";
+
 /**
  * The contract every Proofwork agent follows.
  *
@@ -62,9 +64,28 @@ export interface AgentResult<TFacts = unknown> {
   };
 }
 
+/**
+ * A rule a business can change without touching code. The agent page draws a "Your rules"
+ * form from these and the agent validates them with zod. Guardrails (drafts only, no
+ * invented facts, size limits) are never settings, so no one can switch them off.
+ */
+export type SettingField =
+  | { key: string; label: string; kind: "number"; min: number; max: number; step?: number; help?: string }
+  | { key: string; label: string; kind: "text"; maxLength: number; help?: string }
+  | { key: string; label: string; kind: "choice"; options: { value: string; label: string }[]; help?: string }
+  | { key: string; label: string; kind: "toggle"; help?: string }
+  | { key: string; label: string; kind: "multi"; options: { value: string; label: string }[]; help?: string };
+
+export interface AgentSettingsSpec<TSettings = Record<string, unknown>> {
+  fields: SettingField[];
+  defaults: TSettings;
+}
+
 export interface AgentDefinition<TInput, TFacts> {
   meta: AgentMeta;
   limits: AgentLimits;
+  /** Rules each business can customise, if the agent has any. */
+  settings?: AgentSettingsSpec;
   run(input: TInput, opts?: { llm?: LlmClient | null; signal?: AbortSignal }): Promise<AgentResult<TFacts>>;
 }
 
@@ -79,6 +100,13 @@ export interface LlmClient {
     maxTokens: number;
     /** "string-array": the answer must be a JSON array of strings. Clients that can enforce a format do. */
     format?: "string-array";
+    /**
+     * The answer must be JSON matching this schema. Clients that support structured output
+     * enforce it; the agent still validates the answer itself.
+     */
+    schema?: ZodType;
+    /** Per-call time limit in ms, for calls that read long input. */
+    timeoutMs?: number;
     signal?: AbortSignal;
   }): Promise<string>;
 }

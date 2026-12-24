@@ -1,0 +1,10 @@
+# FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.
+item_id,client,contact,channel,item,sent_to_client,last_nudge,status,notes
+AP-101,Vellam Organics,Anjali Varghese,WhatsApp,January content calendar,2026-12-10,,pending,
+AP-102,Kayal Interiors,Sajan Kuriakose,Email,Website homepage mockup v2,2026-12-14,,pending,
+AP-103,Thekkinkadu Coffee,Neethu Joseph,Slack,Cold brew hero video script,2026-12-16,,pending,
+AP-104,Chacko Driving School,Thomas Chacko,WhatsApp,3 new ad creatives,2026-12-12,2026-12-15,pending,
+AP-105,Nila Handlooms,Priya Nair,WhatsApp,Vishu brief,2026-12-11,,approved,approved 15 Dec
+AP-106,Vellam Organics,Anjali Varghese,WhatsApp,Pongal offer banner,2026-12-15,,pending,
+AP-107,Malar Dental Care,Dr. Revathy S,Email,Google Ads keywords list,2026-12-04,2026-12-09,pending,"2 nudges already, no reply"
+AP-108,Kayal Interiors,Sajan Kuriakose,Email,Brochure print proof,2026-12-17,,pending,printer slot 22 Dec

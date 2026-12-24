@@ -1,0 +1,7 @@
+[FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.]
+
+Today is Fri 18 Dec 2026, 10:00 am IST.
+Nudge rules (agency SOP):
+- Nudge if pending 2+ days since sent AND no nudge in the last 2 days.
+- 1st nudge: friendly. 2nd nudge: friendly + mention what is blocked. 3rd+: do NOT message client - escalate to account manager (Meera Krishnan).
+- Use the client's channel. Max 40 words per nudge. Never nudge approved items.

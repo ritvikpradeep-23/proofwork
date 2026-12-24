@@ -35,9 +35,12 @@ export default function PrivacyPage() {
         there is sent to Anthropic&apos;s Claude API to find a matching agent; we don&apos;t store it. If you try Report
         Runner, the files you upload are read on our server and dropped once the report is built; they aren&apos;t
         stored. Only the five summary lines of your report are sent to Anthropic&apos;s Claude API to be reworded. If
-        you try Approval Chaser, the approval log is read on our server and dropped once the draft is built; it
-        isn&apos;t stored. Only client replies its rules can&apos;t read are sent to Anthropic&apos;s Claude API,
-        without names or email addresses. [CONFIRM REGIONS AND PROCESSORS]
+        you try Approval Chaser, the tracker, chats or approval log you send are read on our server and dropped once the
+        draft is built; they aren&apos;t stored. Two things may go to Anthropic&apos;s Claude API: for a JSON log,
+        client replies its rules can&apos;t read, without names or email addresses; for a tracker, the drafted nudges
+        (which greet the contact by first name), to be polished. If you try Brief Builder, your call notes are sent to
+        Anthropic&apos;s Claude API to be read into a brief, then dropped; we don&apos;t store them. Settings you change
+        under &quot;Your rules&quot; stay in your browser. [CONFIRM REGIONS AND PROCESSORS]
       </p>
       <h2>How long we keep it</h2>
       <p>[DATA RETENTION PERIOD]. Ask us at any time and we&apos;ll delete it.</p>
