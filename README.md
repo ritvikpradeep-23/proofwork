@@ -58,7 +58,7 @@ npm run db:migrate
 | `npm run typecheck` | TypeScript, no output files |
 | `npm test` | Unit tests (Vitest): formatting, pricing, data, lead validation, rate limit, agent matching, and the three live agents with a stand-in for Claude. Free, no key needed |
 | `npm run test:live` | The same agents against the real Claude API. Needs `ANTHROPIC_API_KEY`; costs a little. See [Testing with the real Claude API](#testing-with-the-real-claude-api) |
-| `npm run check:site -- <url>` | Checks a deployed site: each agent answers and Claude is switched on there |
+| `npm run check:site -- <url>` | Checks a deployed site: each agent answers and Claude is switched on there. Add `--no-claude` for a site without a key |
 | `npm run db:generate` | Write a new SQL migration to `drizzle/` after editing `lib/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 | `npm run db:studio` | Browse the database in Drizzle Studio |
@@ -99,6 +99,17 @@ How to read a failure:
 
 Claude's answers vary a little between runs, so one failure is worth a second run before you change anything.
 
+### Without a key
+
+The site doesn't need one. With no `ANTHROPIC_API_KEY`:
+
+- the agent matcher uses its word matching;
+- Report Runner uses its template wording (the numbers are the same either way);
+- Approval Chaser decides everything by its rules and uses its own nudge wording, and lists any reply its rules can't read for a person;
+- Brief Builder's page drops the Live stamp and says it isn't switched on yet, and its catalogue card has no "Live: try it now" link.
+
+`npm test` and `npm run check:site -- <url> --no-claude` check all of that for free. Skip `npm run test:live` until you have a key.
+
 ### 2. On the deployed site: `npm run check:site`
 
 After you add `ANTHROPIC_API_KEY` on Vercel and redeploy:
@@ -106,6 +117,8 @@ After you add `ANTHROPIC_API_KEY` on Vercel and redeploy:
 ```bash
 npm run check:site -- https://your-site.vercel.app
 ```
+
+With no key on the site, add `--no-claude`: it then checks the behaviour above instead, and calls nothing that costs money.
 
 It runs each agent once on the site's own samples and prints PASS, FAIL or WARN per check, for example "the word matcher answered, not Claude" or "Brief Builder's page says Claude isn't switched on: add ANTHROPIC_API_KEY on Vercel, then redeploy". It uses a few Claude calls and counts toward the site's per-visitor limits, so running it more than five or six times in ten minutes from one place hits the Brief Builder limit.
 
