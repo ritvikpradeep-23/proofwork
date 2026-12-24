@@ -86,7 +86,7 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | --- | --- |
 | Agents | `data/agents.json`. The build checks it with zod (unique ids, every niche exists, every pack agent exists) and fails with a readable message if something's off |
 | The three packs under Price check | `PACK_IDS` in `lib/agents.ts` |
-| The masthead word | `MASTHEAD` in `lib/site.ts`. The design prints "Proof."; the site prints "Proofwork." until the name is settled. Header, footer and share images follow it |
+| The masthead word | `MASTHEAD` in `lib/site.ts`. The design prints "Proof."; the site prints "Proofwork.", by decision. Header, footer and share images follow it |
 | Ticker lines | `TICKER` in `components/site/Header.tsx` |
 | Prices | `lib/pricing.ts`. Every price on the site reads from it. The proof list counts each full five as the ₹9,999 bundle and the rest at ₹2,499. Yearly is 10 months, shown per month. The ₹ / $ switch uses the fixed rate `FX_INR_PER_USD` (83) in `lib/format.ts`, and the page prints that rate. The ticker's "From ₹2,499" and "Five for ₹9,999" are typed out in `Header.tsx`, so change those by hand |
 | Sample jobs in the hero race | `JOBS` in `components/home/RaceCard.tsx`. These are example numbers, and the card says so |
