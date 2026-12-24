@@ -407,7 +407,14 @@ git push -u origin main
 
 1. In your Supabase project, click **Connect** and copy the **Transaction pooler** connection string (port 6543). Put your database password in place of `[YOUR-PASSWORD]`, and add `?sslmode=no-verify` at the end so the connection is encrypted. This is your `DATABASE_URL`.
 2. Open **SQL Editor**, paste the contents of `drizzle/0000_init.sql`, click **Run**, then do the same with `drizzle/0001_match_bucket.sql`.
-3. Check that **Table Editor** lists `leads` and `lead_attempts`.
+3. Run this too, so Supabase's public API can't read the leads (the site connects as the tables' owner, so it isn't affected):
+
+   ```sql
+   ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE lead_attempts ENABLE ROW LEVEL SECURITY;
+   ```
+
+4. Check that **Table Editor** lists `leads` and `lead_attempts`.
 
 ### 3. Create the Vercel project
 
