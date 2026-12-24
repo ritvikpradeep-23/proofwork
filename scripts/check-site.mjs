@@ -184,5 +184,18 @@ await step("5. Brief Builder", async () => {
   if (Number(r.s) > 45) warn("it took over 45 seconds; runs give up at 55");
 });
 
+await step("6. Lead form", async () => {
+  // A deliberately invalid lead: the server checks for its database before it checks the lead, so
+  // this shows whether DATABASE_URL is set without saving anything.
+  const r = await post("/api/leads", { email: "not-an-email", jobDescription: "" });
+  if (r.status === 400) {
+    pass("DATABASE_URL is set, and a bad lead is refused");
+    console.log("        To check that leads are saved, send one test lead through the form on the home page.");
+  } else if (r.status === 429) warn("too many tries from this connection; wait 10 minutes and run it again");
+  else if (r.status === 500)
+    fail("leads can't be saved: DATABASE_URL isn't set on Vercel (Production). Add it, then redeploy");
+  else fail(why(r));
+});
+
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEverything works.");
 process.exit(failed ? 1 : 0);

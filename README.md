@@ -120,7 +120,7 @@ npm run check:site -- https://your-site.vercel.app
 
 With no key on the site, add `--no-claude`: it then checks the behaviour above instead, and calls nothing that costs money.
 
-It runs each agent once on the site's own samples and prints PASS, FAIL or WARN per check, for example "the word matcher answered, not Claude" or "Brief Builder's page says Claude isn't switched on: add ANTHROPIC_API_KEY on Vercel, then redeploy". It uses a few Claude calls and counts toward the site's per-visitor limits, so running it more than five or six times in ten minutes from one place hits the Brief Builder limit.
+It runs each agent once on the site's own samples and prints PASS, FAIL or WARN per check, for example "the word matcher answered, not Claude" or "Brief Builder's page says Claude isn't switched on: add ANTHROPIC_API_KEY on Vercel, then redeploy". It uses a few Claude calls and counts toward the site's per-visitor limits, so running it more than four or five times in ten minutes from one place hits the lead form's limit. For the lead form, it sends one invalid lead to see whether `DATABASE_URL` is set; nothing is saved. Send one test lead through the form yourself to check that leads reach the database.
 
 ## Environment variables
 
