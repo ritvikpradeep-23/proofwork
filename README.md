@@ -403,6 +403,12 @@ git push -u origin main
 4. Create the tables. The simplest way: open **SQL Editor** in the Neon sidebar, paste the contents of `drizzle/0000_init.sql`, click **Run**, then do the same with `drizzle/0001_match_bucket.sql`. (Or from your computer: `DATABASE_URL="…" npm run db:migrate`.)
 5. Check that **Tables** now lists `leads` and `lead_attempts`.
 
+**Using Supabase instead of Neon.** Any Postgres works; the site uses the standard `pg` driver for any address that isn't Neon's.
+
+1. In your Supabase project, click **Connect** and copy the **Transaction pooler** connection string (port 6543). Put your database password in place of `[YOUR-PASSWORD]`, and add `?sslmode=no-verify` at the end so the connection is encrypted. This is your `DATABASE_URL`.
+2. Open **SQL Editor**, paste the contents of `drizzle/0000_init.sql`, click **Run**, then do the same with `drizzle/0001_match_bucket.sql`.
+3. Check that **Table Editor** lists `leads` and `lead_attempts`.
+
 ### 3. Create the Vercel project
 
 1. Sign in at https://vercel.com and click **Add New… → Project**.
