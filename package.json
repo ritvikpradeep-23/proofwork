@@ -11,7 +11,9 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test:live": "vitest run --config vitest.live.config.mts",
+    "check:site": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

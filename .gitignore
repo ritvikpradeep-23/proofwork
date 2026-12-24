@@ -11,3 +11,6 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 *.zip
+
+# Drafts written by npm run test:live
+/tests/live/output/
