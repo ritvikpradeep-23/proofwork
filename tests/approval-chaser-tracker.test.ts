@@ -136,13 +136,14 @@ describe("Self-customizable rules (settings)", () => {
     });
     expect(r.status).toBe("rejected");
   });
-  it("requires an account manager", async () => {
+  it("runs without an account manager, using the default", async () => {
     const r = await approvalChaser.run({
       tracker: read("case-1-daily-run", "approvals_tracker.csv"),
       today: TODAY,
       settings: {},
     });
-    expect(r.inputErrors.join(" ")).toMatch(/Account manager/);
+    expect(r.inputErrors).toEqual([]);
+    expect(r.report).toContain("awaiting approval by Account manager.");
   });
 });
 

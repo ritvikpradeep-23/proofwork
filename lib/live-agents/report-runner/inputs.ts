@@ -30,8 +30,8 @@ export interface Ga4Row {
 const pick = (t: Table, ...names: string[]) => names.find((n) => t.headers.includes(n));
 
 export const ContextSchema = z.object({
-  clientName: z.string().trim().min(1, "Client name is required").max(80),
-  owner: z.string().trim().min(1, "Who approves the report is required").max(60),
+  clientName: z.string().trim().min(1, "Client name is required, so fill it in under About the client.").max(80),
+  owner: z.string().trim().min(1, "Who approves the report is required, so fill in Who approves it.").max(60),
   mode: z.enum(["sales", "leads"]),
   targetRoas: z.number().positive().max(100).optional(),
   targetCpl: z.number().positive().max(10_000_000).optional(),
@@ -113,13 +113,13 @@ export function readFiles(
       );
       if (!convCol)
         throw new InputError(
-          `${name}: no ${mode === "leads" ? "leads/conversions" : "purchases/conversions"} column found.`,
+          `${name}: no ${mode === "leads" ? "leads/conversions" : "purchases/conversions"} column found, so add that column to the export, or change the client goal.`,
         );
       t.rows.forEach((r, i) => {
         const where = `${name} row ${t.rowLines[i]}`;
         const spend = num(r[spendCol], where);
-        if (spend === null) throw new InputError(`${where}: spend is blank.`);
-        if (spend < 0) throw new InputError(`${where}: spend can't be negative.`);
+        if (spend === null) throw new InputError(`${where}: spend is blank, so fill it in, with 0 if nothing was spent.`);
+        if (spend < 0) throw new InputError(`${where}: spend can't be negative, so correct it in the file.`);
         ads.push({
           platform,
           date: date(r[dateCol], where),
@@ -150,7 +150,7 @@ export function readFiles(
       });
     } else {
       throw new InputError(
-        `${name}: I can't tell what this file is. Expected a Meta Ads export (campaign + spend), a Google Ads export (campaign + cost) or a GA4 export (date + sessions).`,
+        `${name}: I can't tell what this file is. Use a Meta Ads export (campaign + spend), a Google Ads export (campaign + cost) or a GA4 export (date + sessions).`,
       );
     }
   }

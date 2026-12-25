@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy">
       <p>Last updated: [DATE]. This notice covers the Proofwork website and the &ldquo;Book a proof&rdquo; form.</p>
       <h2>Who we are</h2>
-      <p>Proofwork is run by [COMPANY LEGAL NAME], [REGISTERED ADDRESS]. Contact: {CONTACT_EMAIL}.</p>
+      <p>Proofwork is run by [COMPANY LEGAL NAME], [REGISTERED ADDRESS]. Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
       <h2>What we collect</h2>
       <ul>
         <li>The work email and job description you type into the form.</li>
@@ -39,7 +39,12 @@ export default function PrivacyPage() {
         draft is built; they aren&apos;t stored. Two things may go to Anthropic&apos;s Claude API: for a JSON log,
         client replies its rules can&apos;t read, without names or email addresses; for a tracker, the drafted nudges
         (which greet the contact by first name), to be polished. If you try Brief Builder, your call notes are sent to
-        Anthropic&apos;s Claude API to be read into a brief, then dropped; we don&apos;t store them. Settings you change
+        Anthropic&apos;s Claude API to be read into a brief, then dropped; we don&apos;t store them. If you try Meeting
+        Recapper, your call notes are sent the same way to be read into a recap. If you try Caption Batcher, your
+        content calendar and brand rules are sent the same way to have captions written. We don&apos;t store either. The
+        agents can be set to use Google&apos;s Gemini API in place of Claude. Each agent&apos;s page says which AI is on;
+        if it says Gemini, what is described above goes to Google, which on its free plan may use it to improve its
+        products and have people review it. If it says AI is off, nothing goes to an AI company. Settings you change
         under &quot;Your rules&quot; stay in your browser. [CONFIRM REGIONS AND PROCESSORS]
       </p>
       <h2>How long we keep it</h2>
@@ -48,7 +53,7 @@ export default function PrivacyPage() {
       <p>[DESCRIBE HOW PROOF FILES ARE HANDLED, WHO CAN SEE THEM, AND WHEN THEY ARE DELETED]</p>
       <h2>Your rights</h2>
       <p>
-        You can ask to see, correct or delete what we hold about you by writing to {CONTACT_EMAIL}. [ADD THE RIGHTS AND
+        You can ask to see, correct or delete what we hold about you by writing to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. [ADD THE RIGHTS AND
         GRIEVANCE OFFICER DETAILS REQUIRED UNDER THE DIGITAL PERSONAL DATA PROTECTION ACT, 2023]
       </p>
     </LegalPage>

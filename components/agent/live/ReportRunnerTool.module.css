@@ -340,8 +340,56 @@
 
 .nudgeText {
   margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   padding-left: 12px;
   border-left: 4px solid var(--yellow);
+}
+
+.how {
+  margin-bottom: 22px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.howSteps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.howSteps strong {
+  display: block;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--red-ink);
+}
+
+.howGo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.aiState {
+  font-weight: 800;
+}
+
+.aiNote {
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.dropOver {
+  background: var(--yellow);
 }
 
 .code {
@@ -372,6 +420,11 @@
 }
 
 @media (max-width: 640px) {
+  .howSteps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
   .panel,
   .out {
     padding: 16px;

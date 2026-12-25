@@ -83,7 +83,7 @@ export function needsHuman(f: ChaserFacts): string[] {
       out.push(`${i.contact} asked a question on ${i.title}: "${short(i.decidingReply?.text)}"`);
     if (i.decidingReply?.readBy === "claude" && i.status === "approved")
       out.push(
-        `Confirm ${i.contact} approved ${i.title}. Claude read "${short(i.decidingReply.text)}" as a yes; the rules couldn't.`,
+        `Confirm ${i.contact} approved ${i.title}. The AI read "${short(i.decidingReply.text)}" as a yes; the rules couldn't.`,
       );
     if (i.status === "pending" && i.unreadReplies.length)
       out.push(`Read ${firstName(i.contact)}'s reply on ${i.title} before nudging: "${short(i.unreadReplies.at(-1))}"`);
@@ -99,7 +99,7 @@ const short = (s: string | undefined) => {
   return t.length > 140 ? t.slice(0, 137) + "..." : t;
 };
 
-export function render(f: ChaserFacts, owner: string): string {
+export function render(f: ChaserFacts, owner: string, extraNeeds: string[] = []): string {
   const pending = f.pendingOldestFirst.map((id) => f.items.find((i) => i.id === id)!);
   const table = [
     "| Item | Client | Current version sent | Working days since sent | Since last message | Nudges | Next step |",
@@ -116,7 +116,7 @@ export function render(f: ChaserFacts, owner: string): string {
   for (const [to, n] of perContact)
     if (n > 1) drafts.push(`${to} gets ${n} nudges today. Send them as one message if that suits them better.`);
   const notNudged = f.items.filter((i) => i.action !== "nudge").map((i) => `- ${i.id} ${i.title}: ${i.reason}.`);
-  const needs = needsHuman(f);
+  const needs = [...extraNeeds, ...needsHuman(f)];
 
   return [
     `SUMMARY - Approvals as of ${longStamp(f.asOfMs, f.offset)}`,

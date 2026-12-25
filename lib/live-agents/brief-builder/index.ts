@@ -3,10 +3,14 @@
  * Claude reads the notes and proposes each line with the exact quote it came from; code
  * (verify.ts, assemble below) keeps only the lines the notes support. Anything the client
  * didn't say is marked [MISSING], and disagreeing launch dates are shown side by side.
+ * Without an AI, no-ai.ts pulls exact matches by rule and the rest is [MISSING].
  */
 import { z } from "zod";
 import type { AgentDefinition, AgentResult } from "../types";
+import { fillBlankSettings } from "../blank-settings";
+import { noAiBanner, type AiOff } from "../no-ai";
 import { cleanText, fmtDate } from "../report-runner/format";
+import { pullExactMatches } from "./no-ai";
 import { BriefSettingsSchema, briefSettingsSpec, SECTIONS, type BriefSettings, type SectionKey } from "./settings";
 import { checkClaim, checkDate, numbers, type Claim } from "./verify";
 
@@ -14,6 +18,8 @@ export interface BriefInput {
   notes: string; // transcript / notes text (one or more files joined)
   today: string; // YYYY-MM-DD, for working out years
   settings: unknown;
+  /** Why there is no AI, when there isn't. */
+  aiOff?: AiOff;
 }
 
 /**
@@ -170,8 +176,12 @@ export function assemble(ai: Ai, source: string, today: string): BriefFacts {
   };
 }
 
-function render(f: BriefFacts, s: BriefSettings, gaps: string[], needs: string[]): string {
-  const out: string[] = [`CREATIVE BRIEF - ${f.client}: ${f.project}`, ""];
+function render(f: BriefFacts, s: BriefSettings, needs: string[], banner: string | null): string {
+  const out: string[] = [
+    ...(banner ? [banner, ""] : []),
+    `CREATIVE BRIEF - ${f.client}: ${f.project}`,
+    "",
+  ];
   for (const [k, label] of SECTIONS) {
     if (!s.sections.includes(k)) continue;
     const items = f.kept[k];
@@ -192,7 +202,6 @@ function render(f: BriefFacts, s: BriefSettings, gaps: string[], needs: string[]
       for (const i of f.kept[k]) out.push(`- ${label} - "${i.evidence}"`);
     }
   }
-  void gaps;
   out.push("", `Status: DRAFT - awaiting approval by ${s.accountLead}.`);
   return out.join("\n");
 }
@@ -203,7 +212,7 @@ export const briefBuilder: AgentDefinition<BriefInput, BriefFacts | null> = {
     name: "Brief Builder",
     niche: "agency",
     job: "Turns a client kickoff call or notes into a one-page creative brief, with every line traced to the notes.",
-    version: "1.0.0",
+    version: "1.1.0",
     teamTimeMinutes: 120,
     inputs: ["Kickoff transcript or notes (.txt / .md, or pasted)", "Your brief template (settings)"],
     output: "Creative brief with [MISSING] and CONFLICT marks, Needs a human, evidence list, DRAFT status line",
@@ -214,52 +223,56 @@ export const briefBuilder: AgentDefinition<BriefInput, BriefFacts | null> = {
   async run(input, opts) {
     const started = Date.now();
     const notes = typeof input.notes === "string" ? input.notes.replace(/\u0000/g, "") : "";
-    if (notes.trim().length < 80) return reject(["Paste or upload the kickoff notes (at least a few lines)."], started);
+    if (notes.trim().length < 80) return reject(["The notes are empty or too short, so paste or upload at least a few lines from the kickoff call."], started);
     if (notes.length > BRIEF_LIMITS.maxTotalBytes)
-      return reject(["The notes are too long (max 300 KB). Upload one call's notes."], started);
+      return reject(["The notes are longer than 300 KB, so upload one call's notes."], started);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.today ?? "") || Number.isNaN(Date.parse(input.today)))
-      return reject(["The date of the call is missing."], started);
-    const sp = BriefSettingsSchema.safeParse({ ...briefSettingsSpec.defaults, ...(input.settings as object) });
+      return reject(["The date of the call is missing, so pick it under \"Date of the call\"."], started);
+    const filled = fillBlankSettings(briefSettingsSpec, input.settings);
+    const sp = BriefSettingsSchema.safeParse(filled.values);
     if (!sp.success)
       return reject(
         sp.error.issues.map((i) =>
-          i.message.startsWith("Account lead") || i.message.startsWith("Keep at least")
-            ? i.message + "."
-            : `${i.path.join(".")}: not valid. Check "Your rules".`,
+          i.path[0] === "sections"
+            ? 'The brief needs at least 3 sections, so tick more under "Your rules".'
+            : i.path[0] === "accountLead"
+              ? "The account lead's name is longer than 60 characters, so shorten it."
+              : `The "${String(i.path[0])}" rule has a value this agent can't use, so reset it under "Your rules".`,
         ),
         started,
       );
     const s = sp.data;
-    if (!opts?.llm)
-      return reject(
-        ["Brief Builder needs Claude to read the notes, and it isn't set up on this server yet (ANTHROPIC_API_KEY)."],
-        started,
-      );
+    const llm = opts?.llm;
 
     let ai: Ai;
-    try {
-      const raw = await opts.llm.complete({
+    if (!llm) {
+      const { asks, ...pulled } = pullExactMatches(notes, input.today);
+      ai = AiZ.parse({ ...pulled, gaps: asks });
+    } else try {
+      const raw = await llm.complete({
         system: SYSTEM,
         user: `The call was on ${input.today}.\n\n<notes>\n${notes}\n</notes>`,
         // Room for thinking plus a full brief with a quote on every line.
         maxTokens: 16_000,
         schema: BriefAnswer,
         timeoutMs: AI_TIMEOUT_MS,
-        signal: opts.signal,
+        signal: opts?.signal,
       });
       ai = AiZ.parse(JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)));
     } catch {
-      return reject(["Claude couldn't read these notes this time. Try again in a minute."], started);
+      return reject(["The AI couldn't read these notes this time. Try again in a minute."], started);
     }
 
     const f = assemble(ai, notes, input.today);
     const label = (k: SectionKey) => SECTIONS.find((x) => x[0] === k)![1].toLowerCase();
-    const needs: string[] = [];
+    const needs: string[] = [...filled.notes];
     for (const c of f.conflicts)
       needs.push(`Resolve the ${c.section} conflict: ${c.options.map((o) => o.text).join(" vs ")}.`);
-    for (const k of f.missing)
-      if (s.sections.includes(k) && (k !== "budget" || s.flagMissingBudget))
-        needs.push(`Confirm ${label(k)} with the client (not in the notes).`);
+    const missing = f.missing.filter((k) => s.sections.includes(k) && (k !== "budget" || s.flagMissingBudget));
+    if (!llm && missing.length)
+      needs.push(`Fill in from the notes, or ask the client: ${missing.map(label).join(", ")}.`);
+    else
+      for (const k of missing) needs.push(`Confirm ${label(k)} with the client (not in the notes).`);
     for (const g of ai.gaps.slice(0, 8)) {
       const gap = cleanText(g, 160);
       // A gap is a question, not a fact, but it still can't introduce numbers.
@@ -270,21 +283,27 @@ export const briefBuilder: AgentDefinition<BriefInput, BriefFacts | null> = {
       )
         needs.push(gap);
     }
-    if (f.dropped.length)
+    if (!llm) needs.push("Read the notes once for anything the fixed rules missed.");
+    if (llm && f.dropped.length)
       needs.push(
         `${f.dropped.length} line${f.dropped.length > 1 ? "s" : ""} the AI suggested ${f.dropped.length > 1 ? "were" : "was"} removed because the notes don't support ${f.dropped.length > 1 ? "them" : "it"}.`,
       );
 
     return {
       status: needs.length ? "needs_input" : "draft",
-      report: render(f, s, ai.gaps, needs),
+      report: render(
+        f,
+        s,
+        needs,
+        llm ? null : noAiBanner("only exact matches were pulled", "a full brief", input.aiOff),
+      ),
       facts: f,
       needsHuman: needs,
       inputErrors: [],
       meta: {
         agentId: "brief-builder",
         agentVersion: this.meta.version,
-        summarySource: "ai",
+        summarySource: llm ? "ai" : "template",
         ms: Date.now() - started,
       },
     };

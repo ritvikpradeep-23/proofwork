@@ -11,7 +11,7 @@ export function Footer() {
         <span aria-hidden="true">·</span>
         <Link href="/terms">Terms</Link>
         <span aria-hidden="true">·</span>
-        <span>{CONTACT_EMAIL}</span>
+        <a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>{CONTACT_EMAIL}</a>
       </p>
     </footer>
   );

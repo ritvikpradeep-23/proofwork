@@ -38,7 +38,7 @@ function splitLine(line: string): string[] {
       cur = "";
     } else cur += c;
   }
-  if (q) throw new InputError("A quoted value is never closed.");
+  if (q) throw new InputError('A quoted value is never closed, so export the file again or fix the stray " in it.');
   out.push(cur);
   return out.map((s) => s.trim());
 }
@@ -63,7 +63,7 @@ export function parseCsv(text: string, maxRows: number, fileName: string): Table
     .split(/\r?\n/)
     .map((l, i) => ({ l, n: i + 1 }))
     .filter(({ l }) => l.trim() !== "" && !l.trimStart().startsWith("#"));
-  if (lines.length === 0) throw new InputError(`${fileName} is empty.`);
+  if (lines.length === 0) throw new InputError(`${fileName} is empty, so export it again and add the new file.`);
 
   // The header is the first line naming a column we know, so title lines above it are skipped.
   let start = lines.slice(0, MAX_PREAMBLE + 1).findIndex(({ l }) => {
@@ -72,9 +72,9 @@ export function parseCsv(text: string, maxRows: number, fileName: string): Table
   });
   if (start < 0) start = 0;
   const body = lines.slice(start + 1);
-  if (body.length > maxRows) throw new InputError(`${fileName} has ${body.length} rows. The limit is ${maxRows}.`);
+  if (body.length > maxRows) throw new InputError(`${fileName} has ${body.length} rows. The limit is ${maxRows}, so split it or export a shorter period.`);
   const headers = splitLine(lines[start]!.l).map(normHeader);
-  if (headers.length < 2) throw new InputError(`${fileName} doesn't look like a CSV with column headers.`);
+  if (headers.length < 2) throw new InputError(`${fileName} doesn't look like a CSV with column headers, so export it again as CSV.`);
 
   const rows: Record<string, string>[] = [];
   const rowLines: number[] = [];
@@ -83,7 +83,7 @@ export function parseCsv(text: string, maxRows: number, fileName: string): Table
   let duplicates = 0;
   for (const { l, n } of body) {
     const cells = splitLine(l);
-    if (cells.length > headers.length + 1) throw new InputError(`${fileName} row ${n} has more values than columns.`);
+    if (cells.length > headers.length + 1) throw new InputError(`${fileName} row ${n} has more values than columns, so put quotes round any value with a comma in it.`);
     const r: Record<string, string> = {};
     headers.forEach((h, j) => (r[h] = cells[j] ?? ""));
     // Google Ads adds "Total: Account", "Total: Search" … rows under the data. Never count them.
@@ -127,8 +127,8 @@ export function num(v: string | undefined, where: string): number | null {
   const s = v.replace(/[₹,\s%]/g, "").replace(/^Rs\.?/i, "");
   if (s === "" || s === "--" || s === "-") return null;
   const n = Number(s);
-  if (!Number.isFinite(n)) throw new InputError(`"${v.slice(0, 20)}" is not a number (${where}).`);
-  if (Math.abs(n) > 1e12) throw new InputError(`A number is too large (${where}).`);
+  if (!Number.isFinite(n)) throw new InputError(`"${v.slice(0, 20)}" is not a number (${where}), so correct it in the file.`);
+  if (Math.abs(n) > 1e12) throw new InputError(`A number is too large to be right (${where}), so correct it in the file.`);
   return n;
 }
 

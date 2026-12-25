@@ -25,3 +25,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.links .email {
+  text-transform: none;
+}

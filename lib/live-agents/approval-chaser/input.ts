@@ -89,7 +89,7 @@ export interface ApprovalLog {
 const IST = 330;
 
 export function readLog(raw: string, now: number = Date.now()): ApprovalLog {
-  if (raw.length > LIMITS.maxBytes) throw new InputError("The approval log is larger than 512 KB.");
+  if (raw.length > LIMITS.maxBytes) throw new InputError("The approval log is larger than 512 KB, so export only the open items.");
   let json: unknown;
   try {
     json = JSON.parse(raw.replace(/^\uFEFF/, ""));
@@ -100,7 +100,7 @@ export function readLog(raw: string, now: number = Date.now()): ApprovalLog {
   if (!parsed.success) {
     const first = parsed.error.issues[0]!;
     const where = first.path.length ? first.path.join(".") : "the log";
-    throw new InputError(`${where}: ${first.message}`);
+    throw new InputError(`${where}: ${first.message}, so fix that in the log and try again.`);
   }
   const d = parsed.data;
 
@@ -120,10 +120,10 @@ export function readLog(raw: string, now: number = Date.now()): ApprovalLog {
 
   const seen = new Set<string>();
   const items: ItemIn[] = d.items.map((it) => {
-    if (seen.has(it.id)) throw new InputError(`Item ${it.id} appears twice.`);
+    if (seen.has(it.id)) throw new InputError(`Item ${it.id} appears twice, so give each item its own id.`);
     seen.add(it.id);
     if (!clients.has(it.client))
-      throw new InputError(`Item ${it.id}: client "${cleanText(it.client, 40)}" isn't in clients.`);
+      throw new InputError(`Item ${it.id}: client "${cleanText(it.client, 40)}" isn't in clients, so add it there or correct the name.`);
     const messages = it.messages.map((m, i) => {
       const at = parseStamp(m.at);
       if (!at)

@@ -9,12 +9,12 @@
  *   3. Body size checked before it's read.
  *   4. The agent validates everything again and never trusts the form.
  *   5. A hard time limit on the whole run. The log is never stored or logged.
- * Claude rewords tracker nudges (checked before use) or reads log replies the rules couldn't,
- * only when ANTHROPIC_API_KEY is set and the daily cap isn't reached.
+ * The AI rewords tracker nudges (checked before use) or reads log replies the rules couldn't,
+ * only when a key is set (see lib/live-agents/llm.ts) and the daily cap isn't reached.
  */
 import { getDb } from "@/lib/db/client";
 import { approvalChaser, TRACKER_LIMITS } from "@/lib/live-agents/approval-chaser";
-import { claudeFromEnv } from "@/lib/live-agents/claude-llm";
+import { llmFromEnv } from "@/lib/live-agents/llm";
 import type { LlmClient } from "@/lib/live-agents/types";
 import { attemptsToday, clientIp, isRateLimited, type Limit } from "@/lib/rate-limit";
 
@@ -45,14 +45,14 @@ export async function POST(req: Request) {
   // 1. Same-origin
   const origin = req.headers.get("origin");
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  if (origin && host && originHost(origin) !== host) return fail(403, "Not allowed.");
+  if (origin && host && originHost(origin) !== host) return fail(403, "This page can't run the agent, so open it on the Proofwork site and try there.");
 
   // 2. Rate limit
   const db = getDb();
-  let llm: LlmClient | null = claudeFromEnv();
+  let llm: LlmClient | null = llmFromEnv();
   try {
     if (await isRateLimited(db, clientIp(req.headers), RUN_LIMIT)) {
-      return fail(429, "That's a lot of runs in a short time. Try again in 10 minutes.");
+      return fail(429, "That's a lot of runs in a short time, so wait 10 minutes and try again.");
     }
     if (llm && (await attemptsToday(db, "chaser")) > DAILY_CLAUDE_CAP) llm = null;
   } catch (err) {
@@ -64,10 +64,10 @@ export async function POST(req: Request) {
   const len = Number(req.headers.get("content-length") || "0");
   // JSON escaping can grow text; allow for it on top of the agent's own limits, which it checks again.
   if (!len || len > TRACKER_LIMITS.maxTotalBytes * 1.5 + 10_000)
-    return fail(413, "The upload is empty or too large (500 KB a file at most).");
-  if (!(req.headers.get("content-type") || "").includes("application/json")) return fail(415, "Send JSON.");
+    return fail(413, "The upload is empty or larger than 500 KB a file, so export only the open approvals.");
+  if (!(req.headers.get("content-type") || "").includes("application/json")) return fail(415, "The request wasn't JSON, so send it with Content-Type: application/json.");
 
-  if (running >= MAX_RUNNING) return fail(503, "Busy right now. Try again in a few seconds.");
+  if (running >= MAX_RUNNING) return fail(503, "The agent is busy right now, so try again in a few seconds.");
   running++;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), RUN_TIMEOUT_MS);
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
     try {
       body = await req.json();
     } catch {
-      return fail(400, "The request couldn't be read.");
+      return fail(400, "The request couldn't be read, so reload the page and try again.");
     }
     const b = (body ?? {}) as {
       log?: unknown;
@@ -87,16 +87,17 @@ export async function POST(req: Request) {
       settings?: unknown;
     };
     const texts = [b.log, b.tracker, b.threads].filter((t): t is string => typeof t === "string");
-    if (!texts.length) return fail(400, "Add the approvals tracker (CSV) or the approval log (JSON) first.");
-    if (texts.some((t) => t.includes("\u0000"))) return fail(400, "That file isn't text.");
-    if (b.threads !== undefined && typeof b.threads !== "string") return fail(400, "The chats must be text.");
+    if (!texts.length) return fail(400, "There's nothing to check yet, so add the approvals tracker (.csv) or the approval log (.json).");
+    if (texts.some((t) => t.includes("\u0000"))) return fail(400, "That file isn't text, so export it again as .csv, .txt or .json.");
+    if (b.threads !== undefined && typeof b.threads !== "string") return fail(400, "The chats aren't text, so save them as a .txt file.");
 
     // 4 + 5. Run, with a hard time limit
     const run =
-      typeof b.tracker === "string"
+      // Chats on their own go this way too, so the answer says the tracker is missing.
+      typeof b.tracker === "string" || typeof b.log !== "string"
         ? approvalChaser.run(
             {
-              tracker: b.tracker,
+              tracker: typeof b.tracker === "string" ? b.tracker : "",
               threads: typeof b.threads === "string" && b.threads.trim() ? b.threads : undefined,
               today: typeof b.today === "string" ? b.today : "",
               settings: b.settings,
@@ -104,7 +105,7 @@ export async function POST(req: Request) {
             { llm, signal: ctl.signal },
           )
         : approvalChaser.run(
-            { log: typeof b.log === "string" ? b.log : "", context: b.context },
+            { log: b.log, context: b.context },
             { llm, signal: ctl.signal },
           );
     const result = await Promise.race([
@@ -144,9 +145,9 @@ export async function POST(req: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {
-    if (e instanceof Error && e.message === "timeout") return fail(504, "That took too long. Try again.");
+    if (e instanceof Error && e.message === "timeout") return fail(504, "That took too long, so try again with fewer items.");
     console.error("[approval-chaser] failed:", e instanceof Error ? e.name : "unknown");
-    return fail(500, "Something went wrong on our side. Nothing you sent was saved.");
+    return fail(500, "Something went wrong on our side and nothing was saved, so try again in a minute.");
   } finally {
     clearTimeout(timer);
     running--;

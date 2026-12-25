@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { readUploads, UploadError } from "@/lib/live-agents/uploads";
+import { FileDrop } from "./FileDrop";
+import { HowItWorks } from "./HowItWorks";
 import styles from "./ReportRunnerTool.module.css";
 import { ReportView } from "./ReportView";
 
@@ -85,8 +88,7 @@ const SAMPLES = {
     },
   },
 };
-const MAX_FILES = 3;
-const MAX_FILE = 1_000_000;
+const UPLOADS = { extensions: [".csv"], maxFiles: 3, maxFileBytes: 1_000_000, maxTotalBytes: 2_500_000 };
 
 /** Blank → undefined; anything else must be a number (₹, commas and spaces allowed). */
 function num(s: string): number | undefined | "bad" {
@@ -123,14 +125,15 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
     setAnnounce("");
   }
 
-  function pickFiles(list: FileList | null) {
-    const arr = Array.from(list ?? []);
-    if (arr.length === 0) return;
-    const bad = arr.find((f) => !/\.csv$/i.test(f.name) || f.size > MAX_FILE);
-    if (bad) return showError(`${bad.name.slice(0, 60)}: only .csv files under 1 MB.`);
-    if (arr.length > MAX_FILES) return showError("Pick at most 3 files: Meta Ads, Google Ads and GA4.");
-    setResult(null);
-    setFiles(arr);
+  async function pickFiles(list: File[]) {
+    try {
+      const read = await readUploads(list, UPLOADS);
+      setResult(null);
+      setFiles(read.map((f) => new File([f.text], f.name, { type: "text/csv" })));
+      setAnnounce(`${read.map((f) => f.name).join(", ")} loaded.`);
+    } catch (e) {
+      showError(e instanceof UploadError ? e.message : "Those files couldn't be read, so try adding them again.");
+    }
   }
 
   async function loadSample(key: keyof typeof SAMPLES) {
@@ -149,15 +152,26 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
       setAnnounce(
         `Sample loaded: ${s.label}. ${s.files.length === 1 ? "One file" : `${s.files.length} files`} and the form are filled in.`,
       );
+      return { form: s.form, files: loaded };
     } catch {
-      showError("Couldn't load the sample files. Check your connection and try again.");
+      showError("The sample files didn't load, so check your connection and try again.");
     }
   }
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
+    if (!files.length) return showError("There are no files yet, so add your CSV exports or press Try with sample.");
+    await execute(form, files);
+  }
+
+  async function trySample() {
     if (busy) return;
-    if (!files.length) return showError("Add your CSV exports first, or load a sample.");
+    const s = await loadSample("sales");
+    if (s) await execute(s.form, s.files);
+  }
+
+  async function execute(form: Form, files: File[]) {
+    if (busy) return;
     const values = {
       target: num(form.target),
       spend: num(form.prevSpend),
@@ -166,7 +180,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
       sessions: num(form.prevSessions),
       leads: num(form.prevLeads),
     };
-    if (Object.values(values).includes("bad")) return showError("Targets and last period's totals must be numbers.");
+    if (Object.values(values).includes("bad")) return showError("A target or one of last period's totals isn't a number, so use digits only, like 45000.");
     const v = values as Record<keyof typeof values, number | undefined>;
     const sales = form.mode === "sales";
     const context = {
@@ -192,7 +206,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
     try {
       const res = await fetch("/api/agents/report-runner", { method: "POST", body, signal: ctl.signal });
       const data = (await res.json().catch(() => null)) as Ok | { ok: false; error: string } | null;
-      if (!data) return showError("Something went wrong on our side. Your files were not saved.");
+      if (!data) return showError("Something went wrong on our side and your files weren't saved, so try again in a minute.");
       if (!data.ok) return showError(data.error);
       // What the visitor waited, upload included: the honest number for the race.
       setResult({ ...data, seconds: (performance.now() - started) / 1000 });
@@ -202,7 +216,7 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
           : `Draft report ready. ${data.needsHuman.length} ${data.needsHuman.length === 1 ? "item needs" : "items need"} a human.`,
       );
     } catch {
-      showError("Couldn't reach the agent. Check your connection and try again.");
+      showError("The agent didn't answer, so check your connection and try again.");
     } finally {
       clearTimeout(timer);
       setBusy(false);
@@ -224,254 +238,249 @@ export function ReportRunnerTool({ teamMinutes }: { teamMinutes: number }) {
   const hours = Math.round((teamMinutes / 60) * 10) / 10;
 
   return (
-    <div className={styles.grid}>
-      <form className={`tb-clip ${styles.panel}`} onSubmit={run}>
-        <p className={styles.step}>1 · Add the exports</p>
-        <div className={styles.samples}>
-          <span className={styles.samplesLabel}>No exports to hand? Try made-up sample data:</span>
-          <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("sales")}>
-            {SAMPLES.sales.label}
-          </button>
-          <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("leads")}>
-            {SAMPLES.leads.label}
-          </button>
-          <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("month")}>
-            {SAMPLES.month.label}
-          </button>
-        </div>
+    <>
+      <HowItWorks
+        give="this period's Meta Ads, Google Ads and GA4 exports, as CSV files or a .zip."
+        does="the sums in code, compares them with last period, and spots broken tracking and wasted spend."
+        get="a client report with a 5-line summary and tables, as a draft for you to approve."
+        busy={busy}
+        onSample={trySample}
+      />
+      <div className={styles.grid}>
+        <form className={`tb-clip ${styles.panel}`} onSubmit={run}>
+          <p className={styles.step}>1 · Add the exports</p>
+          <div className={styles.samples}>
+            <span className={styles.samplesLabel}>No exports to hand? Try made-up sample data:</span>
+            <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("sales")}>
+              {SAMPLES.sales.label}
+            </button>
+            <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("leads")}>
+              {SAMPLES.leads.label}
+            </button>
+            <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("month")}>
+              {SAMPLES.month.label}
+            </button>
+          </div>
 
-        <label
-          className={styles.drop}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            pickFiles(e.dataTransfer.files);
-          }}
-        >
-          <input
-            type="file"
-            accept=".csv,text/csv"
+          <FileDrop
+            extensions={UPLOADS.extensions}
             multiple
-            className="sr-only"
-            aria-describedby={id("drop-hint")}
-            onChange={(e) => pickFiles(e.target.files)}
+            title={files.length ? files.map((f) => f.name).join(", ") : "Choose or drop CSV exports"}
+            hintId={id("drop-hint")}
+            hint="Meta Ads and Google Ads with a daily breakdown, plus GA4 if you have it, or a .zip of them. One week, or up to a month. Up to 3 files, 1 MB each. Files are read once and thrown away, never stored."
+            onFiles={pickFiles}
           />
-          <strong>{files.length ? files.map((f) => f.name).join(", ") : "Choose or drop CSV exports"}</strong>
-          <span id={id("drop-hint")}>
-            Meta Ads and Google Ads with a daily breakdown, plus GA4 if you have it. One week, or up to a month. Up to 3
-            files, 1 MB each. Files are read once and thrown away, never stored.
-          </span>
-        </label>
 
-        <p className={styles.step}>2 · About the client</p>
-        <div className={styles.row}>
-          <div className="field-wrap">
-            <label className="field-label" htmlFor={id("client")}>
-              Client name
-            </label>
-            <input
-              id={id("client")}
-              className="field"
-              value={form.clientName}
-              onChange={set("clientName")}
-              maxLength={80}
-              required
-              autoComplete="off"
-            />
-          </div>
-          <div className="field-wrap">
-            <label className="field-label" htmlFor={id("owner")}>
-              Who approves it
-            </label>
-            <input
-              id={id("owner")}
-              className="field"
-              value={form.owner}
-              onChange={set("owner")}
-              maxLength={60}
-              required
-              autoComplete="name"
-            />
-          </div>
-        </div>
-        <div className={styles.row}>
-          <div className="field-wrap">
-            <label className="field-label" htmlFor={id("mode")}>
-              Client goal
-            </label>
-            <select id={id("mode")} className="field" value={form.mode} onChange={set("mode")}>
-              <option value="sales">Online sales (ROAS)</option>
-              <option value="leads">Leads (cost per lead)</option>
-            </select>
-          </div>
-          <div className="field-wrap">
-            <label className="field-label" htmlFor={id("target")}>
-              {sales ? "Target ROAS, e.g. 3" : "Target cost per lead, ₹"} (optional)
-            </label>
-            <input
-              id={id("target")}
-              className="field"
-              inputMode="decimal"
-              value={form.target}
-              onChange={set("target")}
-            />
-          </div>
-        </div>
-
-        <details className={styles.more}>
-          <summary>Last period&apos;s totals, for the comparison (optional)</summary>
+          <p className={styles.step}>2 · About the client</p>
           <div className={styles.row}>
             <div className="field-wrap">
-              <label className="field-label" htmlFor={id("ps")}>
-                Ad spend, ₹
+              <label className="field-label" htmlFor={id("client")}>
+                Client name
               </label>
               <input
-                id={id("ps")}
+                id={id("client")}
                 className="field"
-                inputMode="numeric"
-                value={form.prevSpend}
-                onChange={set("prevSpend")}
+                value={form.clientName}
+                onChange={set("clientName")}
+                maxLength={80}
+                required
+                autoComplete="off"
               />
             </div>
-            {sales ? (
-              <>
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor={id("pr")}>
-                    GA4 revenue, ₹
-                  </label>
-                  <input
-                    id={id("pr")}
-                    className="field"
-                    inputMode="numeric"
-                    value={form.prevRevenue}
-                    onChange={set("prevRevenue")}
-                  />
-                </div>
-                <div className="field-wrap">
-                  <label className="field-label" htmlFor={id("pp")}>
-                    GA4 purchases
-                  </label>
-                  <input
-                    id={id("pp")}
-                    className="field"
-                    inputMode="numeric"
-                    value={form.prevPurchases}
-                    onChange={set("prevPurchases")}
-                  />
-                </div>
-              </>
-            ) : (
+            <div className="field-wrap">
+              <label className="field-label" htmlFor={id("owner")}>
+                Who approves it
+              </label>
+              <input
+                id={id("owner")}
+                className="field"
+                value={form.owner}
+                onChange={set("owner")}
+                maxLength={60}
+                required
+                autoComplete="name"
+              />
+            </div>
+          </div>
+          <div className={styles.row}>
+            <div className="field-wrap">
+              <label className="field-label" htmlFor={id("mode")}>
+                Client goal
+              </label>
+              <select id={id("mode")} className="field" value={form.mode} onChange={set("mode")}>
+                <option value="sales">Online sales (ROAS)</option>
+                <option value="leads">Leads (cost per lead)</option>
+              </select>
+            </div>
+            <div className="field-wrap">
+              <label className="field-label" htmlFor={id("target")}>
+                {sales ? "Target ROAS, e.g. 3" : "Target cost per lead, ₹"} (optional)
+              </label>
+              <input
+                id={id("target")}
+                className="field"
+                inputMode="decimal"
+                value={form.target}
+                onChange={set("target")}
+              />
+            </div>
+          </div>
+
+          <details className={styles.more}>
+            <summary>Last period&apos;s totals, for the comparison (optional)</summary>
+            <div className={styles.row}>
               <div className="field-wrap">
-                <label className="field-label" htmlFor={id("pl")}>
-                  Leads
+                <label className="field-label" htmlFor={id("ps")}>
+                  Ad spend, ₹
                 </label>
                 <input
-                  id={id("pl")}
+                  id={id("ps")}
                   className="field"
                   inputMode="numeric"
-                  value={form.prevLeads}
-                  onChange={set("prevLeads")}
+                  value={form.prevSpend}
+                  onChange={set("prevSpend")}
                 />
               </div>
-            )}
-            <div className="field-wrap">
-              <label className="field-label" htmlFor={id("pse")}>
-                GA4 sessions
-              </label>
-              <input
-                id={id("pse")}
-                className="field"
-                inputMode="numeric"
-                value={form.prevSessions}
-                onChange={set("prevSessions")}
-              />
+              {sales ? (
+                <>
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor={id("pr")}>
+                      GA4 revenue, ₹
+                    </label>
+                    <input
+                      id={id("pr")}
+                      className="field"
+                      inputMode="numeric"
+                      value={form.prevRevenue}
+                      onChange={set("prevRevenue")}
+                    />
+                  </div>
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor={id("pp")}>
+                      GA4 purchases
+                    </label>
+                    <input
+                      id={id("pp")}
+                      className="field"
+                      inputMode="numeric"
+                      value={form.prevPurchases}
+                      onChange={set("prevPurchases")}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="field-wrap">
+                  <label className="field-label" htmlFor={id("pl")}>
+                    Leads
+                  </label>
+                  <input
+                    id={id("pl")}
+                    className="field"
+                    inputMode="numeric"
+                    value={form.prevLeads}
+                    onChange={set("prevLeads")}
+                  />
+                </div>
+              )}
+              <div className="field-wrap">
+                <label className="field-label" htmlFor={id("pse")}>
+                  GA4 sessions
+                </label>
+                <input
+                  id={id("pse")}
+                  className="field"
+                  inputMode="numeric"
+                  value={form.prevSessions}
+                  onChange={set("prevSessions")}
+                />
+              </div>
             </div>
-          </div>
-        </details>
-        <details className={styles.more}>
-          <summary>Anything that changed in this period? (optional)</summary>
-          <div className={styles.row}>
-            <div className="field-wrap">
-              <label className="field-label" htmlFor={id("ed")}>
-                Date
-              </label>
-              <input id={id("ed")} className="field" type="date" value={form.eventDate} onChange={set("eventDate")} />
+          </details>
+          <details className={styles.more}>
+            <summary>Anything that changed in this period? (optional)</summary>
+            <div className={styles.row}>
+              <div className="field-wrap">
+                <label className="field-label" htmlFor={id("ed")}>
+                  Date
+                </label>
+                <input id={id("ed")} className="field" type="date" value={form.eventDate} onChange={set("eventDate")} />
+              </div>
+              <div className="field-wrap">
+                <label className="field-label" htmlFor={id("en")}>
+                  What happened
+                </label>
+                <input
+                  id={id("en")}
+                  className="field"
+                  value={form.eventNote}
+                  onChange={set("eventNote")}
+                  maxLength={140}
+                  placeholder="e.g. new website theme went live"
+                />
+              </div>
             </div>
-            <div className="field-wrap">
-              <label className="field-label" htmlFor={id("en")}>
-                What happened
-              </label>
-              <input
-                id={id("en")}
-                className="field"
-                value={form.eventNote}
-                onChange={set("eventNote")}
-                maxLength={140}
-                placeholder="e.g. new website theme went live"
-              />
-            </div>
-          </div>
-        </details>
+          </details>
 
-        <button className={`btn btn-red tb-btn ${styles.go}`} type="submit" disabled={busy} aria-busy={busy}>
-          {busy ? "Building the report…" : "Build the report"}
-        </button>
-      </form>
+          <button className={`btn btn-red tb-btn ${styles.go}`} type="submit" disabled={busy} aria-busy={busy}>
+            {busy ? "Building the report…" : "Build the report"}
+          </button>
+        </form>
 
-      <section className={`tb-clip ${styles.out}`} aria-labelledby={id("out-title")}>
-        <h3 id={id("out-title")} className={`tb-x ${styles.outTitle}`}>
-          The draft
-        </h3>
-        <p className="sr-only" aria-live="polite">
-          {announce}
-        </p>
-        {!result && !busy && (
-          <p className={styles.empty}>
-            Your draft report appears here. Nothing goes to the client: a person reads and approves it first.
+        <section className={`tb-clip ${styles.out}`} aria-labelledby={id("out-title")}>
+          <h3 id={id("out-title")} className={`tb-x ${styles.outTitle}`}>
+            The draft
+          </h3>
+          <p className="sr-only" aria-live="polite">
+            {announce}
           </p>
-        )}
-        {busy && <div className={styles.skeleton} aria-hidden="true" />}
-        {result && !result.ok && (
-          <p ref={errorBox} tabIndex={-1} role="alert" className={styles.error}>
-            {result.error}
-          </p>
-        )}
-        {result?.ok && (
-          <>
-            <dl className={styles.race}>
-              <div>
-                <dt>Agent</dt>
-                <dd>{result.seconds < 1 ? "Under 1 second" : `${result.seconds.toFixed(1)} seconds`}</dd>
-              </div>
-              <div>
-                <dt>By hand (estimate)</dt>
-                <dd>~{hours} hours</dd>
-              </div>
-              <div>
-                <dt>Check</dt>
-                <dd className={result.status === "draft" ? styles.ok : styles.warn}>
-                  {result.status === "draft"
-                    ? "Ready to review"
-                    : `${result.needsHuman.length} ${result.needsHuman.length === 1 ? "item needs" : "items need"} a human`}
-                </dd>
-              </div>
-            </dl>
-            <ReportView text={result.report} headingRef={reportHeading} />
-            <p className={styles.source}>
-              {result.meta.summarySource === "ai"
-                ? "Summary worded by Claude, then checked line by line against the computed numbers."
-                : "Summary from the built-in template."}{" "}
-              Every number is calculated in code. Report Runner v{result.meta.agentVersion}.
+          {!result && !busy && (
+            <p className={styles.empty}>
+              Your draft report appears here. Nothing goes to the client: a person reads and approves it first.
             </p>
-            <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy}>
-              {copied ? "Copied" : "Copy the report"}
-            </button>
-            <span className="sr-only" aria-live="polite">
-              {copied ? "Report copied" : ""}
-            </span>
-          </>
-        )}
-      </section>
-    </div>
+          )}
+          {busy && <div className={styles.skeleton} aria-hidden="true" />}
+          {result && !result.ok && (
+            <p ref={errorBox} tabIndex={-1} role="alert" className={styles.error}>
+              {result.error}
+            </p>
+          )}
+          {result?.ok && (
+            <>
+              <dl className={styles.race}>
+                <div>
+                  <dt>Agent</dt>
+                  <dd>{result.seconds < 1 ? "Under 1 second" : `${result.seconds.toFixed(1)} seconds`}</dd>
+                </div>
+                <div>
+                  <dt>By hand (estimate)</dt>
+                  <dd>~{hours} hours</dd>
+                </div>
+                <div>
+                  <dt>Check</dt>
+                  <dd className={result.status === "draft" ? styles.ok : styles.warn}>
+                    {result.status === "draft"
+                      ? "Ready to review"
+                      : `${result.needsHuman.length} ${result.needsHuman.length === 1 ? "item needs" : "items need"} a human`}
+                  </dd>
+                </div>
+              </dl>
+              <ReportView text={result.report} headingRef={reportHeading} />
+              <p className={styles.source}>
+                {result.meta.summarySource === "ai"
+                  ? "Summary worded by the AI, then checked line by line against the computed numbers."
+                  : "Summary from the built-in template."}{" "}
+                Every number is calculated in code. Report Runner v{result.meta.agentVersion}.
+              </p>
+              <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy}>
+                {copied ? "Copied" : "Copy the report"}
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copied ? "Report copied" : ""}
+              </span>
+            </>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

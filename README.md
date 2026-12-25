@@ -4,7 +4,7 @@ The marketing site and agent catalogue for Proofwork, styled after the Tabloid d
 
 The first build followed the Signature design in `design/` (light and dark, glass panels, the seal). That version is in the git history at commit `7fca259`.
 
-Three agents run for real so far: Report Runner, Approval Chaser and Brief Builder, which visitors can try on their own pages (see [Live agents](#live-agents)). The other 57 are catalogue listings until they're built, and the customer dashboard isn't built yet. Both come next, from `docs/proofwork-v1-plan.md`.
+Five agents run for real so far: Report Runner, Approval Chaser, Brief Builder, Meeting Recapper and Caption Batcher. Visitors can try them on their own pages, with or without an AI key on the site (see [Live agents](#live-agents)). The other 55 are catalogue listings until they're built, and the customer dashboard isn't built yet. Both come next, from `docs/proofwork-v1-plan.md`.
 
 ## What's in it
 
@@ -17,7 +17,10 @@ Three agents run for real so far: Report Runner, Approval Chaser and Brief Build
 | `/api/match` | `POST` only. The agent matcher |
 | `/api/agents/report-runner` | `POST` only. Runs Report Runner on uploaded CSV exports and returns the draft report |
 | `/api/agents/approval-chaser` | `POST` only. Runs Approval Chaser on an approvals tracker (CSV, with optional chats) or an approval log (JSON) and returns the draft, the nudges and the decisions |
-| `/api/agents/brief-builder` | `POST` only. Runs Brief Builder on kickoff-call notes and returns the draft brief. Needs `ANTHROPIC_API_KEY` |
+| `/api/agents/brief-builder` | `POST` only. Runs Brief Builder on kickoff-call notes and returns the draft brief |
+| `/api/agents/meeting-recapper` | `POST` only. Runs Meeting Recapper on client-call notes and returns the recap email and to-do list |
+| `/api/agents/caption-batcher` | `POST` only. Runs Caption Batcher on a content calendar (CSV) and brand rules and returns the captions, also as CSV |
+| `/api/health` | `GET`. `{ ai, model }`: whether the agents have an AI model, and which. Never the key |
 | `/sitemap.xml`, `/robots.txt` | Generated from the agent list |
 | `/dev/ui` | Component sheet for the Tabloid look. Returns 404 in production unless `SHOW_DEV_UI=1` at build time |
 
@@ -56,9 +59,9 @@ npm run db:migrate
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint (Next.js rules) |
 | `npm run typecheck` | TypeScript, no output files |
-| `npm test` | Unit tests (Vitest): formatting, pricing, data, lead validation, rate limit, agent matching, and the three live agents with a stand-in for Claude. Free, no key needed |
+| `npm test` | Unit tests (Vitest): formatting, pricing, data, lead validation, rate limit, agent matching, and the five live agents with a stand-in for the AI. Free, no key needed |
 | `npm run test:live` | The same agents against the real Claude API. Needs `ANTHROPIC_API_KEY`; costs a little. See [Testing with the real Claude API](#testing-with-the-real-claude-api) |
-| `npm run check:site -- <url>` | Checks a deployed site: each agent answers and Claude is switched on there. Add `--no-claude` for a site without a key |
+| `npm run check:site -- <url>` | Checks a deployed site: each agent answers and the AI is switched on there. Add `--no-claude` for a site without a key |
 | `npm run db:generate` | Write a new SQL migration to `drizzle/` after editing `lib/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 | `npm run db:studio` | Browse the database in Drizzle Studio |
@@ -106,7 +109,9 @@ The site doesn't need one. With no `ANTHROPIC_API_KEY`:
 - the agent matcher uses its word matching;
 - Report Runner uses its template wording (the numbers are the same either way);
 - Approval Chaser decides everything by its rules and uses its own nudge wording, and lists any reply its rules can't read for a person;
-- Brief Builder's page drops the Live stamp and says it isn't switched on yet, and its catalogue card has no "Live: try it now" link.
+- Brief Builder and Meeting Recapper pull only what fixed rules can find word for word, mark the rest `[MISSING]` or leave it for a person, and say so in a banner at the top of the draft;
+- Caption Batcher gives fill-in templates, each marked `[TEMPLATE]`;
+- every agent page says "AI: off".
 
 `npm test` and `npm run check:site -- <url> --no-claude` check all of that for free. Skip `npm run test:live` until you have a key.
 
@@ -120,7 +125,7 @@ npm run check:site -- https://your-site.vercel.app
 
 With no key on the site, add `--no-claude`: it then checks the behaviour above instead, and calls nothing that costs money.
 
-It runs each agent once on the site's own samples and prints PASS, FAIL or WARN per check, for example "the word matcher answered, not Claude" or "Brief Builder's page says Claude isn't switched on: add ANTHROPIC_API_KEY on Vercel, then redeploy". It uses a few Claude calls and counts toward the site's per-visitor limits, so running it more than four or five times in ten minutes from one place hits the lead form's limit. For the lead form, it sends one invalid lead to see whether `DATABASE_URL` is set; nothing is saved. Send one test lead through the form yourself to check that leads reach the database.
+It runs each agent once on the site's own samples and prints PASS, FAIL or WARN per check, for example "the word matcher answered, not Claude" or "AI is off: add ANTHROPIC_API_KEY on Vercel, then redeploy". It uses a few Claude calls and counts toward the site's per-visitor limits, so running it more than four or five times in ten minutes from one place hits the lead form's limit. For the lead form, it sends one invalid lead to see whether `DATABASE_URL` is set; nothing is saved. Send one test lead through the form yourself to check that leads reach the database.
 
 ## Environment variables
 
@@ -131,15 +136,39 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | `NEXT_PUBLIC_SITE_URL` | Yes, once you have a domain | Canonical links, sitemap, share image URLs. On Vercel it falls back to the production `*.vercel.app` URL |
 | `DATABASE_URL` | Yes in production | Neon connection string. Without it in production the form returns an error rather than losing leads silently |
 | `IP_HASH_SALT` | Yes in production | Any long random string. Visitor IPs are stored only as a salted hash for rate limiting |
-| `ANTHROPIC_API_KEY` | Optional, but Brief Builder needs it | Lets the agent matcher use Claude, lets Report Runner have Claude reword its summary, and lets Approval Chaser have Claude read client replies its rules can't and polish its nudges. Brief Builder can't run without it. Without the key the matcher uses word matching, Report Runner uses its template wording, Approval Chaser uses its own wording and lists unclear replies for a person, and Brief Builder's page says it isn't switched on. Read at build time too: the matcher's privacy line and Brief Builder's Live stamp change with it, so redeploy after adding it |
+| `ANTHROPIC_API_KEY` | Optional | Turns on Claude for the agent matcher and all five live agents. See [Without a key](#without-a-key) for what happens when it's empty. The matcher's privacy line is read at build time, so redeploy after adding it |
+| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | Optional | Another AI service for the live agents, used only when `ANTHROPIC_API_KEY` is empty. Set all three. See [The free AI option](#the-free-ai-option-google-gemini) |
 | `MATCH_DAILY_LIMIT` | Optional | Most Claude matches per 24 hours across all visitors (default 500). Past it, everyone gets word matching |
 | `REPORT_RUNNER_DAILY_LIMIT` | Optional | Most Report Runner runs per 24 hours, across all visitors, that may use Claude (default 300). Past it, reports use the template wording |
 | `APPROVAL_CHASER_DAILY_LIMIT` | Optional | Most Approval Chaser runs per 24 hours, across all visitors, that may use Claude (default 300). Past it, replies the rules can't read are listed for a person and nudges keep the built-in wording |
-| `BRIEF_BUILDER_DAILY_LIMIT` | Optional | Most Brief Builder runs per 24 hours across all visitors (default 100). Past it, runs are refused until the count drops |
+| `BRIEF_BUILDER_DAILY_LIMIT` | Optional | Most Brief Builder runs per 24 hours, across all visitors, that may use the AI (default 100). Past it, briefs are made without AI |
+| `MEETING_RECAPPER_DAILY_LIMIT` | Optional | The same for Meeting Recapper (default 100) |
+| `CAPTION_BATCHER_DAILY_LIMIT` | Optional | The same for Caption Batcher (default 50, since a full calendar can take ten AI calls) |
 | `RESEND_API_KEY` | Optional | Turns on the founders' email for each new lead |
 | `FOUNDERS_EMAIL` | With Resend | Comma-separated addresses to notify |
 | `RESEND_FROM` | Optional | Sender on a domain you verified in Resend. Empty means Resend's test sender, which can only email the Resend account owner |
 | `SHOW_DEV_UI` | Optional | `1` at build time keeps `/dev/ui` live in production |
+
+### The free AI option: Google Gemini
+
+The live agents also work with any AI service that has an OpenAI-compatible chat endpoint. Google Gemini has a free plan:
+
+1. Create a key at https://aistudio.google.com/apikey.
+2. Set these in `.env.local`, or on Vercel, and redeploy:
+
+   ```bash
+   LLM_API_KEY=your-key
+   LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+   LLM_MODEL=gemini-3.8-flash
+   ```
+
+3. Open `/api/health`. It should say `{"ai":true,"model":"gemini-3.8-flash"}`.
+
+`gemini-3.8-flash` was Google's current Flash model on 25 December 2026. Names change, so check [Google's model list](https://ai.google.dev/gemini-api/docs/models).
+
+**Don't run real client material on the free plan.** Google's terms say it may use what's sent on unpaid plans to improve its products, that people may read it, and that you shouldn't submit confidential or personal information. A Google project with billing on isn't used that way. The agent pages warn visitors when Gemini is on.
+
+If `ANTHROPIC_API_KEY` is also set, Claude is used and these are ignored. The agent matcher only ever uses Claude. The connection is tested against a stand-in server, not yet against Google's own.
 
 ## Where to change things
 
@@ -153,6 +182,7 @@ All of them are in `.env.example`. Only `.env.example` is committed; `.env` and 
 | Sample jobs in the hero race | `JOBS` in `components/home/RaceCard.tsx`. These are example numbers, and the card says so |
 | FAQ | `FAQS` in `components/home/Faq.tsx`. The same list feeds the FAQ structured data on the home page |
 | The agent matcher | `lib/match.ts`. `GROUPS` lists words that mean the same thing (add the words your customers use), `PHRASES` catches multi-word ones like "cash on delivery", and `SUGGESTIONS` holds the three tappable examples per team type. `tests/match.test.ts` checks that typical phrasings find the right agent, so add a case when you add words |
+| The public contact address | `CONTACT_EMAIL` in `lib/site.ts`. Shown in the footer and on the privacy and terms pages |
 | Colours | Tokens at the top of `app/globals.css`. The design's red `#FF3B1F` is only 3.1:1 on paper and 3.6:1 under white text, so it's kept for big headlines, fills and outlines. Small red text and red surfaces with white text use `--red-ink` (`#D0250C`, 4.6:1 on paper, 5.3:1 with white), which is why the masthead is a shade deeper than the design |
 
 ## Promises the Tabloid copy makes
@@ -174,7 +204,6 @@ These show on the site in [BRACKETS] on purpose.
 
 | Placeholder | Where |
 | --- | --- |
-| `[CONTACT EMAIL]` | `lib/site.ts`. Used in the footer, privacy and terms |
 | `[COMPANY LEGAL NAME]`, `[REGISTERED ADDRESS]` | `app/privacy/page.tsx`, `app/terms/page.tsx` |
 | `[GSTIN]` | `app/terms/page.tsx` |
 | `[DATE]` | Both legal pages ("Last updated") |
@@ -207,9 +236,17 @@ Without a key, past a limit, or if Claude errors, is slow (over 20 seconds) or d
 
 ## Live agents
 
-Agents that actually run live in `lib/live-agents/`, apart from the catalogue data in `data/agents.json`. An agent is live when it's listed in `lib/live-agents/registry.ts` (and, for Brief Builder, when `ANTHROPIC_API_KEY` is set at build time). Its catalogue card then gets a "Live: try it now" link, and its page gets a "Try it now" section.
+Agents that actually run live in `lib/live-agents/`, apart from the catalogue data in `data/agents.json`. An agent is live when it's listed in `lib/live-agents/registry.ts`. Its catalogue card then gets a "Live: try it now" link, and its page gets a "Try it now" section.
 
-Approval Chaser and Brief Builder have a **Your rules** panel on their page. It holds the settings an agency would change: when to nudge, tone, word limit and sign-off for the chaser, and the sections of the brief template for Brief Builder. Each agent declares its settings in its own `settings.ts` (a zod schema plus the form fields), the page draws the form from that, and the visitor's choices are saved in their browser only (`localStorage` key `pw:settings:<agent-id>`). The server checks them against the same schema on every run. Safety rules, such as drafts only and nothing made up, are not settings.
+What all five share:
+
+- **A first run needs nothing filled in.** A blank setting falls back to its default (`blank-settings.ts`), and the draft lists that under "Needs a human". Report Runner is the exception: it asks for the client's name and who approves the report.
+- **How it works, and Try with sample.** Each page opens with a three-step strip (`components/agent/live/HowItWorks.tsx`), one button that runs the agent on made-up data, and "AI: on" or "AI: off" from `/api/health`.
+- **`.zip` files** are opened in the visitor's browser, in memory (`uploads.ts`, with `fflate`). Only the file types the agent reads are unpacked, within its usual limits. A `.zip` inside a `.zip`, or one with over 200 entries, is refused.
+- **Which AI** is chosen in `llm.ts`: Claude first, then the `LLM_*` service, then none.
+- Brief Builder, Meeting Recapper and Caption Batcher share one API handler, `json-route.ts`: same-origin only, 6 runs per IP per 10 minutes, at most 4 at once per server, a daily cap on AI runs, and a 55-second cut-off.
+
+Every agent except Report Runner has a **Your rules** panel on its page. It holds the settings an agency would change, such as when to nudge, the tone, the word limit, or the sections of the brief template. Each agent declares its settings in its own `settings.ts` (a zod schema plus the form fields), the page draws the form from that, and the visitor's choices are saved in their browser only (`localStorage` key `pw:settings:<agent-id>`). The server checks them against the same schema on every run. Safety rules, such as drafts only and nothing made up, are not settings.
 
 ### Report Runner
 
@@ -308,7 +345,9 @@ It prints `21/21 checks passed, 0 critical failures` and `VERDICT: PASS`.
 
 Brief Builder turns the notes or transcript of a client kickoff call into a one-page creative brief: client, project, objective, product, audience, key message, tone, mandatories, deliverables, timeline, budget and approvals. Try it at `/agents/brief-builder#try` with the two made-up calls in `public/samples/brief-builder/`: a clean kickoff transcript, and an intern's messy notes with a timeline that contradicts itself and no budget.
 
-Claude reads the notes (structured output, so the answer has a fixed shape). Then the code checks every line before it reaches the brief (`brief-builder/verify.ts`):
+Without an AI key, `brief-builder/no-ai.ts` pulls exact matches only: "Do:", "Don't:", "Always" and "Never" lines, amounts next to a word like "budget", dates, numbered deliverables such as "six Instagram Reels", and names beside "approves". Everything else is `[MISSING]`.
+
+With a key, the AI reads the notes (structured output, so the answer has a fixed shape). Then the code checks every line before it reaches the brief (`brief-builder/verify.ts`):
 
 - **Every line needs a quote.** Claude must return the words from the notes that each line rests on. A line whose quote isn't in the notes is dropped, and so is one with a number, amount or date that its quote doesn't contain. The brief says how many lines were dropped.
 - **Gaps stay gaps.** Anything the call didn't cover reads `[MISSING: ...]` and goes on the "Needs a human" list. A budget is never estimated.
@@ -322,12 +361,38 @@ Claude reads the notes (structured output, so the answer has a fixed shape). The
 | `brief-builder/settings.ts` | The template sections and the other settings |
 | `brief-builder/index.ts` | The prompt, the answer's schema, and the brief |
 | `brief-builder/verify.ts` | The quote, number and date checks |
+| `brief-builder/no-ai.ts` | The rules used without an AI key |
 | `components/agent/live/BriefBuilderTool.tsx` | The form and brief view on the agent page |
 | `app/api/agents/brief-builder/route.ts` | The API the page calls |
 
-Limits: same-origin requests only, 6 runs per IP per 10 minutes, at most 4 at once per server, `BRIEF_BUILDER_DAILY_LIMIT` runs a day (default 100), notes up to 300 KB, and a 55-second cut-off (Vercel's function limit is set to 60 seconds). By our estimate a brief costs a few US cents.
+Notes can be up to 300 KB. By our estimate a brief costs a few US cents with Claude.
 
 `tests/brief-builder.test.ts` has the upload's 28 checks: both samples, invented quotes and numbers, conflicts, missing sections, the template settings and a failing model. `tests/agent-settings.test.ts` checks that each agent's settings form matches what it accepts, and how Approval Chaser and Brief Builder use their settings.
+
+### Meeting Recapper
+
+Meeting Recapper turns client-call notes or a transcript into a recap email (decisions, action items, open questions) and an internal to-do list. Try it at `/agents/meeting-recapper#try` with the two made-up calls in `public/samples/meeting-recapper/`.
+
+The AI proposes lines, each with a quote. `meeting-recapper/check.ts` then looks at the whole sentence behind each quote:
+
+- **Owners** must be named in the sentence, or be the speaker who said "I will". Otherwise the line says `Owner: [ASK]`.
+- **Dates** must be in the sentence. "By Friday" is repeated as said and flagged, never turned into a date.
+- **Undecided things** ("maybe", "let's see", "not sure", a question) go under open questions, even if the AI calls them decisions or its quote leaves the "maybe" out.
+- **A lost "not"** can't get through: if the AI's wording drops one, the client's own words are used.
+
+Without a key, `no-ai.ts` pulls lines with "will", "by <date>", "action:", "decided" and "agreed", word for word. If the email is over the word limit, open questions are left out first and listed for a person. Tests: `tests/meeting-recapper.test.ts`.
+
+### Caption Batcher
+
+Caption Batcher takes a content calendar (`date, platform, post_type, topic, notes`, up to 40 rows) and the brand's rules, and drafts a caption and two alternates per row, with a CSV to download. Try it at `/agents/caption-batcher#try`.
+
+`caption-batcher/check.ts` tests every text after it's written:
+
+- **Platform limits:** Instagram 2,200 characters and 30 hashtags, LinkedIn 3,000, X 280 (emoji count as 2). Rows for other platforms are left out and listed.
+- **Banned words**, in any case, as plurals, split by hyphens, or inside hashtags. Required hashtags are added by code.
+- **Prices, offers and claims** ("free", "50%", "best", "organic") only when the row itself says them. The list of words is in `check.ts`; it can't know every possible claim, so a person still reads each caption.
+
+A text that fails is asked for once more with the reason, then marked `[REWRITE]` and never shown. Tests: `tests/caption-batcher.test.ts`.
 
 ### Adding the next agent
 
@@ -366,7 +431,7 @@ All of these were run against a production build (`next build` and `next start`)
 - The lead API against a real Postgres 16: valid, invalid, honeypot, bad JSON, wrong content type, cross-origin, `GET`, and the rate limit.
 - Report Runner: 34 unit tests (the upload's 32 plus 2 for date handling), and 16 more for real export layouts. A browser script loads both samples and builds both reports. It checks the numbers, the DRAFT line, the needs-a-human list, focus moving to the result or the error, keyboard access to the file picker, rejection of unknown and non-CSV files, the catalogue's Live link, and no sideways scrolling at 360px. axe reports 0 violations on the finished report. Against a stand-in Claude API, clean rewording is used and invented numbers fall back to the template. Against a real Postgres 16, the per-IP limit returns 429 on the 11th run, and the daily Claude cap switches to the template. A second script runs the November Google Ads sample in the browser and checks it against the file's own totals.
 - Approval Chaser: 25 unit tests for the tracker and 53 for the log, and `grade.py` gives PASS (21/21) on the log. A browser script runs both tracker samples and the JSON log. It checks the summary line, the decisions table, the nudge cards with their email subject and Copy buttons, the escalation and resume date, focus, a tracker with the wrong columns, and the wrong content type. It also checks that **Your rules** are remembered after a reload, change the nudges (formal tone), clamp out-of-range numbers, and explain a bad saved rule, and that reset keeps the approver's name. axe reports 0 violations on the draft and with the rules open at 360px. Lighthouse mobile on its page: 98 / 100 / 100 / 100.
-- Brief Builder: 28 unit tests, plus 12 shared settings tests. Against a stand-in Claude API, a browser script builds both sample briefs and checks the request (structured output with the brief's schema, low effort, the refusal fallback). It checks the conflict and missing flags, that notes telling Claude to invent a budget still give `[MISSING: budget]` with the dropped line counted, that a refusal gives a clean error, a shorter template, too few sections, adding a notes file, the rate limit on the 7th run, cross-origin and the wrong content type, and 360px. axe reports 0 violations. Lighthouse mobile on its page: 99 / 100 / 100 / 100. With no key at build time, the page drops the Live stamp and says runs won't work. It hasn't been run against the real Claude API yet: `npm run test:live` does that (see [Testing with the real Claude API](#testing-with-the-real-claude-api)). The live tests themselves were tried against a stand-in API, all 13 passing, and the site check against a local production build.
+- Brief Builder: 28 unit tests, plus 12 shared settings tests. Against a stand-in Claude API, a browser script builds both sample briefs and checks the request (structured output with the brief's schema, low effort, the refusal fallback). It checks the conflict and missing flags, that notes telling Claude to invent a budget still give `[MISSING: budget]` with the dropped line counted, that a refusal gives a clean error, a shorter template, too few sections, adding a notes file, the rate limit on the 7th run, cross-origin and the wrong content type, and 360px. axe reports 0 violations. Lighthouse mobile on its page: 99 / 100 / 100 / 100. (These checks were run on version 1.0, before the no-AI mode.) It hasn't been run against the real Claude API yet: `npm run test:live` does that (see [Testing with the real Claude API](#testing-with-the-real-claude-api)). The live tests themselves were tried against a stand-in API, all 13 passing, and the site check against a local production build.
 - With `prefers-reduced-motion`, every animation is off (rolling words, ticker, card lifts, button wobble, the race bars and ring) and the race shows its result at once.
 
 `npm audit` reports nothing for production dependencies. It flags a moderate issue in esbuild through `drizzle-kit`, which only affects the dev tool's local server.
@@ -430,11 +495,11 @@ git push -u origin main
 
 Optional but worth it: in the Vercel project, go to **Settings → Functions** and set the function region to the one nearest your Neon database (Singapore, `sin1`, if Neon is in Singapore). The lead form round trip gets faster.
 
-### 4. Claude for the agent matcher (optional)
+### 4. Claude for the matcher and the agents (optional)
 
 1. Sign in at https://console.anthropic.com, add billing, then **Settings → API keys → Create key**. Copy it.
 2. In **Settings → Limits**, set a monthly spend limit you're comfortable with.
-3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day), `REPORT_RUNNER_DAILY_LIMIT` (default 300 reworded reports a day), `APPROVAL_CHASER_DAILY_LIMIT` (default 300 runs a day that may use Claude) and `BRIEF_BUILDER_DAILY_LIMIT` (default 100 briefs a day). Brief Builder only shows as live once the key is set, so redeploy after adding it.
+3. In Vercel: **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. Optionally add `MATCH_DAILY_LIMIT` (default 500 matches a day), `REPORT_RUNNER_DAILY_LIMIT` (default 300 reworded reports a day), `APPROVAL_CHASER_DAILY_LIMIT` (default 300 runs a day that may use Claude) and the other limits in `.env.example`.
 4. Redeploy (**Deployments**, three-dot menu on the latest one, **Redeploy**). The matcher's note under its heading should now say answers go to Claude. Try a few odd phrasings, like "parties ke bills tally mein chadhana".
 
 ### 5. Email notifications (optional, Resend)

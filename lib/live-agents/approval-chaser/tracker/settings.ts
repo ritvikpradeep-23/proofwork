@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AgentSettingsSpec } from "../../types";
 
 export const ChaserSettingsSchema = z.object({
-  accountManager: z.string().trim().min(1, "Account manager is required").max(60),
+  accountManager: z.string().trim().min(1).max(60),
   nudgeAfterDays: z.number().int().min(1).max(30), // pending this many days since sent
   minDaysBetweenNudges: z.number().int().min(1).max(30),
   maxNudgesBeforeEscalate: z.number().int().min(1).max(10), // after this many, escalate instead
@@ -16,7 +16,7 @@ export const ChaserSettingsSchema = z.object({
 export type ChaserSettings = z.infer<typeof ChaserSettingsSchema>;
 
 export const CHASER_DEFAULTS: ChaserSettings = {
-  accountManager: "",
+  accountManager: "Account manager",
   nudgeAfterDays: 2,
   minDaysBetweenNudges: 2,
   maxNudgesBeforeEscalate: 2,

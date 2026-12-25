@@ -13,7 +13,7 @@ import { compute, type ChaserFacts } from "./compute";
 import { InputError, LIMITS, cleanText, readLog } from "./input";
 import { readUnclearReplies } from "./read-replies";
 import { needsHuman, nudges, render, type Nudge } from "./render";
-import { chaserSettingsSpec } from "./tracker/settings";
+import { CHASER_DEFAULTS, chaserSettingsSpec } from "./tracker/settings";
 import { runTracker, TRACKER_LIMITS, type TrackerFacts, type TrackerInput } from "./tracker/run";
 
 export { TRACKER_LIMITS, type TrackerFacts, type TrackerInput };
@@ -33,12 +33,8 @@ export const APPROVAL_CHASER_LIMITS = {
   maxRowsPerFile: LIMITS.maxItems,
 };
 
-const Context = z.object({
-  owner: z
-    .string()
-    .transform((s) => cleanText(s, 80))
-    .pipe(z.string().min(1, "Who approves the nudges is required.")),
-});
+/** A blank approver never stops a run: the draft names the role, and says so under "Needs a human". */
+const Context = z.object({ owner: z.string().nullish().transform((s) => cleanText(s ?? "", 80)) });
 
 /** The decisions as JSON, in the shape the test kit's grade.py checks. */
 export interface ChaserOutput {
@@ -102,7 +98,7 @@ export const approvalChaser: ApprovalChaserAgent = {
     name: "Approval Chaser",
     niche: "agency",
     job: "Works out which client approvals are pending, who to nudge, wait on or escalate today, and drafts polite nudges.",
-    version: "1.1.0",
+    version: "1.2.0",
     teamTimeMinutes: 45,
     inputs: [
       "Approvals tracker (CSV) and recent client chats (optional), or an approval log (JSON)",
@@ -124,14 +120,12 @@ export const approvalChaser: ApprovalChaserAgent = {
 
 async function runLog(input: LogInput, opts?: RunOpts): Promise<AgentResult<ChaserResultFacts | null>> {
   const started = Date.now();
-  if (typeof input.log !== "string" || !input.log.trim()) return reject(["Add the approval log first."], started);
-  if (input.log.length > LIMITS.maxBytes) return reject(["The approval log is larger than 512 KB."], started);
-  const ctx = Context.safeParse(input.context);
+  if (typeof input.log !== "string" || !input.log.trim()) return reject(["There's no approval log yet, so paste it or choose a .json file."], started);
+  if (input.log.length > LIMITS.maxBytes) return reject(["The approval log is larger than 512 KB, so export only the open items."], started);
+  const ctx = Context.safeParse(input.context ?? {});
   if (!ctx.success)
-    return reject(
-      ctx.error.issues.map((i) => i.message),
-      started,
-    );
+    return reject(["The approver's name isn't text, so type it under \"Who approves the nudges\"."], started);
+  const owner = ctx.data.owner || CHASER_DEFAULTS.accountManager;
 
   let log;
   try {
@@ -144,8 +138,11 @@ async function runLog(input: LogInput, opts?: RunOpts): Promise<AgentResult<Chas
   const { readings, used } = await readUnclearReplies(log, opts?.llm, opts?.signal);
   const facts = compute(log, readings);
   const drafts = nudges(facts);
-  const needs = needsHuman(facts);
-  const report = render(facts, ctx.data.owner);
+  const ownerNote = ctx.data.owner
+    ? []
+    : [`Who approves the nudges was left blank, so this draft uses "${owner}". Fill it in and run again to change it.`];
+  const needs = [...ownerNote, ...needsHuman(facts)];
+  const report = render(facts, owner, ownerNote);
 
   return {
     status: needs.length ? "needs_input" : "draft",
