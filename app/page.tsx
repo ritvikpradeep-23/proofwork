@@ -2,6 +2,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Catalogue } from "@/components/home/Catalogue";
 import { Claim } from "@/components/home/Claim";
+import { Deals } from "@/components/home/Deals";
 import { Faq, FAQS } from "@/components/home/Faq";
 import { Hero } from "@/components/home/Hero";
 import { Matcher } from "@/components/home/Matcher";
@@ -18,7 +19,13 @@ export default function Home() {
   const niches = NICHES.map((n) => ({ ...n }));
   const names = Object.fromEntries(AGENTS.map((a) => [a.id, a.name]));
   const hours = Object.fromEntries(AGENTS.map((a) => [a.id, a.hrs]));
-  const packs = PACKS.map((p) => ({ name: p.name, agents: p.agents.map((a) => a.name) }));
+  const packs = PACKS.map((p) => ({
+    niche: p.niche.id,
+    name: p.name,
+    business: p.niche.name,
+    short: p.niche.short,
+    agents: p.agents.map(({ id, name, job, proof, hrs }) => ({ id, name, job, proof, hrs, live: isLiveAgent(id) })),
+  }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -41,10 +48,11 @@ export default function Home() {
       <main id="main">
         <Hero agentCount={AGENTS.length} />
         <Matcher agents={agents} niches={niches} ai={claudeEnabled()} />
-        {/* The picked bar sticks to the bottom of the screen through these three sections. */}
+        {/* The picked bar sticks to the bottom of the screen through these four sections. */}
         <div>
+          <Deals packs={packs} />
           <Catalogue agents={agents} niches={niches} />
-          <Pricing packs={packs} />
+          <Pricing />
           <Faq />
           <ProofBar hours={hours} />
         </div>

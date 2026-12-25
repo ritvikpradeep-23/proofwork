@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { Chip } from "@/components/ui/Chip";
+import { useNicheQuery, writeNiche, writeSearch } from "@/lib/niche-query";
 import { useProofStore } from "@/lib/proof-store";
 import styles from "./Catalogue.module.css";
 
@@ -26,49 +27,13 @@ const FIRST_PAGE = 12;
 /** The design's tilts, repeated across the grid. */
 const ROTS = ["-1.2deg", "0.8deg", "-0.5deg", "1.4deg", "-1.6deg", "0.4deg"];
 
-/* ── URL query (?niche=ca&q=invoice) as an external store ──────────────────────
- * The URL is the source of truth for the filters, so links can be shared. Reading it
- * through useSyncExternalStore keeps the server render (no query) and hydration in step,
- * then switches to the real query without an extra effect. */
-const URL_EVENT = "pw:url";
-
-function subscribeUrl(cb: () => void) {
-  window.addEventListener("popstate", cb);
-  window.addEventListener(URL_EVENT, cb);
-  return () => {
-    window.removeEventListener("popstate", cb);
-    window.removeEventListener(URL_EVENT, cb);
-  };
-}
-
-function writeQuery(niche: string, q: string) {
-  const url = new URL(window.location.href);
-  if (niche && niche !== "all") url.searchParams.set("niche", niche);
-  else url.searchParams.delete("niche");
-  if (q.trim()) url.searchParams.set("q", q.trim());
-  else url.searchParams.delete("q");
-  if (url.href !== window.location.href) {
-    // Keep Next's history state so back/forward still work with the App Router.
-    window.history.replaceState(window.history.state, "", url);
-    window.dispatchEvent(new Event(URL_EVENT));
-  }
-}
-
 function matches(a: CatalogueAgent, q: string) {
   return `${a.name} ${a.job} ${a.in} ${a.out}`.toLowerCase().includes(q);
 }
 
 /** "Help wanted": search, industry chips and the agents as taped-up clippings. */
 export function Catalogue({ agents, niches }: { agents: CatalogueAgent[]; niches: NicheLite[] }) {
-  const search = useSyncExternalStore(
-    subscribeUrl,
-    () => window.location.search,
-    () => "",
-  );
-  const params = new URLSearchParams(search);
-  const nicheParam = params.get("niche") ?? "all";
-  const niche = niches.some((n) => n.id === nicheParam) ? nicheParam : "all";
-  const urlQ = params.get("q") ?? "";
+  const { niche, q: urlQ } = useNicheQuery(niches);
 
   // What the visitor is typing. null = not typed yet, so show the URL's value.
   const [draft, setDraft] = useState<string | null>(null);
@@ -98,7 +63,7 @@ export function Catalogue({ agents, niches }: { agents: CatalogueAgent[]; niches
     setDraft(value);
     if (debounce.current) clearTimeout(debounce.current);
     // Debounced: Safari throttles replaceState if it's called on every keystroke.
-    debounce.current = setTimeout(() => writeQuery(niche, value), 250);
+    debounce.current = setTimeout(() => writeSearch(value), 250);
   }
 
   function onShowAll() {
@@ -137,7 +102,7 @@ export function Catalogue({ agents, niches }: { agents: CatalogueAgent[]; niches
           className="tb-btn"
           pressed={niche === "all"}
           count={agents.length}
-          onClick={() => writeQuery("all", qText)}
+          onClick={() => writeNiche("all")}
         >
           All
         </Chip>
@@ -147,7 +112,7 @@ export function Catalogue({ agents, niches }: { agents: CatalogueAgent[]; niches
             className="tb-btn"
             pressed={niche === n.id}
             count={agents.filter((a) => a.niche === n.id).length}
-            onClick={() => writeQuery(n.id, qText)}
+            onClick={() => writeNiche(n.id)}
             title={n.name}
           >
             {n.short}
@@ -196,6 +161,12 @@ export function Catalogue({ agents, niches }: { agents: CatalogueAgent[]; niches
             );
           })}
         </ul>
+      )}
+
+      {niche !== "all" && !q && (
+        <p className={styles.deal}>
+          Want all five? <a href="#deals">See the package deal</a>
+        </p>
       )}
 
       {matched.length === 0 && <p className={styles.empty}>No agent for that yet. Tip us off and we might build it.</p>}

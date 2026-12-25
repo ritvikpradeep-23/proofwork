@@ -25,3 +25,15 @@ export function proofListPrice(count: number): number {
   if (count <= 0) return 0;
   return Math.floor(count / TEAM_SIZE) * PRICE_TEAM + (count % TEAM_SIZE) * PRICE_SINGLE;
 }
+
+/** Rupees paid for each hour given back, over an average month. */
+export function pricePerHourBack(monthly: number, hoursPerWeek: number): number {
+  return monthly / ((hoursPerWeek * 52) / 12);
+}
+
+/** How many more agents finish a team of five and what they add, once it's one or two away. */
+export function bundleNudge(count: number): { more: number; extra: number } | null {
+  const more = TEAM_SIZE - (count % TEAM_SIZE);
+  if (count <= 0 || more > 2) return null;
+  return { more, extra: proofListPrice(count + more) - proofListPrice(count) };
+}

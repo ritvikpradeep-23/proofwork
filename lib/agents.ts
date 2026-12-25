@@ -1,10 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import raw from "@/data/agents.json";
+import { TEAM_SIZE } from "@/lib/pricing";
 
 /*
  * data/agents.json, validated with zod when the site is built. If the file is wrong
- * (missing field, duplicate id, agent pointing at an unknown niche, pack naming a missing agent),
+ * (missing field, duplicate id, agent pointing at an unknown niche, a niche without a pack of five),
  * `next build` fails with the zod error instead of shipping a broken catalogue.
  * Server-only so zod and the raw JSON stay out of the browser bundle; client components
  * get the (already validated) data as props.
@@ -42,32 +43,32 @@ const DataSchema = z
       if (!nicheIds.has(a.niche))
         ctx.addIssue({ code: "custom", message: `Agent "${a.id}" uses unknown niche "${a.niche}"` });
     }
-    for (const pack of PACK_IDS) {
-      for (const id of pack.ids) {
-        if (!agentIds.has(id))
-          ctx.addIssue({ code: "custom", message: `${pack.name} agent "${id}" is not in agents.json` });
-      }
+    for (const n of d.niches) {
+      if (!PACK_NAMES[n.id]) ctx.addIssue({ code: "custom", message: `Niche "${n.id}" has no name in PACK_NAMES` });
+      const count = d.agents.filter((a) => a.niche === n.id).length;
+      if (count !== TEAM_SIZE)
+        ctx.addIssue({ code: "custom", message: `Niche "${n.id}" has ${count} agents; its pack needs ${TEAM_SIZE}` });
     }
   });
 
 export type Niche = z.infer<typeof NicheSchema>;
 export type Agent = z.infer<typeof AgentSchema>;
 
-/** Ready-made teams of five shown under Price check, in the design's order. */
-const PACK_IDS = [
-  {
-    name: "Agency pack",
-    ids: ["report-runner", "brief-builder", "caption-batcher", "approval-chaser", "competitor-watch"],
-  },
-  {
-    name: "D2C pack",
-    ids: ["review-responder", "listing-writer", "cod-confirmer", "stock-alert", "order-status-desk"],
-  },
-  {
-    name: "CA firm pack",
-    ids: ["invoice-reader", "gstr2b-matcher", "document-chaser", "deadline-desk", "statement-sorter"],
-  },
-] as const;
+/** What each business's team of five is called under Package deals. The pack is that business's five agents. */
+const PACK_NAMES: Record<string, string> = {
+  agency: "Agency pack",
+  saas: "SaaS pack",
+  ecom: "D2C pack",
+  ca: "CA firm pack",
+  hr: "HR pack",
+  re: "Real estate pack",
+  clinic: "Clinic pack",
+  edu: "Education pack",
+  legal: "Legal pack",
+  hosp: "Hospitality pack",
+  logi: "Logistics pack",
+  dev: "Dev shop pack",
+};
 
 const parsed = DataSchema.safeParse(raw);
 if (!parsed.success) {
@@ -90,9 +91,11 @@ export function getNiche(id: string): Niche {
   return n;
 }
 
-export const PACKS: readonly { name: string; agents: readonly Agent[] }[] = PACK_IDS.map((p) => ({
-  name: p.name,
-  agents: p.ids.map((id) => byId.get(id)!),
+/** One ready-made team of five per business, in the catalogue's order. */
+export const PACKS: readonly { niche: Niche; name: string; agents: readonly Agent[] }[] = NICHES.map((n) => ({
+  niche: n,
+  name: PACK_NAMES[n.id]!,
+  agents: AGENTS.filter((a) => a.niche === n.id),
 }));
 
 export function agentsInNiche(nicheId: string): Agent[] {

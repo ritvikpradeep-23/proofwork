@@ -10,7 +10,7 @@ Five agents run for real so far: Report Runner, Approval Chaser, Brief Builder, 
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: masthead and ticker, hero with the "Caught on camera" race, Find yours (the agent matcher), Help wanted (the catalogue), the picked bar, Price check, You asked (FAQ), the claim form |
+| `/` | Home: masthead and ticker, hero with the "Caught on camera" race, Find yours (the agent matcher), Package deals (a business picker and its pack of five), Help wanted (the catalogue), the picked bar, Price check, You asked (FAQ), the claim form |
 | `/agents/[id]` | One static page per agent (60), each with its own share image. Live agents also get a "Try it now" tool on the page |
 | `/privacy`, `/terms` | Draft placeholders, marked as drafts on the page |
 | `/api/leads` | `POST` only. Validates, rate-limits, saves the lead, emails the founders |
@@ -174,8 +174,8 @@ If `ANTHROPIC_API_KEY` is also set, Claude is used and these are ignored. The ag
 
 | To change | Edit |
 | --- | --- |
-| Agents | `data/agents.json`. The build checks it with zod (unique ids, every niche exists, every pack agent exists) and fails with a readable message if something's off |
-| The three packs under Price check | `PACK_IDS` in `lib/agents.ts` |
+| Agents | `data/agents.json`. The build checks it with zod (unique ids, every niche exists, five agents per niche) and fails with a readable message if something's off |
+| Package deals | One pack per business: its five agents in `data/agents.json`, named by `PACK_NAMES` in `lib/agents.ts`. The build fails if a business doesn't have exactly five. "Live now" follows `lib/live-agents/registry.ts` |
 | The masthead word | `MASTHEAD` in `lib/site.ts`. The design prints "Proof."; the site prints "Proofwork.", by decision. Header, footer and share images follow it |
 | Ticker lines | `TICKER` in `components/site/Header.tsx` |
 | Prices | `lib/pricing.ts`. Every price on the site reads from it. The proof list counts each full five as the ₹9,999 bundle and the rest at ₹2,499. Yearly is 10 months, shown per month. The ₹ / $ switch uses the fixed rate `FX_INR_PER_USD` (83) in `lib/format.ts`, and the page prints that rate. The ticker's "From ₹2,499" and "Five for ₹9,999" are typed out in `Header.tsx`, so change those by hand |
@@ -191,7 +191,7 @@ The Tabloid design brought new lines and offers, and they're live as written. Ch
 
 - Prices in US dollars at a fixed ₹83 = $1 (the ₹ / $ switch under Price check).
 - "Refer a business: you both get a month free."
-- "Any 5 agents, swap monthly" and the Agency, D2C and CA firm packs at ₹9,999 each.
+- "Any 5 agents, swap monthly" and a pack for each of the 12 business types at ₹9,999. Agents that don't run yet are marked "Coming soon", and the pack says "We'll tell you which are ready before you pay anything."
 - "First 10 teams free!" on the claim form.
 - Ticker: "No proof, no pay", "Approval on every action", "Made in Kerala", "Cancel any month".
 - Masthead: "60 AI agents · free proof inside · Thrissur" and the footer's "Printed in Thrissur, Kerala".
