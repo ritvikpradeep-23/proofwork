@@ -1,0 +1,16 @@
+[FAKE SAMPLE DATA - Proofwork test kit. All people, businesses, numbers and IDs are invented.]
+
+Client call transcript (Google Meet, 15 Dec 2026, 24 min) - auto-transcribed, lightly cleaned
+Attendees: Anjali Varghese (Marketing Head, Vellam Organics), Meera Krishnan (Account Lead, agency), Faisal Rahman (Creative Lead, agency)
+
+Meera: Thanks for joining, Anjali. Shall we start with the January calendar?
+Anjali: Yes. We decided internally to push the coconut oil range in January, not the ghee.
+Faisal: Good. I'll send the revised calendar by 18 December.
+Anjali: I will share the new product photos by 20 December.
+Meera: On ads, last month we spent ₹64,000. Do you want to change that?
+Anjali: Maybe we go up to ₹80,000 for Pongal, let's see after the calendar.
+Meera: Fine. We agreed to keep the ad budget at ₹64,000 until then.
+Faisal: Someone will need to check the FSSAI number on the new labels.
+Anjali: Also the influencer idea, I'm not sure about it yet.
+Meera: Okay. I'll set up a call with the packaging vendor by Friday.
+Anjali: Thanks, talk soon.

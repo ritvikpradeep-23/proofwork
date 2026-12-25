@@ -16,7 +16,7 @@
   "agents": [
     {"id":"report-runner","niche":"agency","name":"Report Runner","job":"Builds the weekly client performance report from ad and analytics data.","in":"Meta Ads, Google Ads, GA4","out":"Branded PDF + 5-line summary","proof":"Last month's report for one client","hrs":4},
     {"id":"brief-builder","niche":"agency","name":"Brief Builder","job":"Turns a client kickoff call into a structured creative brief.","in":"Call transcript or notes","out":"One-page brief in your template","proof":"A past kickoff call vs. the brief your team wrote","hrs":2},
-    {"id":"caption-batcher","niche":"agency","name":"Caption Batcher","job":"Drafts a month of social captions in the client's brand voice.","in":"Content calendar + 10 past posts","out":"Captions sheet ready for review","proof":"Last month's calendar","hrs":5},
+    {"id":"caption-batcher","niche":"agency","name":"Caption Batcher","job":"Drafts a month of social captions inside the client's brand rules.","in":"Content calendar + brand rules","out":"Captions sheet ready for review","proof":"Last month's calendar","hrs":5},
     {"id":"approval-chaser","niche":"agency","name":"Approval Chaser","job":"Tracks pending client approvals and sends polite nudges.","in":"Gmail, Slack, WhatsApp","out":"Nudges + daily pending list","proof":"A past project's approval thread","hrs":2},
     {"id":"competitor-watch","niche":"agency","name":"Competitor Watch","job":"Sends a weekly digest of competitors' new ads, posts and offers.","in":"Meta Ad Library, competitor sites","out":"Weekly digest email","proof":"A competitor audit you already did","hrs":3},
 
@@ -24,7 +24,7 @@
     {"id":"changelog-writer","niche":"saas","name":"Changelog Writer","job":"Turns merged pull requests into customer-friendly release notes.","in":"GitHub, Linear","out":"Changelog post + email draft","proof":"Your last release notes","hrs":2},
     {"id":"churn-signal","niche":"saas","name":"Churn Signal","job":"Flags accounts whose usage is dropping and drafts a check-in.","in":"Usage export, Razorpay/Stripe","out":"At-risk list + draft emails","proof":"Last quarter's churned accounts","hrs":3},
     {"id":"lead-researcher","niche":"saas","name":"Lead Researcher","job":"Enriches new signups with company, role and size, then scores fit.","in":"Signup list, HubSpot","out":"Scored leads in your CRM","proof":"Your last 100 signups","hrs":4},
-    {"id":"meeting-recapper","niche":"saas","name":"Meeting Recapper","job":"Writes the call summary and action items and updates the CRM.","in":"Zoom or Meet recording","out":"Recap + CRM notes","proof":"Three recorded sales calls","hrs":3},
+    {"id":"meeting-recapper","niche":"saas","name":"Meeting Recapper","job":"Writes the client call summary and action items from your notes.","in":"Call transcript or meeting notes","out":"Recap email + team to-do list","proof":"Notes from three past client calls","hrs":3},
 
     {"id":"review-responder","niche":"ecom","name":"Review Responder","job":"Replies to marketplace and Google reviews and escalates complaints.","in":"Amazon, Flipkart, Google reviews","out":"Draft replies + complaint list","proof":"Your last 100 reviews","hrs":3},
     {"id":"listing-writer","niche":"ecom","name":"Listing Writer","job":"Writes product titles, bullets and descriptions from a spec sheet.","in":"Product spec sheet","out":"Marketplace-ready listings","proof":"20 listings you already wrote","hrs":4},

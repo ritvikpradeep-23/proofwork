@@ -142,28 +142,42 @@ const CHANNEL: Record<string, Item["channel"]> = {
   slack: "Slack",
 };
 
+/** Columns the tracker can't do without, and what goes in each. The rest are optional. */
+const REQUIRED: Record<string, string> = {
+  item_id: "a short id per row, like AP-101",
+  client: "the client's name",
+  contact: "the person who approves",
+  item: "what is waiting for approval",
+  sent_to_client: "the date it was sent, like 2026-12-10",
+  status: "values like pending/approved",
+};
+
 export function readTracker(text: string, today: string, maxRows: number): Item[] {
   const t = parseCsv(text, maxRows, "tracker");
-  for (const col of ["item_id", "client", "contact", "item", "sent_to_client", "status"])
-    if (!t.headers.includes(col))
-      throw new InputError(
-        `The tracker needs these columns: item_id, client, contact, channel, item, sent_to_client, last_nudge, status. Missing: ${col}.`,
-      );
+  const missing = Object.keys(REQUIRED).filter((c) => !t.headers.includes(c));
+  if (missing.length === 1)
+    throw new InputError(
+      `Your tracker has no \`${missing[0]}\` column. Add one with ${REQUIRED[missing[0]!]}, or download the sample to see the format.`,
+    );
+  if (missing.length)
+    throw new InputError(
+      `The tracker needs these columns: ${Object.keys(REQUIRED).join(", ")}. Yours has no ${missing.join(", ")}, so add them, or download the sample to see the format.`,
+    );
   const seen = new Set<string>();
   return t.rows.map((r, i) => {
     const where = `tracker row ${i + 2}`;
     const id = cleanText(r["item_id"] ?? "", 30);
-    if (!id) throw new InputError(`${where}: item_id is blank.`);
-    if (seen.has(id)) throw new InputError(`${where}: item_id ${id} appears twice.`);
+    if (!id) throw new InputError(`${where}: item_id is blank, so give the row a short id like AP-101.`);
+    if (seen.has(id)) throw new InputError(`${where}: item_id ${id} appears twice, so give each row its own id.`);
     seen.add(id);
     const notes = cleanText(r["notes"] ?? "", 200);
     const countCol = r["nudge_count"] ?? r["nudges"];
     const fromNotes = /(\d+)\s+nudges?/i.exec(notes);
     const lastNudge = r["last_nudge"]?.trim() ? date(r["last_nudge"], where) : null;
     const nudges = countCol?.trim() ? Number(countCol) : fromNotes ? Number(fromNotes[1]) : lastNudge ? 1 : 0;
-    if (!Number.isFinite(nudges) || nudges < 0) throw new InputError(`${where}: nudge count isn't a number.`);
+    if (!Number.isFinite(nudges) || nudges < 0) throw new InputError(`${where}: the nudge count isn't a number, so use 0, 1, 2 and so on.`);
     const sent = date(r["sent_to_client"], where);
-    if (days(sent, today) < 0) throw new InputError(`${where}: sent date is after today.`);
+    if (days(sent, today) < 0) throw new InputError(`${where}: the sent date is after today, so correct it or change "Today's date".`);
     return {
       id,
       client: cleanText(r["client"] ?? "", 60),

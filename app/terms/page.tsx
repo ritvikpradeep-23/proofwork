@@ -15,7 +15,7 @@ export default function TermsPage() {
       <p>Last updated: [DATE]. These terms cover use of this website. Paid plans will have their own agreement.</p>
       <h2>Who you&apos;re dealing with</h2>
       <p>
-        [COMPANY LEGAL NAME], [REGISTERED ADDRESS], GSTIN [GSTIN]. Contact: {CONTACT_EMAIL}.
+        [COMPANY LEGAL NAME], [REGISTERED ADDRESS], GSTIN [GSTIN]. Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <h2>Proofs</h2>
       <p>

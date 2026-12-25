@@ -261,9 +261,11 @@ describe("Bad input is rejected clearly", () => {
     log.items.push({ ...item(log, "A1") });
     expect((await run(log)).inputErrors[0]).toMatch(/A1 appears twice/);
   });
-  it("no approver", async () => {
+  it("a blank approver isn't bad input: the draft uses the default and says so", async () => {
     const r = await approvalChaser.run({ log: sampleText, context: { owner: " " } });
-    expect(r.inputErrors[0]).toMatch(/Who approves the nudges is required/);
+    expect(r.inputErrors).toEqual([]);
+    expect(r.report).toContain("awaiting approval by Account manager.");
+    expect(r.needsHuman[0]).toMatch(/left blank/);
   });
   it("neutralises markup in titles", async () => {
     const log = sample();

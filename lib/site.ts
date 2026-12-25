@@ -16,5 +16,5 @@ export const MASTHEAD = "Proofwork";
 export const SITE_DESCRIPTION =
   "Small AI agents for Indian startups and agencies. Each one does one job, and proves itself on your own finished work before you pay.";
 
-/** Placeholders that must be replaced before launch. Listed in README.md. */
-export const CONTACT_EMAIL = "[CONTACT EMAIL]";
+/** Shown in the footer and on the privacy and terms pages, so it is public. */
+export const CONTACT_EMAIL = "ritvikpradeep@gmail.com";

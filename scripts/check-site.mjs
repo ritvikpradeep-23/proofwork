@@ -6,8 +6,8 @@
  *   npm run check:site -- https://your-site.vercel.app
  *
  * For a site deployed without ANTHROPIC_API_KEY, add --no-claude. It then checks that the site
- * works without Claude: word matching, template wording, the chaser's own nudges, and Brief
- * Builder saying it isn't switched on. That mode costs nothing.
+ * works without AI: word matching, template wording, the chaser's own nudges, and the other agents'
+ * no-AI drafts. That mode costs nothing.
  *
  * It runs each agent once on the made-up samples the site serves, so it uses a few Claude calls
  * (a few US cents) and counts toward the site's per-visitor and daily limits.
@@ -23,6 +23,8 @@ if (!/^https?:\/\//.test(base)) {
 }
 
 let failed = 0;
+/** The model /api/health names, once step 1 has asked. */
+let model = "";
 const pass = (m) => console.log(`  PASS  ${m}`);
 const fail = (m) => {
   failed++;
@@ -57,21 +59,34 @@ async function step(name, fn) {
   }
 }
 
+/** Whether the draft came from the AI or the no-AI mode, as expected. */
+const madeBy = (r, what) =>
+  check(
+    r.body.meta?.summarySource === (noClaude ? "template" : "ai"),
+    `${what} made ${noClaude ? "without AI" : "by the AI"} (${r.s} s)`,
+    noClaude ? `expected a ${what} made without AI` : `the ${what} was made without AI: the key isn't set, or today's AI runs are used up`,
+  );
+
 if (noClaude) console.log("Checking that the site works without Claude (--no-claude).");
 
 await step("1. The site is up", async () => {
   const r = await call("/");
   check(r.status === 200 && String(r.body).includes("Proofwork"), `home page (${r.s} s)`, `home page: ${r.status}`);
-  const a = await call("/agents/brief-builder");
-  if (a.status !== 200) return fail(`Brief Builder page: ${a.status}`);
-  const off = String(a.body).includes("switched on");
-  if (noClaude)
-    return check(off, "Brief Builder's page says it isn't switched on yet", "Brief Builder's page shows it as live");
+  for (const id of ["report-runner", "approval-chaser", "brief-builder", "meeting-recapper", "caption-batcher"]) {
+    const a = await call(`/agents/${id}`);
+    check(a.status === 200 && String(a.body).includes("Try with sample"), `${id} is live`, `${id}: no tool on its page`);
+  }
+  const h = await call("/api/health");
+  if (h.status !== 200) return fail(`/api/health: ${why(h)}`);
+  if (noClaude) return check(!h.body.ai, "AI is off, as expected", `AI is on (${h.body.model}): leave out --no-claude`);
   check(
-    !off,
-    "Brief Builder's page shows it as live",
-    "Brief Builder's page says Claude isn't switched on: add ANTHROPIC_API_KEY on Vercel, then redeploy. (No key on purpose? Add --no-claude.)",
+    h.body.ai,
+    `AI is on (${h.body.model})`,
+    "AI is off: add ANTHROPIC_API_KEY on Vercel, then redeploy. (No key on purpose? Add --no-claude.)",
   );
+  model = h.body.model ?? "";
+  if (h.body.ai && !/^claude/.test(model))
+    warn("the agents use another AI service, so the matcher in step 2 answers by word matching");
 });
 
 await step("2. Agent matcher", async () => {
@@ -87,6 +102,7 @@ await step("2. Agent matcher", async () => {
       r.body.source === "claude",
       `Claude picked the agents (${r.s} s): ${r.body.matches.map((m) => m.id).join(", ")}`,
       "the word matcher answered, not Claude. Either ANTHROPIC_API_KEY isn't set on Vercel, the key was rejected, or MATCH_DAILY_LIMIT was reached. Vercel's function logs say which ([match] lines).",
+      model !== "" && !/^claude/.test(model), // expected when the agents use another AI service
     );
   if (r.body.matches.some((m) => m.id === "approval-chaser")) pass("Approval Chaser was among the matches");
   else warn(`Approval Chaser wasn't among the matches: ${r.body.matches.map((m) => m.id).join(", ") || "none"}`);
@@ -159,18 +175,10 @@ await step("5. Brief Builder", async () => {
     today: "2026-12-16",
     settings: { accountLead: "Meera Krishnan" },
   });
-  if (noClaude)
-    return check(
-      r.status === 503 && r.body?.notConfigured,
-      "Brief Builder says it isn't set up, instead of failing",
-      `expected a 503 "not set up" answer, got ${why(r)}`,
-    );
-  if (r.status === 503 && r.body?.notConfigured)
-    return fail("Claude isn't set up on the server: add ANTHROPIC_API_KEY on Vercel, then redeploy");
   if (r.status !== 200) return fail(why(r));
-  pass(`brief built by Claude (${r.s} s)`);
   const report = String(r.body.report);
-  check(report.includes("Nila"), "client found: Nila Handlooms", "the client's name is missing");
+  madeBy(r, "brief");
+  if (!noClaude) check(report.includes("Nila"), "client found: Nila Handlooms", "the client's name is missing");
   check(
     report.includes("CONFLICT"),
     "the two launch dates are shown as a conflict",
@@ -184,7 +192,35 @@ await step("5. Brief Builder", async () => {
   if (Number(r.s) > 45) warn("it took over 45 seconds; runs give up at 55");
 });
 
-await step("6. Lead form", async () => {
+await step("6. Meeting Recapper", async () => {
+  const r = await post("/api/agents/meeting-recapper", {
+    notes: await sample("meeting-recapper/client_call.txt"),
+    callDate: "2026-12-15",
+    settings: { signOff: "Meera Krishnan" },
+  });
+  if (r.status !== 200) return fail(why(r));
+  madeBy(r, "recap");
+  const report = String(r.body.report);
+  check(report.includes("Owner: [ASK]"), "the item nobody took asks for an owner", "no [ASK] for the unowned item");
+  const decided = report.split("What we decided")[1]?.split("Action items")[0] ?? "";
+  check(!decided.includes("80,000"), "the client's 'maybe' isn't a decision", "a 'maybe' was listed as a decision");
+});
+
+await step("7. Caption Batcher", async () => {
+  const r = await post("/api/agents/caption-batcher", {
+    calendar: await sample("caption-batcher/content_calendar.csv"),
+    rules: await sample("caption-batcher/brand_rules.txt"),
+    settings: { approver: "Meera Krishnan" },
+  });
+  if (r.status !== 200) return fail(why(r));
+  madeBy(r, "caption sheet");
+  const rows = String(r.body.csv).split("\r\n").length - 1;
+  check(rows === 6, "all 6 posts have captions", `expected 6 posts, got ${rows}`);
+  const rewrites = (String(r.body.report).match(/^\[REWRITE\]/gm) ?? []).length;
+  if (rewrites) warn(`${rewrites} of 18 texts are marked [REWRITE]`);
+});
+
+await step("8. Lead form", async () => {
   // A deliberately invalid lead: the server checks for its database before it checks the lead, so
   // this shows whether DATABASE_URL is set without saving anything.
   const r = await post("/api/leads", { email: "not-an-email", jobDescription: "" });

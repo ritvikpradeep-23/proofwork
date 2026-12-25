@@ -61,8 +61,8 @@ export const reportRunner: AgentDefinition<ReportRunnerInput, Facts | null> = {
 
     // Limits are checked again here, not only in the API route, so the agent is safe wherever it's called from.
     if (!Array.isArray(input.files) || input.files.length === 0)
-      return reject(["Upload at least one CSV export."], started);
-    if (input.files.length > L.maxFiles) return reject([`Upload at most ${L.maxFiles} files.`], started);
+      return reject(["There are no files yet, so upload at least one CSV export."], started);
+    if (input.files.length > L.maxFiles) return reject([`That's more than ${L.maxFiles} files, so upload one per platform.`], started);
     const total = input.files.reduce((a, f) => a + f.text.length, 0);
     if (input.files.some((f) => f.text.length > L.maxFileBytes) || total > L.maxTotalBytes)
       return reject(
@@ -73,7 +73,11 @@ export const reportRunner: AgentDefinition<ReportRunnerInput, Facts | null> = {
     const ctxParsed = ContextSchema.safeParse(input.context);
     if (!ctxParsed.success)
       return reject(
-        ctxParsed.error.issues.map((i) => `${i.path.join(".") || "form"}: ${i.message}`),
+        ctxParsed.error.issues.map((i) =>
+          i.message.includes(", so ")
+            ? i.message
+            : `The form has a value this agent can't use (${i.path.join(".") || "form"}), so check it and try again.`,
+        ),
         started,
       );
     const ctx: ReportContext = ctxParsed.data;

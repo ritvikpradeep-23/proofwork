@@ -10,10 +10,18 @@ const TABLE_LABEL: Record<string, string> = {
   Platform: "Campaigns",
 };
 
+/** How each agent's first line reads as a heading. */
+const TITLES: [string, string][] = [
+  ["SUMMARY - ", ""],
+  ["CREATIVE BRIEF - ", "Creative brief for "],
+  ["MEETING RECAP - ", "Recap of the call on "],
+  ["CAPTION SHEET - ", "Captions for "],
+];
+
 /** A cell that is a number, an amount, a change or a blank marker. */
 const NUMERIC = /^(?:[₹$]?\s?[-+−]?[\d.,]+\s?(?:%|x|pp)?|-|n\/a|—)$/i;
 
-/** One draft nudge: who it's for, the text, and its own Copy button (each goes to a different client). */
+/** One draft to send or post: who it's for, the text, and its own Copy button. */
 function NudgeCard({ label, subject, text }: { label: string; subject?: string; text: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
@@ -30,11 +38,11 @@ function NudgeCard({ label, subject, text }: { label: string; subject?: string; 
       <figcaption className={styles.nudgeLabel}>{label}</figcaption>
       {subject && <p className={styles.nudgeSubject}>Subject: {subject}</p>}
       <blockquote className={styles.nudgeText}>{text}</blockquote>
-      <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy} aria-label={`Copy nudge: ${label}`}>
-        {copied ? "Copied" : "Copy nudge"}
+      <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy} aria-label={`Copy: ${label}`}>
+        {copied ? "Copied" : "Copy this"}
       </button>
       <span className="sr-only" aria-live="polite">
-        {copied ? "Nudge copied" : ""}
+        {copied ? "Text copied" : ""}
       </span>
     </figure>
   );
@@ -42,13 +50,25 @@ function NudgeCard({ label, subject, text }: { label: string; subject?: string; 
 
 /**
  * Renders a live agent's plain-text draft as React. No raw HTML.
- * The format: a "SUMMARY - " or "CREATIVE BRIEF - " title, numbered lines, | tables |, "- " lists,
- * "Heading:" and ALL-CAPS section lines, "label:" followed by "> nudge text" (with an optional
+ * The format: an optional "Running without AI:" banner, a title (see TITLES), numbered lines, | tables |, "- " lists,
+ * "Heading:" and ALL-CAPS section lines, "label:" followed by one or more "> text" lines (with an optional
  * "Subject:" line between), [MISSING] and CONFLICT flags, and a closing "Status:" line.
  */
 export function ReportView({ text, headingRef }: { text: string; headingRef: React.Ref<HTMLHeadingElement> }) {
   const blocks: React.ReactNode[] = [];
   const lines = text.split("\n");
+  /** The run of "> " lines from `from` on, joined, and the index of its last line. */
+  const quoted = (from: number): [string, number] => {
+    let to = from;
+    while (/^>( |$)/.test(lines[to + 1] ?? "")) to++;
+    return [
+      lines
+        .slice(from, to + 1)
+        .map((q) => q.replace(/^> ?/, ""))
+        .join("\n"),
+      to,
+    ];
+  };
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i]!;
     const next = lines[i + 1] ?? "";
@@ -122,15 +142,24 @@ export function ReportView({ text, headingRef }: { text: string; headingRef: Rea
         </ul>,
       );
     } else if (l.endsWith(":") && next.startsWith("> ")) {
-      blocks.push(<NudgeCard key={i} label={l.slice(0, -1)} text={next.slice(2)} />);
-      i++;
+      const [body, end] = quoted(i + 1);
+      blocks.push(<NudgeCard key={i} label={l.slice(0, -1)} text={body} />);
+      i = end;
     } else if (l.endsWith(":") && next.startsWith("Subject: ") && (lines[i + 2] ?? "").startsWith("> ")) {
-      blocks.push(<NudgeCard key={i} label={l.slice(0, -1)} subject={next.slice(9)} text={lines[i + 2]!.slice(2)} />);
-      i += 2;
-    } else if (l.startsWith("SUMMARY - ") || l.startsWith("CREATIVE BRIEF - ")) {
+      const [body, end] = quoted(i + 2);
+      blocks.push(<NudgeCard key={i} label={l.slice(0, -1)} subject={next.slice(9)} text={body} />);
+      i = end;
+    } else if (l.startsWith("Running without AI:")) {
+      blocks.push(
+        <p key={i} className={styles.error} role="note">
+          {l}
+        </p>,
+      );
+    } else if (TITLES.some(([t]) => l.startsWith(t))) {
+      const [prefix, heading] = TITLES.find(([t]) => l.startsWith(t))!;
       blocks.push(
         <h3 key={i} ref={headingRef} tabIndex={-1} className={`tb-x ${styles.reportTitle}`}>
-          {l.replace(/^SUMMARY - /, "").replace(/^CREATIVE BRIEF - /, "Creative brief for ")}
+          {heading + l.slice(prefix.length)}
         </h3>,
       );
     } else if (/^[A-Z][A-Z ]{3,}( \(.+\))?$/.test(l)) {
@@ -139,7 +168,7 @@ export function ReportView({ text, headingRef }: { text: string; headingRef: Rea
           {l.charAt(0) + l.slice(1).toLowerCase()}
         </h4>,
       );
-    } else if (/\[MISSING|^[A-Za-z ()&']+: CONFLICT - /.test(l)) {
+    } else if (/\[MISSING|\[REWRITE|^[A-Za-z ()&']+: CONFLICT - /.test(l)) {
       blocks.push(
         <p key={i} className={styles.flag}>
           {l}

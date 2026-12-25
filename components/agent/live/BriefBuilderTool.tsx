@@ -2,6 +2,9 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { SettingField } from "@/lib/live-agents/types";
+import { readUploads, UploadError } from "@/lib/live-agents/uploads";
+import { FileDrop } from "./FileDrop";
+import { HowItWorks } from "./HowItWorks";
 import styles from "./ReportRunnerTool.module.css";
 import { ReportView } from "./ReportView";
 import { SettingsPanel, useSavedSettings, type Settings } from "./SettingsPanel";
@@ -12,12 +15,12 @@ type Ok = {
   report: string;
   needsHuman: string[];
   dropped: { section: string; value: string; why: string }[];
-  meta: { ms: number; agentVersion: string };
+  meta: { ms: number; agentVersion: string; summarySource: "ai" | "template" };
 };
 type Result = (Ok & { seconds: number }) | { ok: false; error: string };
 
 const MAX_NOTES = 300_000;
-const MAX_FILE = 200_000;
+const UPLOADS = { extensions: [".txt", ".md"], maxFiles: 3, maxFileBytes: 200_000, maxTotalBytes: MAX_NOTES };
 const SAMPLE_LEAD = "Meera Krishnan";
 const SAMPLES = {
   clean: {
@@ -45,13 +48,10 @@ export function BriefBuilderTool({
   teamMinutes,
   fields,
   defaults,
-  ready,
 }: {
   teamMinutes: number;
   fields: SettingField[];
   defaults: Settings;
-  /** False when the server has no Claude key: the tool explains instead of failing on each run. */
-  ready: boolean;
 }) {
   const uid = useId();
   const id = (s: string) => `${uid}-${s}`;
@@ -86,36 +86,52 @@ export function BriefBuilderTool({
     try {
       const res = await fetch(s.path);
       if (!res.ok) throw new Error(String(res.status));
-      setNotes(await res.text());
+      const text = await res.text();
+      // A name the visitor typed is kept; the plain default makes way for the sample's.
+      const next =
+        lead.trim() && lead !== defaults.accountLead ? settings : { ...settings, accountLead: SAMPLE_LEAD };
+      setNotes(text);
       setDay(s.day);
-      if (!lead.trim()) setSettings({ ...settings, accountLead: SAMPLE_LEAD });
+      setSettings(next);
       setResult(null);
       setAnnounce(s.announce);
+      return { notes: text, day: s.day, settings: next };
     } catch {
-      showError("Couldn't load the sample. Check your connection and try again.");
+      showError("The sample didn't load, so check your connection and try again.");
     }
   }
 
-  async function addFile(list: FileList | null) {
-    const f = list?.[0];
-    if (!f) return;
-    if (!/\.(txt|md)$/i.test(f.name) || f.size > MAX_FILE)
-      return showError(`${f.name.slice(0, 60)}: only a .txt or .md file under 200 KB.`);
-    const text = await f.text();
-    const next = (notes.trim() ? notes + "\n\n" : "") + text;
-    if (next.length > MAX_NOTES) return showError("That would take the notes past 300 KB. Use one call's notes.");
-    setNotes(next);
-    setResult(null);
-    setAnnounce(`${f.name.slice(0, 60)} added to the notes.`);
+  async function addFiles(list: File[]) {
+    try {
+      const read = await readUploads(list, UPLOADS);
+      const next = [...(notes.trim() ? [notes] : []), ...read.map((f) => f.text)].join("\n\n");
+      if (next.length > MAX_NOTES)
+        return showError("That would take the notes past 300 KB, so use one call's notes at a time.");
+      setNotes(next);
+      setResult(null);
+      setAnnounce(`${read.map((f) => f.name).join(", ")} added to the notes.`);
+    } catch (e) {
+      showError(e instanceof UploadError ? e.message : "That file couldn't be read, so try adding it again.");
+    }
   }
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
+    if (notes.trim().length < 80)
+      return showError("There are no notes to read yet, so paste a few lines from the call or press Try with sample.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day))
+      return showError("The date of the call is missing, so pick it under Date of the call.");
+    await execute({ notes, day, settings });
+  }
+
+  async function trySample() {
     if (busy) return;
-    if (!ready) return showError("Brief Builder isn't switched on on this site yet.");
-    if (notes.trim().length < 80) return showError("Paste the kickoff notes or transcript first, or load a sample.");
-    if (!lead.trim()) return showError("Add who approves the brief first.");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return showError("Add the date of the call.");
+    const s = await loadSample("clean");
+    if (s) await execute(s);
+  }
+
+  async function execute({ notes, day, settings }: { notes: string; day: string; settings: Settings }) {
+    if (busy) return;
 
     setBusy(true);
     setResult(null);
@@ -131,7 +147,7 @@ export function BriefBuilderTool({
         signal: ctl.signal,
       });
       const data = (await res.json().catch(() => null)) as Ok | { ok: false; error: string } | null;
-      if (!data) return showError("Something went wrong on our side. Your notes were not saved.");
+      if (!data) return showError("Something went wrong on our side and your notes weren't saved, so try again in a minute.");
       if (!data.ok) return showError(data.error);
       setResult({ ...data, seconds: (performance.now() - started) / 1000 });
       setAnnounce(
@@ -140,7 +156,7 @@ export function BriefBuilderTool({
           : `Brief ready. ${data.needsHuman.length} ${data.needsHuman.length === 1 ? "point needs" : "points need"} a human.`,
       );
     } catch {
-      showError("Couldn't reach the agent, or it took too long. Check your connection and try again.");
+      showError("The agent didn't answer in time, so check your connection and try again.");
     } finally {
       clearTimeout(timer);
       setBusy(false);
@@ -159,161 +175,162 @@ export function BriefBuilderTool({
   }
 
   return (
-    <div className={styles.grid}>
-      <form className={`tb-clip ${styles.panel}`} onSubmit={run} noValidate>
-        {!ready && (
-          <p className={styles.error} role="note">
-            Brief Builder reads notes with Claude, and Claude isn&apos;t switched on on this site yet. You can look
-            around, but runs won&apos;t work until it is.
-          </p>
-        )}
-        <p className={styles.step}>1 · Add the kickoff notes</p>
-        <div className={styles.samples}>
-          <span className={styles.samplesLabel}>No call to hand? Try a made-up one:</span>
-          <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("clean")}>
-            {SAMPLES.clean.label}
-          </button>
-          <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("messy")}>
-            {SAMPLES.messy.label}
-          </button>
-        </div>
+    <>
+      <HowItWorks
+        give="the notes or transcript of a kickoff call."
+        does="the sorting, and keeps only lines the notes back up with a quote."
+        get="a one-page creative brief, with gaps marked MISSING, as a draft for you to approve."
+        busy={busy}
+        onSample={trySample}
+      />
+      <div className={styles.grid}>
+        <form className={`tb-clip ${styles.panel}`} onSubmit={run} noValidate>
+          <p className={styles.step}>1 · Add the kickoff notes</p>
+          <div className={styles.samples}>
+            <span className={styles.samplesLabel}>No call to hand? Try a made-up one:</span>
+            <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("clean")}>
+              {SAMPLES.clean.label}
+            </button>
+            <button type="button" className="btn btn-yellow btn-sm tb-btn" onClick={() => loadSample("messy")}>
+              {SAMPLES.messy.label}
+            </button>
+          </div>
 
-        <div className="field-wrap">
-          <label className="field-label" htmlFor={id("notes")}>
-            Call transcript or notes
-          </label>
-          <textarea
-            id={id("notes")}
-            className="field"
-            rows={10}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            maxLength={MAX_NOTES}
-            aria-describedby={id("notes-hint")}
-          />
-          <span id={id("notes-hint")} className="field-hint">
-            A transcript, meeting notes or a WhatsApp summary. Read once and thrown away, never stored.
-          </span>
-        </div>
-        <label className={styles.drop}>
-          <input
-            type="file"
-            accept=".txt,.md,text/plain,text/markdown"
-            className="sr-only"
-            onChange={(e) => addFile(e.target.files)}
-          />
-          <strong>Or add a file (.txt or .md)</strong>
-          <span>It&apos;s added to the notes above.</span>
-        </label>
-
-        <p className={styles.step}>2 · The call, and who signs off</p>
-        <div className={styles.row}>
           <div className="field-wrap">
-            <label className="field-label" htmlFor={id("day")}>
-              Date of the call
+            <label className="field-label" htmlFor={id("notes")}>
+              Call transcript or notes
             </label>
-            <input
-              id={id("day")}
+            <textarea
+              id={id("notes")}
               className="field"
-              type="date"
-              value={day}
-              onChange={(e) => setDay(e.target.value)}
-              aria-describedby={id("day-hint")}
+              rows={10}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              maxLength={MAX_NOTES}
+              aria-describedby={id("notes-hint")}
             />
-            <span id={id("day-hint")} className="field-hint">
-              So &ldquo;20 January&rdquo; gets the right year.
+            <span id={id("notes-hint")} className="field-hint">
+              A transcript, meeting notes or a WhatsApp summary. Read once and thrown away, never stored.
             </span>
           </div>
-          <div className="field-wrap">
-            <label className="field-label" htmlFor={id("lead")}>
-              Who approves the brief
-            </label>
-            <input
-              id={id("lead")}
-              className="field"
-              value={lead}
-              onChange={(e) => setSettings({ ...settings, accountLead: e.target.value })}
-              maxLength={60}
-              required
-              autoComplete="name"
-            />
-          </div>
-        </div>
+          <FileDrop
+            extensions={UPLOADS.extensions}
+            multiple
+            title="Or add a file (.txt, .md or .zip)"
+            hintId={id("file-hint")}
+            hint="It's added to the notes above."
+            onFiles={addFiles}
+          />
 
-        <SettingsPanel
-          fields={ruleFields}
-          value={settings}
-          onChange={setSettings}
-          defaults={defaults}
-          note="Pick the sections your brief template uses."
-        />
-
-        <button className={`btn btn-red tb-btn ${styles.go}`} type="submit" disabled={busy} aria-busy={busy}>
-          {busy ? "Writing the brief…" : "Build the brief"}
-        </button>
-      </form>
-
-      <section className={`tb-clip ${styles.out}`} aria-labelledby={id("out-title")}>
-        <h3 id={id("out-title")} className={`tb-x ${styles.outTitle}`}>
-          The draft
-        </h3>
-        <p className="sr-only" aria-live="polite">
-          {announce}
-        </p>
-        {!result && !busy && (
-          <p className={styles.empty}>
-            Your brief appears here, with the quote behind every line. Anything the client didn&apos;t say is marked
-            MISSING, and dates that disagree are shown side by side for you to settle.
-          </p>
-        )}
-        {busy && (
-          <>
-            <p className={styles.empty}>Reading the notes. This takes up to a minute.</p>
-            <div className={styles.skeleton} aria-hidden="true" />
-          </>
-        )}
-        {result && !result.ok && (
-          <p ref={errorBox} tabIndex={-1} role="alert" className={styles.error}>
-            {result.error}
-          </p>
-        )}
-        {result?.ok && (
-          <>
-            <dl className={styles.race}>
-              <div>
-                <dt>Agent</dt>
-                <dd>{`${result.seconds.toFixed(0)} seconds`}</dd>
-              </div>
-              <div>
-                <dt>By hand (estimate)</dt>
-                <dd>~{teamMinutes} minutes</dd>
-              </div>
-              <div>
-                <dt>Check</dt>
-                <dd className={result.status === "draft" ? styles.ok : styles.warn}>
-                  {result.status === "draft"
-                    ? "Ready to review"
-                    : `${result.needsHuman.length} ${result.needsHuman.length === 1 ? "point needs" : "points need"} a human`}
-                </dd>
-              </div>
-            </dl>
-            <ReportView text={result.report} headingRef={heading} />
-            <p className={styles.source}>
-              Claude read the notes and proposed each line with a quote; code kept only the lines the notes support
-              {result.dropped.length ? ` and removed ${result.dropped.length} that they don't` : ""}. Brief Builder v
-              {result.meta.agentVersion}.
-            </p>
-            <div className={styles.copyRow}>
-              <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy}>
-                {copied ? "Copied" : "Copy the brief"}
-              </button>
+          <p className={styles.step}>2 · The call, and who signs off</p>
+          <div className={styles.row}>
+            <div className="field-wrap">
+              <label className="field-label" htmlFor={id("day")}>
+                Date of the call
+              </label>
+              <input
+                id={id("day")}
+                className="field"
+                type="date"
+                value={day}
+                onChange={(e) => setDay(e.target.value)}
+                aria-describedby={id("day-hint")}
+              />
+              <span id={id("day-hint")} className="field-hint">
+                So &ldquo;20 January&rdquo; gets the right year.
+              </span>
             </div>
-            <span className="sr-only" aria-live="polite">
-              {copied ? "Brief copied" : ""}
-            </span>
-          </>
-        )}
-      </section>
-    </div>
+            <div className="field-wrap">
+              <label className="field-label" htmlFor={id("lead")}>
+                Who approves the brief
+              </label>
+              <input
+                id={id("lead")}
+                className="field"
+                value={lead}
+                onChange={(e) => setSettings({ ...settings, accountLead: e.target.value })}
+                maxLength={60}
+                autoComplete="name"
+              />
+            </div>
+          </div>
+
+          <SettingsPanel
+            fields={ruleFields}
+            value={settings}
+            onChange={setSettings}
+            defaults={defaults}
+            note="Pick the sections your brief template uses."
+          />
+
+          <button className={`btn btn-red tb-btn ${styles.go}`} type="submit" disabled={busy} aria-busy={busy}>
+            {busy ? "Writing the brief…" : "Build the brief"}
+          </button>
+        </form>
+
+        <section className={`tb-clip ${styles.out}`} aria-labelledby={id("out-title")}>
+          <h3 id={id("out-title")} className={`tb-x ${styles.outTitle}`}>
+            The draft
+          </h3>
+          <p className="sr-only" aria-live="polite">
+            {announce}
+          </p>
+          {!result && !busy && (
+            <p className={styles.empty}>
+              Your brief appears here, with the quote behind every line. Anything the client didn&apos;t say is marked
+              MISSING, and dates that disagree are shown side by side for you to settle.
+            </p>
+          )}
+          {busy && (
+            <>
+              <p className={styles.empty}>Reading the notes. This takes up to a minute.</p>
+              <div className={styles.skeleton} aria-hidden="true" />
+            </>
+          )}
+          {result && !result.ok && (
+            <p ref={errorBox} tabIndex={-1} role="alert" className={styles.error}>
+              {result.error}
+            </p>
+          )}
+          {result?.ok && (
+            <>
+              <dl className={styles.race}>
+                <div>
+                  <dt>Agent</dt>
+                  <dd>{result.seconds < 1 ? "Under 1 second" : `${result.seconds.toFixed(0)} seconds`}</dd>
+                </div>
+                <div>
+                  <dt>By hand (estimate)</dt>
+                  <dd>~{teamMinutes} minutes</dd>
+                </div>
+                <div>
+                  <dt>Check</dt>
+                  <dd className={result.status === "draft" ? styles.ok : styles.warn}>
+                    {result.status === "draft"
+                      ? "Ready to review"
+                      : `${result.needsHuman.length} ${result.needsHuman.length === 1 ? "point needs" : "points need"} a human`}
+                  </dd>
+                </div>
+              </dl>
+              <ReportView text={result.report} headingRef={heading} />
+              <p className={styles.source}>
+                {result.meta.summarySource === "ai"
+                  ? `The AI read the notes and proposed each line with a quote; code kept only the lines the notes support${result.dropped.length ? ` and removed ${result.dropped.length} that they don't` : ""}.`
+                  : "Pulled by fixed rules, word for word from the notes."}{" "}
+                Brief Builder v{result.meta.agentVersion}.
+              </p>
+              <div className={styles.copyRow}>
+                <button type="button" className="btn btn-line btn-sm tb-btn" onClick={copy}>
+                  {copied ? "Copied" : "Copy the brief"}
+                </button>
+              </div>
+              <span className="sr-only" aria-live="polite">
+                {copied ? "Brief copied" : ""}
+              </span>
+            </>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

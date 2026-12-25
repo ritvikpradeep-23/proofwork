@@ -16,7 +16,7 @@ export const SECTIONS = [
 export type SectionKey = (typeof SECTIONS)[number][0];
 
 export const BriefSettingsSchema = z.object({
-  accountLead: z.string().trim().min(1, "Account lead is required").max(60),
+  accountLead: z.string().trim().min(1).max(60),
   sections: z
     .array(z.enum(SECTIONS.map((s) => s[0]) as [SectionKey, ...SectionKey[]]))
     .min(3, "Keep at least 3 sections")
@@ -27,7 +27,7 @@ export const BriefSettingsSchema = z.object({
 export type BriefSettings = z.infer<typeof BriefSettingsSchema>;
 
 export const BRIEF_DEFAULTS: BriefSettings = {
-  accountLead: "",
+  accountLead: "Account manager",
   sections: SECTIONS.map((s) => s[0]),
   flagMissingBudget: true,
   showEvidence: true,

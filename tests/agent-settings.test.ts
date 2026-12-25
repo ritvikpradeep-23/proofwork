@@ -5,7 +5,7 @@ import { approvalChaser, isTrackerInput } from "@/lib/live-agents/approval-chase
 import { chaserSettingsSpec } from "@/lib/live-agents/approval-chaser/tracker/settings";
 import { BriefAnswer, briefBuilder } from "@/lib/live-agents/brief-builder";
 import { briefSettingsSpec } from "@/lib/live-agents/brief-builder/settings";
-import { canRun, LIVE_AGENTS } from "@/lib/live-agents/registry";
+import { isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
 import type { LlmClient } from "@/lib/live-agents/types";
 
 const pub = path.resolve(__dirname, "../public/samples");
@@ -122,10 +122,10 @@ describe("Brief Builder asks Claude for structured output", () => {
     const r = await briefBuilder.run({ notes: call, today: "2026-12-15", settings: { accountLead: "M" } }, { llm });
     expect(r.report).toContain("Deliverables: [MISSING: deliverables]");
   });
-  it("names the missing setting in words", async () => {
+  it("a missing account lead gets the default; too few sections is explained", async () => {
     const llm: LlmClient = { complete: async () => JSON.stringify(empty) };
     const r = await briefBuilder.run({ notes: call, today: "2026-12-15", settings: { sections: ["budget"] } }, { llm });
-    expect(r.inputErrors).toEqual(["Account lead is required.", "Keep at least 3 sections."]);
+    expect(r.inputErrors).toEqual(['The brief needs at least 3 sections, so tick more under "Your rules".']);
   });
   it("Claude failing is a clean error", async () => {
     const llm: LlmClient = {
@@ -137,14 +137,9 @@ describe("Brief Builder asks Claude for structured output", () => {
     expect(r.status).toBe("rejected");
     expect(r.inputErrors[0]).toMatch(/Try again in a minute/);
   });
-  it("shows as live only when Claude is configured", () => {
-    const before = process.env.ANTHROPIC_API_KEY;
-    delete process.env.ANTHROPIC_API_KEY;
-    expect(canRun("brief-builder")).toBe(false);
-    expect(canRun("approval-chaser")).toBe(true);
-    process.env.ANTHROPIC_API_KEY = "test";
-    expect(canRun("brief-builder")).toBe(true);
-    if (before === undefined) delete process.env.ANTHROPIC_API_KEY;
-    else process.env.ANTHROPIC_API_KEY = before;
+  it("is live with or without a key, like the other four", () => {
+    for (const id of ["report-runner", "approval-chaser", "brief-builder", "meeting-recapper", "caption-batcher"])
+      expect(isLiveAgent(id)).toBe(true);
+    expect(isLiveAgent("ticket-tagger")).toBe(false);
   });
 });

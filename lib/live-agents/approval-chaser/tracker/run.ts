@@ -5,6 +5,7 @@
  * by Claude and checked before they're used. Nothing is sent.
  */
 import type { AgentResult, LlmClient } from "../../types";
+import { fillBlankSettings } from "../../blank-settings";
 import { InputError } from "../../report-runner/csv";
 import { fmtDate } from "../../report-runner/format";
 import { decide, readThreads, readTracker, type Decision } from "./decide";
@@ -112,7 +113,7 @@ const LABELS = new Map(chaserSettingsSpec.fields.map((f) => [f.key, f.label]));
 /** "Max words per nudge: must be 80 or less", not "maxWords: Too big". */
 function settingsError(i: { path: PropertyKey[]; message: string; code: string }): string {
   const key = String(i.path[0] ?? "");
-  if (key === "accountManager") return "Account manager: add who approves the nudges.";
+  if (key === "accountManager") return "The account manager's name is longer than 60 characters, so shorten it.";
   const label = (LABELS.get(key) ?? key).replace(/\s*\(.*\)$/, "");
   return `${label}: ${i.code === "too_big" || i.code === "too_small" ? "outside the allowed range" : "not valid"}. Check "Your rules".`;
 }
@@ -131,20 +132,26 @@ export async function runTracker(
     inputErrors: errors,
     meta: { agentId: "approval-chaser", agentVersion: version, summarySource: "template", ms: Date.now() - started },
   });
-  if (typeof input.tracker !== "string" || !input.tracker.trim()) return reject(["Upload the approvals tracker CSV."]);
+  if (typeof input.tracker !== "string" || !input.tracker.trim())
+    return reject([
+      input.threads?.trim()
+        ? "Upload the tracker .csv too, the chats file is optional."
+        : "There's no approvals tracker yet, so upload it as a .csv file.",
+    ]);
   if (input.tracker.length > TRACKER_LIMITS.maxFileBytes || (input.threads?.length ?? 0) > TRACKER_LIMITS.maxFileBytes)
-    return reject(["A file is too large (max 500 KB)."]);
+    return reject(["A file is larger than 500 KB, so export only the open approvals."]);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.today ?? "") || Number.isNaN(Date.parse(input.today)))
-    return reject(["Today's date is missing or invalid."]);
+    return reject(["Today's date is missing or isn't a real date, so pick it under \"Today's date\"."]);
 
-  const sp = ChaserSettingsSchema.safeParse({ ...chaserSettingsSpec.defaults, ...(input.settings as object) });
+  const filled = fillBlankSettings(chaserSettingsSpec, input.settings);
+  const sp = ChaserSettingsSchema.safeParse(filled.values);
   if (!sp.success) return reject(sp.error.issues.map(settingsError));
   const s = sp.data;
 
   let decisions: Decision[];
   try {
     const items = readTracker(input.tracker, input.today, TRACKER_LIMITS.maxRowsPerFile);
-    if (!items.length) return reject(["The tracker has no items."]);
+    if (!items.length) return reject(["The tracker has column headings but no rows, so add one row per approval."]);
     const signals = input.threads ? readThreads(input.threads, items, input.today) : [];
     decisions = decide(items, signals, input.today, s);
   } catch (e) {
@@ -154,7 +161,7 @@ export async function runTracker(
 
   const { nudges, source } = await buildNudges(decisions, s, opts?.llm, opts?.signal);
 
-  const needs: string[] = [];
+  const needs: string[] = [...filled.notes];
   for (const d of decisions) {
     if (d.deadline && d.action !== "nudge")
       needs.push(

@@ -5,12 +5,14 @@ import { AddToProofButton } from "@/components/agent/AddToProofButton";
 import { ProofListLink } from "@/components/agent/ProofListLink";
 import { ApprovalChaserTool } from "@/components/agent/live/ApprovalChaserTool";
 import { BriefBuilderTool } from "@/components/agent/live/BriefBuilderTool";
+import { CaptionBatcherTool } from "@/components/agent/live/CaptionBatcherTool";
+import { MeetingRecapperTool } from "@/components/agent/live/MeetingRecapperTool";
 import { ReportRunnerTool } from "@/components/agent/live/ReportRunnerTool";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { AGENTS, agentsInNiche, getAgent, getNiche } from "@/lib/agents";
 import { inr } from "@/lib/format";
-import { canRun, isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
+import { isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
 import { PRICE_SINGLE } from "@/lib/pricing";
 import styles from "./agent.module.css";
 
@@ -48,7 +50,6 @@ export default async function AgentPage({ params }: Params) {
   const niche = getNiche(agent.niche);
   const others = agentsInNiche(agent.niche).filter((a) => a.id !== agent.id);
   const live = isLiveAgent(agent.id) ? LIVE_AGENTS[agent.id] : null;
-  const runnable = canRun(agent.id);
 
   return (
     <div className="page">
@@ -71,7 +72,7 @@ export default async function AgentPage({ params }: Params) {
         <article className={styles.hero}>
           <div className={styles.copy}>
             <p className={`tb-mk ${styles.wanted}`}>Wanted by {niche.short}!</p>
-            {runnable && (
+            {live && (
               <p>
                 <a href="#try" className={`stamp ${styles.liveStamp}`}>
                   Live: try it free below
@@ -141,14 +142,13 @@ export default async function AgentPage({ params }: Params) {
               <>
                 <p className={styles.tryLead}>
                   Paste a kickoff call transcript or notes, or use one of our made-up calls. You get a one-page brief in
-                  your template, with the quote behind every line, for a person to check and approve. Nothing is sent
-                  anywhere and your notes aren&apos;t stored.
+                  your template, with the quote behind every line, for a person to check and approve. Nothing is sent to
+                  your client and your notes aren&apos;t stored.
                 </p>
                 <BriefBuilderTool
                   teamMinutes={live.meta.teamTimeMinutes}
                   fields={live.settings?.fields ?? []}
                   defaults={live.settings?.defaults ?? {}}
-                  ready={runnable}
                 />
               </>
             ) : agent.id === "approval-chaser" ? (
@@ -159,6 +159,32 @@ export default async function AgentPage({ params }: Params) {
                   approve. Nothing is sent anywhere and your files aren&apos;t stored.
                 </p>
                 <ApprovalChaserTool
+                  teamMinutes={live.meta.teamTimeMinutes}
+                  fields={live.settings?.fields ?? []}
+                  defaults={live.settings?.defaults ?? {}}
+                />
+              </>
+            ) : agent.id === "meeting-recapper" ? (
+              <>
+                <p className={styles.tryLead}>
+                  Paste the notes from a client call, or use one of our made-up calls. You get a recap email and a to-do
+                  list, with the words behind every line, for a person to check and approve. Nothing is sent to your
+                  client and your notes aren&apos;t stored.
+                </p>
+                <MeetingRecapperTool
+                  teamMinutes={live.meta.teamTimeMinutes}
+                  fields={live.settings?.fields ?? []}
+                  defaults={live.settings?.defaults ?? {}}
+                />
+              </>
+            ) : agent.id === "caption-batcher" ? (
+              <>
+                <p className={styles.tryLead}>
+                  Run it on your content calendar, or on our made-up coffee brand. You get a caption and two alternates
+                  for every post, inside your brand rules, for a person to check and approve. Nothing is posted and your
+                  files aren&apos;t stored.
+                </p>
+                <CaptionBatcherTool
                   teamMinutes={live.meta.teamTimeMinutes}
                   fields={live.settings?.fields ?? []}
                   defaults={live.settings?.defaults ?? {}}

@@ -110,7 +110,9 @@ export function checkDate(iso: string, evidence: string, source: string, today: 
   const month = MONTHS[m - 1]!;
   const hasMonth = e.includes(month) || e.includes(month.slice(0, 3));
   const hasDay = new RegExp(`\\b0?${d}(st|nd|rd|th)?\\b`).test(e);
-  if (!hasMonth || !hasDay) return { ok: false, why: "day or month isn't in the quote" };
+  // Written in numbers: 2027-01-05, or day first as in India, 05/01/2027.
+  const inNumbers = e.includes(iso) || new RegExp(`\\b0?${d}[/-]0?${m}[/-]${y}\\b`).test(e);
+  if (!inNumbers && (!hasMonth || !hasDay)) return { ok: false, why: "day or month isn't in the quote" };
   const ty = Number(today.slice(0, 4));
   if (y !== ty && y !== ty + 1 && !norm(source).includes(String(y))) return { ok: false, why: "year isn't supported" };
   return { ok: true };

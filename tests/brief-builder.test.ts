@@ -246,9 +246,12 @@ describe("Guardrails: a lying AI can't get anything into the brief", () => {
     );
     expect(r.status).toBe("rejected");
   });
-  it("without an AI key it says so clearly", async () => {
+  it("without an AI key it still runs, and says so at the top", async () => {
     const r = await briefBuilder.run({ notes: notes1, today: TODAY, settings });
-    expect(r.inputErrors[0]).toMatch(/ANTHROPIC_API_KEY/);
+    expect(r.status).toBe("needs_input");
+    expect(r.report.split("\n")[0]).toBe(
+      "Running without AI: only exact matches were pulled. Add an AI key for a full brief.",
+    );
   });
 });
 
