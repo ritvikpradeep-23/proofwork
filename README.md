@@ -380,7 +380,7 @@ The AI proposes lines, each with a quote. `meeting-recapper/check.ts` then looks
 - **Undecided things** ("maybe", "let's see", "not sure", a question) go under open questions, even if the AI calls them decisions or its quote leaves the "maybe" out.
 - **A lost "not"** can't get through: if the AI's wording drops one, the client's own words are used.
 
-Without a key, `no-ai.ts` pulls lines with "will", "by <date>", "action:", "decided" and "agreed", word for word. If the email is over the word limit, open questions are left out first and listed for a person. Tests: `tests/meeting-recapper.test.ts`.
+Without a key, `no-ai.ts` pulls lines with "will", "needs to", "has to", "should", "by <date>", "action:", "decided" and "agreed", word for word. If the email is over the word limit, open questions are left out first and listed for a person. Tests: `tests/meeting-recapper.test.ts`.
 
 ### Caption Batcher
 
