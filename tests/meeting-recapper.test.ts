@@ -79,6 +79,50 @@ describe("The rough notes without AI", async () => {
     expect(f.actions.map((a) => a.text).join(" ")).not.toMatch(/print ads/));
 });
 
+describe("Tasks worded with needs to, has to and should, without AI", () => {
+  const facts = async (line: string) => (await run(`Rahul: Thanks for joining the call today.\n${line}`)).facts!;
+  it.each([
+    ["Asha: Someone needs to write the product descriptions.", null],
+    ["Asha: The logo has to be redone.", null],
+    ["Asha: We should update the price list.", null],
+    ["Asha: You need to send me the photos.", null],
+    ["Asha: I think someone should check the labels.", null],
+    ["Asha: Website needs to look better on phones.", null],
+    ["Asha: Rahul needs to send the invoice.", "Rahul"],
+    ["Asha: Rahul should also call the printer.", "Rahul"],
+    ["Asha: I have to book the studio.", "Asha"],
+    ["Asha: I still need to send the logo.", "Asha"],
+    ["Asha: Then Divya should share the drafts, and I have to approve them.", "Divya"],
+    ["- Sajan has to confirm the address", "Sajan"],
+  ])("%s -> owner %s", async (line, owner) => {
+    const f = await facts(line);
+    expect(f.actions).toHaveLength(1);
+    expect(f.actions[0]!.owner).toBe(owner);
+  });
+  it.each([
+    "Asha: That should be fine for everyone.",
+    "Asha: This should give us more time.",
+    "Asha: You should get the email tomorrow.",
+    "Asha: We have to wait for the client.",
+    "Asha: It has to do with the budget.",
+    "Asha: You don't need to send the samples.",
+    "Asha: Nobody has to check the old labels.",
+    "Asha: Tell us if you need to change the date.",
+    "Asha: Who needs to approve the design?",
+    "Asha: Should we send the samples?",
+    "Asha: We shouldn't send the samples.",
+  ])("not a task: %s", async (line) => expect((await facts(line)).actions).toEqual([]));
+  it("a hedged one is an open question", async () => {
+    const f = await facts("Asha: Maybe we should add a video.");
+    expect(f.actions).toEqual([]);
+    expect(f.questions).toHaveLength(1);
+  });
+  it("keeps the date and doesn't repeat the owner", async () => {
+    const r = await run("Rahul: Thanks for joining the call today.\nAsha: Rahul needs to send the invoice by 20 December.");
+    expect(r.report).toContain("> - Rahul: Send the invoice by 20 December. (by 20 Dec 2026)");
+  });
+});
+
 describe("Guardrails: a lying AI can't get anything into the recap", () => {
   it("drops a decision whose quote isn't in the notes", async () => {
     const r = await run(call, ai({ decisions: [{ value: "Move to TikTok", evidence: "we agreed to move to TikTok" }] }));

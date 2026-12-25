@@ -32,7 +32,7 @@
 ## 5. What the language model is allowed to do
 
 - Pick out decisions, action items and open questions, each with an exact quote, and word them briefly.
-- Without AI, fixed rules pull lines with "will", "by <date>", "action:", "decided" and "agreed", word for word.
+- Without AI, fixed rules pull lines with "will", "needs to", "has to", "should", "by <date>", "action:", "decided" and "agreed", word for word.
 
 ## 6. Must flag for a human
 

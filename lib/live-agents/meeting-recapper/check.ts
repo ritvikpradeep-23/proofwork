@@ -84,10 +84,14 @@ function faithful(value: string, sentence: string): string {
   return cleanText(same ? value : sentence, 240);
 }
 
+const MUST = /\b(?:(?:needs?|has|have)\s+to|should)\b/i;
+const I_DO = /\bi(?:'ll|\s+(?:\w+\s+)?(?:will|(?:need|have)\s+to|should))\b/i;
+
 /** An owner counts only if the sentence names them, or they said "I" in it. */
 function ownerFrom(claimed: string | null, sentence: string, who: string | null): string | null {
   const name = cleanText(claimed ?? "", 60);
-  const saidI = /\b(i|i'll|i'm|i've|me)\b/i.test(sentence);
+  // "You need to send me the photos" and "I think someone should check" aren't the speaker's tasks.
+  const saidI = MUST.test(sentence) ? I_DO.test(sentence) : /\b(i|i'll|i'm|i've|me)\b/i.test(sentence);
   if (!name || NOBODY.test(name)) return saidI && who ? who : null;
   const first = norm(name.replace(/^(dr|mr|ms|mrs)\.?\s+/i, "")).split(" ")[0]!;
   const has = (s: string) => new RegExp(`(^|[^\\p{L}])${first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u").test(norm(s));

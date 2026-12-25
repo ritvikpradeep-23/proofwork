@@ -53,7 +53,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function task(a: Action): string {
   if (!a.owner) return cap(a.text);
   const first = a.owner.split(" ")[0]!.replace(/[^\p{L}]/gu, "");
-  return cap(a.text.replace(new RegExp(`^(?:I'll|I will|${first}(?: \\p{Lu}\\p{L}+)?(?: to| will|'ll))\\s+(?!not\\b|never\\b)`, "u"), ""));
+  return cap(a.text.replace(new RegExp(`^(?:I'll|I (?:will|need to|have to|should)|${first}(?: \\p{Lu}\\p{L}+)?(?: to| will|'ll| needs to| has to| should))\\s+(?!not\\b|never\\b)`, "u"), ""));
 }
 const stop = (s: string) => (/[.!?]$/.test(s) ? s : s + ".");
 
@@ -117,7 +117,7 @@ export const meetingRecapper: AgentDefinition<RecapInput, RecapFacts | null> = {
     name: "Meeting Recapper",
     niche: "saas",
     job: "Turns call notes or a transcript into a recap email and a to-do list, with every action item tied to the words it came from.",
-    version: "1.0.0",
+    version: "1.1.0",
     teamTimeMinutes: 30,
     inputs: ["Call transcript or notes (.txt / .md, or pasted)", "The date of the call"],
     output: "Recap email (decisions, action items, open questions), internal to-do list, 'Needs a human', DRAFT status line",
