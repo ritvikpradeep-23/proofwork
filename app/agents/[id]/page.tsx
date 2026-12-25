@@ -10,10 +10,10 @@ import { MeetingRecapperTool } from "@/components/agent/live/MeetingRecapperTool
 import { ReportRunnerTool } from "@/components/agent/live/ReportRunnerTool";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { AGENTS, agentsInNiche, getAgent, getNiche } from "@/lib/agents";
+import { AGENTS, agentsInNiche, getAgent, getNiche, PACKS } from "@/lib/agents";
 import { inr } from "@/lib/format";
 import { isLiveAgent, LIVE_AGENTS } from "@/lib/live-agents/registry";
-import { PRICE_SINGLE } from "@/lib/pricing";
+import { PRICE_SINGLE, PRICE_TEAM, TEAM_SIZE } from "@/lib/pricing";
 import styles from "./agent.module.css";
 
 type Params = { params: Promise<{ id: string }> };
@@ -49,6 +49,7 @@ export default async function AgentPage({ params }: Params) {
   if (!agent) notFound();
   const niche = getNiche(agent.niche);
   const others = agentsInNiche(agent.niche).filter((a) => a.id !== agent.id);
+  const pack = PACKS.find((p) => p.niche.id === niche.id)!;
   const live = isLiveAgent(agent.id) ? LIVE_AGENTS[agent.id] : null;
 
   return (
@@ -229,6 +230,17 @@ export default async function AgentPage({ params }: Params) {
               </li>
             ))}
           </ul>
+          <div className={styles.deal}>
+            <p>
+              <b>
+                The {pack.name}: all five for {inr(PRICE_TEAM)} a month.
+              </b>{" "}
+              That&apos;s {inr(TEAM_SIZE * PRICE_SINGLE - PRICE_TEAM)} a month less than one by one.
+            </p>
+            <Link href={`/?niche=${niche.id}#deals`} className="btn tb-btn">
+              See the package
+            </Link>
+          </div>
         </section>
       </main>
       <Footer />

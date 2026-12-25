@@ -4,6 +4,7 @@ import styles from "./Header.module.css";
 
 const NAV = [
   { href: "/#match", label: "Find yours" },
+  { href: "/#deals", label: "Package deals" },
   { href: "/#wanted", label: "Help wanted" },
   { href: "/#price", label: "Price check" },
   { href: "/#asked", label: "You asked" },

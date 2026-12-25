@@ -1,20 +1,7 @@
-import { FX_INR_PER_USD, inr, usd } from "@/lib/format";
+import { Money } from "@/components/ui/Money";
+import { FX_INR_PER_USD } from "@/lib/format";
 import { EXTRA_TASK_PRICE, FX_TEXT, PRICE_SINGLE, PRICE_TEAM, TEAM_SIZE, yearlyPerMonth } from "@/lib/pricing";
 import styles from "./Pricing.module.css";
-
-/**
- * "Price check". Monthly / yearly and ₹ / $ switches with no JavaScript: two radio groups,
- * and CSS `:has()` shows the matching figures. Native radios give keyboard support and
- * screen-reader semantics for free. The currency choice also reaches the picked bar.
- */
-function Money({ inrValue }: { inrValue: number }) {
-  return (
-    <>
-      <span className="cur-inr">{inr(inrValue)}</span>
-      <span className="cur-usd">{usd(inrValue)}</span>
-    </>
-  );
-}
 
 /** Monthly figure, or the yearly plan's per-month figure. */
 function Price({ monthly, per = 1 }: { monthly: number; per?: number }) {
@@ -30,9 +17,12 @@ function Price({ monthly, per = 1 }: { monthly: number; per?: number }) {
   );
 }
 
-type Pack = { name: string; agents: string[] };
-
-export function Pricing({ packs }: { packs: Pack[] }) {
+/**
+ * "Price check". Monthly / yearly and ₹ / $ switches with no JavaScript: two radio groups,
+ * and CSS `:has()` shows the matching figures. Native radios give keyboard support and
+ * screen-reader semantics for free. The currency choice also reaches the picked bar.
+ */
+export function Pricing() {
   const saveMonthly = TEAM_SIZE * PRICE_SINGLE - PRICE_TEAM;
   return (
     <section id="price" className={`wrap ${styles.section}`} aria-labelledby="price-title">
@@ -83,6 +73,9 @@ export function Pricing({ packs }: { packs: Pack[] }) {
             <li>1,500 tasks shared</li>
             <li>Weekly time-saved report</li>
           </ul>
+          <a href="#deals" className={`btn btn-yellow tb-btn ${styles.go}`}>
+            Find my package
+          </a>
         </div>
 
         <div className={`tb-clip ${styles.card}`} style={{ "--rot": "1.2deg" } as React.CSSProperties}>
@@ -99,6 +92,9 @@ export function Pricing({ packs }: { packs: Pack[] }) {
             <li>Approvals on WhatsApp or Slack</li>
             <li>Set up for you</li>
           </ul>
+          <a href="#wanted" className={`btn tb-btn ${styles.go}`}>
+            Pick my agent
+          </a>
         </div>
 
         <div className={`tb-clip ${styles.card}`} style={{ "--rot": "-0.6deg" } as React.CSSProperties}>
@@ -110,19 +106,11 @@ export function Pricing({ packs }: { packs: Pack[] }) {
             <li>Higher volume</li>
             <li>NDA and data agreement</li>
           </ul>
+          <a href="#claim" className={`btn btn-line tb-btn ${styles.go}`}>
+            Tell us the job
+          </a>
         </div>
       </div>
-
-      <ul className={styles.packs} aria-label="Ready-made teams of five">
-        {packs.map((p) => (
-          <li key={p.name} className={`tb-dots ${styles.pack}`}>
-            <h3 className={`tb-x ${styles.packName}`}>
-              {p.name} · <Price monthly={PRICE_TEAM} />
-            </h3>
-            <p className={styles.packList}>{p.agents.join(" · ")}</p>
-          </li>
-        ))}
-      </ul>
 
       <p className={styles.foot}>
         Proposed launch prices, before GST. {FX_TEXT}. Extra tasks <span className="cur-inr">₹{EXTRA_TASK_PRICE}</span>

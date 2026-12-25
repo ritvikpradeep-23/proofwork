@@ -27,6 +27,11 @@
   min-width: 0;
 }
 
+.nudge {
+  display: block;
+  color: var(--yellow);
+}
+
 .actions {
   display: flex;
   gap: 10px;

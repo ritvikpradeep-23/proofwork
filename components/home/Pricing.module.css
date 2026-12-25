@@ -64,6 +64,8 @@
 
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--card);
   padding: 28px;
 }
@@ -92,7 +94,7 @@
 
 .list {
   list-style: none;
-  margin-top: 16px;
+  margin: 16px 0 18px;
   line-height: 1.9;
 }
 
@@ -122,27 +124,10 @@
   font-stretch: 75%;
 }
 
-.packs {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin-top: 30px;
-}
-
-.pack {
-  background-color: var(--card);
-  border: 3px solid var(--ink);
-  padding: 16px 18px;
-}
-
-.packName {
-  font-size: 30px;
-}
-
-.packList {
-  margin-top: 6px;
-  font-size: 14px;
+/* Buttons line up along the bottom, whatever the length of the list above. */
+.go {
+  align-self: stretch;
+  margin-top: auto;
 }
 
 .foot {

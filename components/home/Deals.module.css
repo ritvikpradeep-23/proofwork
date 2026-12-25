@@ -1,0 +1,292 @@
+.section {
+  padding-top: 30px;
+  padding-bottom: 40px;
+}
+
+.intro {
+  flex: 0 1 440px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ask {
+  margin-top: 22px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Full names on wide screens, short ones on phones so the packs stay in view. */
+.short {
+  display: none;
+}
+
+/* ── Every pack ─────────────────────────────────────────────────────────── */
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 22px 20px;
+  margin-top: 28px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border-top: 8px solid var(--yellow);
+  padding: 18px 20px 20px;
+}
+
+.card:focus-within {
+  transform: rotate(0deg);
+}
+
+.cardName {
+  font-size: 38px;
+}
+
+.cardList {
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.cardFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 900;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.cardLive {
+  background: var(--yellow);
+  padding: 1px 8px;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--ink);
+}
+
+.cardPrice {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cardPrice b {
+  font-size: 34px;
+}
+
+/* ── One pack ───────────────────────────────────────────────────────────── */
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+  margin-top: 30px;
+}
+
+.team {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  padding: 24px 26px;
+}
+
+.packName {
+  margin-top: 6px;
+  font-size: clamp(46px, 7vw, 72px);
+}
+
+.agents {
+  list-style: none;
+  margin-top: 14px;
+}
+
+.agents li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0 10px;
+  border-top: 2px dashed var(--ink);
+}
+
+.agents li:last-child {
+  padding-bottom: 0;
+}
+
+.agentName {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.agentName a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.agentName a:hover,
+.live:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.agentJob {
+  font-size: 15px;
+}
+
+.agentHrs {
+  flex: none;
+  line-height: 44px;
+  font-weight: 900;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-marker), "Comic Sans MS", cursive;
+  font-size: 19px;
+  color: var(--red-ink);
+}
+
+.soon {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--grey);
+}
+
+.offer {
+  background: var(--red-ink);
+  color: #ffffff;
+  padding: 26px;
+}
+
+.was {
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+.price {
+  margin-top: 12px;
+  font-size: clamp(72px, 9vw, 104px);
+  white-space: nowrap;
+}
+
+.per {
+  margin-top: 16px;
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.save {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 4px 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 20px;
+  transform: rotate(-2deg);
+}
+
+/* ₹ isn't in Permanent Marker, so the amount uses the headline face. */
+.save span {
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 900;
+  font-stretch: 75%;
+}
+
+.sums {
+  margin-top: 18px;
+}
+
+.sums > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-top: 2px dashed #ffffff;
+}
+
+.sums dt {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.sums dd {
+  font-weight: 900;
+}
+
+.cta {
+  width: 100%;
+  margin-top: 14px;
+  border-color: var(--yellow);
+}
+
+.reassure {
+  margin-top: 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.promises {
+  margin-top: 14px;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.honest {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .team,
+  .offer {
+    padding: 20px 18px;
+  }
+}

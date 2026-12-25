@@ -117,3 +117,18 @@
 .live:hover {
   text-decoration: underline;
 }
+
+.deal {
+  margin-top: 28px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.deal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--red-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

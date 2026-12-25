@@ -7,12 +7,15 @@ describe("agents.json", () => {
     expect(AGENTS).toHaveLength(60);
     for (const n of NICHES) expect(agentsInNiche(n.id)).toHaveLength(5);
   });
-  it("resolves the three packs, five agents each from one niche", () => {
-    expect(PACKS.map((p) => p.name)).toEqual(["Agency pack", "D2C pack", "CA firm pack"]);
+  it("has a named pack of five for every business", () => {
+    expect(PACKS.map((p) => p.niche.id)).toEqual(NICHES.map((n) => n.id));
+    expect(new Set(PACKS.map((p) => p.name)).size).toBe(12);
     for (const p of PACKS) {
       expect(p.agents).toHaveLength(5);
-      expect(new Set(p.agents.map((a) => a.niche)).size).toBe(1);
+      expect(p.agents.every((a) => a.niche === p.niche.id)).toBe(true);
     }
+  });
+  it("doesn't find an agent that isn't there", () => {
     expect(getAgent("nope")).toBeUndefined();
   });
 });
